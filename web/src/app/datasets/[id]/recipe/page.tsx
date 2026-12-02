@@ -89,7 +89,7 @@ export default function RecipePage() {
     }
   }
 
-  const editCandidates = planItems.filter((p) => p.action === "edit" || p.action === "skip");
+  const editCandidates = planItems.filter((p) => p.action === "edit" || p.reason === "edit_cap");
   const shownItems = itemFilter === "all" ? planItems : planItems.filter((p) => p.action === itemFilter);
   const summaryTitle = recipe === "augment" ? `Add ${axis === "field_strength_t" ? `${Number(value).toFixed(1)} T` : value}–style images` : `One target: ${axis === "field_strength_t" ? `${Number(value).toFixed(1)} T` : value}`;
   const keepLabel = recipe === "augment" ? "keep_original" : "pass_through";
@@ -122,7 +122,7 @@ export default function RecipePage() {
                 </select></label>
               <label className="block"><span className="mb-1.5 block text-sm font-semibold">Edit limit (optional)</span>
                 <input className={inputCls} inputMode="numeric" placeholder="No limit" value={cap} onChange={(e) => setCap(e.target.value.replace(/\D/g, ""))} />
-                <span className="mt-1 block text-xs text-muted">Useful when testing augmentation. Extra candidates are listed as skipped.</span></label>
+                <span className="mt-1 block text-xs text-muted">Useful when testing augmentation. In augment, slices over the limit keep their original; in harmonise they are skipped.</span></label>
               <label className="block"><span className="mb-1.5 block text-sm font-semibold">Seed</span>
                 <input className={inputCls} inputMode="numeric" value={seed} onChange={(e) => setSeed(e.target.value.replace(/\D/g, ""))} />
                 <span className="mt-1 block text-xs text-muted">Each slice uses seed + its position in the dataset.</span></label>

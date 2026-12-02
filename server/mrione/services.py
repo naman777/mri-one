@@ -407,7 +407,8 @@ def create_plan(ws: str, dataset_id: str, body: dict) -> dict:
                 action, reason = "keep_original", "held_out_split"
                 issue_counts["held_out_split"] += 1
             elif max_edits is not None and edits >= max_edits:
-                action, reason = "skip", "edit_cap"
+                # Augment keeps every original, so slices over the cap stay as originals; harmonise has no unedited copy to offer.
+                action, reason = ("keep_original" if recipe == "augment" else "skip"), "edit_cap"
                 issue_counts["edit_cap"] += 1
             else:
                 action, reason = "edit", None

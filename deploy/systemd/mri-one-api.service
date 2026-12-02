@@ -1,0 +1,15 @@
+[Unit]
+Description=MRI-one API (FastAPI)
+After=network-online.target
+
+[Service]
+WorkingDirectory=%h/mri-one/app/server
+EnvironmentFile=%h/mri-one/env
+Environment=MRIONE_TORCH_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1
+ExecStart=%h/mri-one/venv/bin/python -m uvicorn mrione.api:app --host 127.0.0.1 --port 8300 --workers 1 --no-access-log --proxy-headers --forwarded-allow-ips 127.0.0.1
+Restart=on-failure
+TimeoutStopSec=30
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=default.target

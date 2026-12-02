@@ -1,0 +1,15 @@
+[Unit]
+Description=MRI-one web (Next.js)
+After=mri-one-api.service
+
+[Service]
+WorkingDirectory=%h/mri-one/app/web
+EnvironmentFile=%h/mri-one/env
+Environment=NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 MRIONE_API_URL=http://127.0.0.1:8300
+ExecStart=%h/mrone-app/bin/node node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 3100
+Restart=on-failure
+TimeoutStopSec=20
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=default.target

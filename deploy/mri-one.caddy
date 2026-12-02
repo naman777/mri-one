@@ -1,0 +1,17 @@
+# /etc/caddy/sites/mri-one.caddy (imported by /etc/caddy/Caddyfile).
+# MRI-one on https://mri-one.namankundra.com. The API is reached only through this site:
+# /v1, the OpenAPI contract and health checks go to the FastAPI service, everything else to Next.js.
+
+mri-one.namankundra.com {
+	encode zstd gzip
+	request_body {
+		max_size 40MB
+	}
+	@api path /v1/* /openapi.json /docs /docs/* /healthz /readyz
+	handle @api {
+		reverse_proxy 127.0.0.1:8300
+	}
+	handle {
+		reverse_proxy 127.0.0.1:3100
+	}
+}

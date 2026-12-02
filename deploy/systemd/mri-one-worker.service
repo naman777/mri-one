@@ -1,0 +1,17 @@
+[Unit]
+Description=MRI-one job worker
+After=mri-one-api.service
+
+[Service]
+WorkingDirectory=%h/mri-one/app/server
+EnvironmentFile=%h/mri-one/env
+Environment=MRIONE_TORCH_THREADS=2 OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 PYTHONDONTWRITEBYTECODE=1
+ExecStart=%h/mri-one/venv/bin/python -m mrione.worker
+Restart=always
+RestartSec=5
+TimeoutStopSec=60
+Nice=5
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=default.target
