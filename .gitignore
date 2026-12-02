@@ -13,3 +13,4 @@ client/dist/
 *.egg-info/
 .ipynb_checkpoints/
 runtime/
+server/sample_bundle/
