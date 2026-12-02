@@ -1,0 +1,112 @@
+{
+ "ready": true,
+ "set": "Duke Breast Cancer MRI, axial T1, patient-level test split",
+ "slices": 192,
+ "patients": 4,
+ "model_version": "mrione-duke-axt1-128-ep110-ema@4a458821c9dc",
+ "bootstrap": {
+  "resamples": 10000,
+  "seed": 42
+ },
+ "axes": {
+  "field_strength": {
+   "n": 192,
+   "patients": 4,
+   "preset_id": "fs_t100_w5",
+   "original_cnn": {
+    "rate": 0.9896,
+    "k": 190,
+    "n": 192,
+    "ci_slice": [
+     0.974,
+     1.0
+    ],
+    "ci_patient": [
+     0.973,
+     1.0
+    ]
+   },
+   "independent_majority": {
+    "rate": 0.2292,
+    "k": 44,
+    "n": 192,
+    "ci_slice": [
+     0.1719,
+     0.2917
+    ],
+    "ci_patient": [
+     0.0405,
+     0.5781
+    ]
+   },
+   "independent_all": {
+    "rate": 0.1042,
+    "k": 20,
+    "n": 192,
+    "ci_slice": [
+     0.0625,
+     0.151
+    ],
+    "ci_patient": [
+     0.0,
+     0.2812
+    ]
+   },
+   "per_judge": {
+    "heldout_resnet18_s0": {
+     "rate": 0.1927,
+     "k": 37,
+     "n": 192,
+     "ci_slice": [
+      0.1354,
+      0.25
+     ],
+     "ci_patient": [
+      0.0541,
+      0.3906
+     ]
+    },
+    "heldout_resnet18_s1": {
+     "rate": 0.2344,
+     "k": 45,
+     "n": 192,
+     "ci_slice": [
+      0.1771,
+      0.2969
+     ],
+     "ci_patient": [
+      0.0385,
+      0.6094
+     ]
+    },
+    "heldout_resnet18_s2": {
+     "rate": 0.2552,
+     "k": 49,
+     "n": 192,
+     "ci_slice": [
+      0.1927,
+      0.3177
+     ],
+     "ci_patient": [
+      0.0758,
+      0.5781
+     ]
+    }
+   },
+   "ssim_median": 0.7335,
+   "mean_abs_change_median": 0.0277
+  }
+ },
+ "directions": {
+  "1.5 T \u2192 3.0 T": {
+   "n": 58,
+   "passing_rule": 18
+  },
+  "3.0 T \u2192 1.5 T": {
+   "n": 134,
+   "passing_rule": 2
+  }
+ },
+ "selection_rule": "All three independent judges and the original predictor call the edit the requested setting; at least two independent judges called the source its own setting; ranked by mean independent-judge gain, then SSIM; at most 2 slices per patient, up to 8 per direction.",
+ "cases": 4
+}

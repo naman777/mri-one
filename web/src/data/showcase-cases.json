@@ -1,0 +1,198 @@
+[
+ {
+  "id": "fie0016",
+  "axis": "field_strength",
+  "direction": "1.5 T \u2192 3.0 T",
+  "label": "3.0 T requested",
+  "source": "GE \u00b7 1.5 T",
+  "target": "3.0 T",
+  "patient": "Breast_MRI_061",
+  "test_row": 16,
+  "seed": 58,
+  "preset_id": "fs_t100_w5",
+  "ssim": 0.689,
+  "mean_abs_change": 0.0407,
+  "readers": [
+   {
+    "id": "original_cnn",
+    "name": "Original CNN",
+    "independent": false,
+    "before": 0.0,
+    "after": 1.0
+   },
+   {
+    "id": "heldout_resnet18_s0",
+    "name": "Independent ResNet-18 (seed 0)",
+    "independent": true,
+    "before": 0.0,
+    "after": 0.998
+   },
+   {
+    "id": "heldout_resnet18_s1",
+    "name": "Independent ResNet-18 (seed 1)",
+    "independent": true,
+    "before": 0.001,
+    "after": 1.0
+   },
+   {
+    "id": "heldout_resnet18_s2",
+    "name": "Independent ResNet-18 (seed 2)",
+    "independent": true,
+    "before": 0.0,
+    "after": 0.999
+   }
+  ],
+  "images": {
+   "a": "/showcase/fie0016_a.png",
+   "b": "/showcase/fie0016_b.png",
+   "d": "/showcase/fie0016_d.png"
+  }
+ },
+ {
+  "id": "fie0015",
+  "axis": "field_strength",
+  "direction": "1.5 T \u2192 3.0 T",
+  "label": "3.0 T requested",
+  "source": "GE \u00b7 1.5 T",
+  "target": "3.0 T",
+  "patient": "Breast_MRI_061",
+  "test_row": 15,
+  "seed": 57,
+  "preset_id": "fs_t100_w5",
+  "ssim": 0.685,
+  "mean_abs_change": 0.0453,
+  "readers": [
+   {
+    "id": "original_cnn",
+    "name": "Original CNN",
+    "independent": false,
+    "before": 0.0,
+    "after": 1.0
+   },
+   {
+    "id": "heldout_resnet18_s0",
+    "name": "Independent ResNet-18 (seed 0)",
+    "independent": true,
+    "before": 0.0,
+    "after": 0.988
+   },
+   {
+    "id": "heldout_resnet18_s1",
+    "name": "Independent ResNet-18 (seed 1)",
+    "independent": true,
+    "before": 0.0,
+    "after": 1.0
+   },
+   {
+    "id": "heldout_resnet18_s2",
+    "name": "Independent ResNet-18 (seed 2)",
+    "independent": true,
+    "before": 0.0,
+    "after": 0.993
+   }
+  ],
+  "images": {
+   "a": "/showcase/fie0015_a.png",
+   "b": "/showcase/fie0015_b.png",
+   "d": "/showcase/fie0015_d.png"
+  }
+ },
+ {
+  "id": "fie0154",
+  "axis": "field_strength",
+  "direction": "3.0 T \u2192 1.5 T",
+  "label": "1.5 T requested",
+  "source": "Siemens \u00b7 3.0 T",
+  "target": "1.5 T",
+  "patient": "Breast_MRI_140",
+  "test_row": 154,
+  "seed": 196,
+  "preset_id": "fs_t100_w5",
+  "ssim": 0.755,
+  "mean_abs_change": 0.0271,
+  "readers": [
+   {
+    "id": "original_cnn",
+    "name": "Original CNN",
+    "independent": false,
+    "before": 0.0,
+    "after": 1.0
+   },
+   {
+    "id": "heldout_resnet18_s0",
+    "name": "Independent ResNet-18 (seed 0)",
+    "independent": true,
+    "before": 0.0,
+    "after": 0.935
+   },
+   {
+    "id": "heldout_resnet18_s1",
+    "name": "Independent ResNet-18 (seed 1)",
+    "independent": true,
+    "before": 0.0,
+    "after": 0.694
+   },
+   {
+    "id": "heldout_resnet18_s2",
+    "name": "Independent ResNet-18 (seed 2)",
+    "independent": true,
+    "before": 0.0,
+    "after": 0.859
+   }
+  ],
+  "images": {
+   "a": "/showcase/fie0154_a.png",
+   "b": "/showcase/fie0154_b.png",
+   "d": "/showcase/fie0154_d.png"
+  }
+ },
+ {
+  "id": "fie0160",
+  "axis": "field_strength",
+  "direction": "3.0 T \u2192 1.5 T",
+  "label": "1.5 T requested",
+  "source": "Siemens \u00b7 3.0 T",
+  "target": "1.5 T",
+  "patient": "Breast_MRI_140",
+  "test_row": 160,
+  "seed": 202,
+  "preset_id": "fs_t100_w5",
+  "ssim": 0.784,
+  "mean_abs_change": 0.0245,
+  "readers": [
+   {
+    "id": "original_cnn",
+    "name": "Original CNN",
+    "independent": false,
+    "before": 0.0,
+    "after": 1.0
+   },
+   {
+    "id": "heldout_resnet18_s0",
+    "name": "Independent ResNet-18 (seed 0)",
+    "independent": true,
+    "before": 0.0,
+    "after": 0.633
+   },
+   {
+    "id": "heldout_resnet18_s1",
+    "name": "Independent ResNet-18 (seed 1)",
+    "independent": true,
+    "before": 0.0,
+    "after": 0.776
+   },
+   {
+    "id": "heldout_resnet18_s2",
+    "name": "Independent ResNet-18 (seed 2)",
+    "independent": true,
+    "before": 0.0,
+    "after": 0.694
+   }
+  ],
+  "images": {
+   "a": "/showcase/fie0160_a.png",
+   "b": "/showcase/fie0160_b.png",
+   "d": "/showcase/fie0160_d.png"
+  }
+ }
+]

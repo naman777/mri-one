@@ -199,3 +199,30 @@ def test_cancel_recover_retry(client):
     worker.run_job(reclaimed)
     j2 = client.get(f"/v1/jobs/{j2['id']}", headers=H).json()
     assert j2["status"] == "succeeded" and j2["counts"]["edited"] == 2, j2
+
+
+@pytest.mark.skipif(not RUN_EDITS, reason="needs the editor")
+def test_edit_cap_keeps_originals_and_batch_reuses_preview(client):
+    ds = client.post("/v1/datasets", json={"name": "Cap test"}, headers=H).json()
+    rows = [r for r in duke_rows(3) if r["magnetic_field_strength"] == 1.5][:3]
+    for r in rows:
+        f = {"file": (Path(r["image_path"]).name, npy(r["image_path"]), "application/octet-stream")}
+        assert client.post(f"/v1/datasets/{ds['id']}/items", files=f, data={"metadata_json": meta(r)}, headers=H).status_code == 201
+    val = client.post(f"/v1/datasets/{ds['id']}/validations", headers=H).json()
+    plan = client.post(f"/v1/datasets/{ds['id']}/plans", headers=H, json=dict(
+        validation_id=val["id"], recipe="augment", target={"field_strength_t": 3.0}, max_edits=1)).json()
+    assert plan["counts"].get("edit") == 1 and plan["counts"].get("keep_original") == 2
+    capped = client.get(f"/v1/plans/{plan['id']}/items", params={"action": "keep_original"}, headers=H).json()["items"]
+    assert {i["reason"] for i in capped} == {"edit_cap"}
+    edit_item = client.get(f"/v1/plans/{plan['id']}/items", params={"action": "edit"}, headers=H).json()["items"][0]
+    prev = client.post("/v1/jobs", json={"plan_id": plan["id"], "mode": "preview", "item_id": edit_item["item_id"]}, headers=H).json()
+    run_worker_once()
+    prev_item = client.get(f"/v1/jobs/{prev['id']}/items", headers=H).json()["items"][0]
+    batch = client.post("/v1/jobs", json={"plan_id": plan["id"], "mode": "batch"}, headers=H).json()
+    run_worker_once()
+    items = client.get(f"/v1/jobs/{batch['id']}/items", headers=H).json()["items"]
+    assert sorted(i["status"] for i in items) == ["edited", "passed_through", "passed_through"]
+    a = client.get(f"/v1/jobs/{prev['id']}/items/{prev_item['id']}/artifacts/edited_npy", headers=H).content
+    edited = next(i for i in items if i["status"] == "edited")
+    b = client.get(f"/v1/jobs/{batch['id']}/items/{edited['id']}/artifacts/edited_npy", headers=H).content
+    assert a == b  # same seed, same model: the batch reused the preview's edit

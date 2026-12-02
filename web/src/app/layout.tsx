@@ -1,24 +1,21 @@
 import type { Metadata } from "next";
+import { Inter, JetBrains_Mono, Space_Grotesk } from "next/font/google";
 import "./globals.css";
-import { Sidebar } from "@/components/sidebar";
+
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
+const grotesk = Space_Grotesk({ subsets: ["latin"], variable: "--font-grotesk", display: "swap" });
+const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jbmono", display: "swap" });
 
 export const metadata: Metadata = {
-  title: { default: "MRI-one · Dataset Drop Lab", template: "%s · MRI-one" },
-  description: "Import breast MRI slices, check scanner groups, test a scanner edit and export a reproducible research dataset.",
+  title: { default: "MRI-one · scanner-setting edits for breast MRI research", template: "%s · MRI-one" },
+  description:
+    "MRI-one edits breast MRI slices toward another scanner setting (field strength or manufacturer) with a conditional diffusion model, checks every edit with independent readers, and exports a reproducible research dataset.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
-      <body>
-        <a href="#content" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded focus:bg-white focus:px-3 focus:py-2">
-          Skip to content
-        </a>
-        <div className="md:flex">
-          <Sidebar />
-          <div id="content" className="min-w-0 flex-1">{children}</div>
-        </div>
-      </body>
+    <html lang="en" className={`${inter.variable} ${grotesk.variable} ${mono.variable}`}>
+      <body>{children}</body>
     </html>
   );
 }
