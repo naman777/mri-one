@@ -15,3 +15,4 @@ client/dist/
 runtime/
 server/sample_bundle/
 .claude/settings.local.json
+web/tsconfig.tsbuildinfo
