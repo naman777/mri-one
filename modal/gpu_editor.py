@@ -29,6 +29,7 @@ image = (
     .pip_install("torch==2.5.1", "torchvision==0.20.1", "numpy<2.3", "pyyaml", "scikit-image", "fastapi[standard]", "pandas", "pydicom", "tqdm")
     .env({"MRIONE_RESEARCH_ROOT": "/research", "MRIONE_DATA_DIR": "/tmp/mrione", "MRIONE_EDIT_DEVICE": "cuda"})
     .add_local_dir(str(RESEARCH / "src"), "/research/src")
+    .add_local_dir(str(RESEARCH / "configs"), "/research/configs")
     .add_local_file(str(RESEARCH / CKPT_REL), f"/research/{CKPT_REL}")
     .add_local_file(str(RESEARCH / ECHO_REL), f"/research/{ECHO_REL}")
     .add_local_dir(str(REPO / "server" / "mrione"), "/root/mrione")
