@@ -23,9 +23,13 @@ def seed(bundle: Path, ws: str) -> None:
         if con.execute("SELECT 1 FROM datasets WHERE workspace=? AND sample=1", (ws,)).fetchone():
             print(f"{ws}: sample already present")
             return
+        # A run that stopped part-way leaves an unmarked dataset with the sample name: remove it and start again.
+        leftovers = [r[0] for r in con.execute("SELECT id FROM datasets WHERE workspace=? AND sample=0 AND name=?", (ws, NAME))]
+    for ds_id in leftovers:
+        services.delete_dataset(ws, ds_id)
     rows = list(csv.DictReader(open(bundle / "cohort.csv")))
     info = json.loads((bundle / "bundle.json").read_text())
-    ds = services.create_dataset(ws, NAME, sample=True, description=(
+    ds = services.create_dataset(ws, NAME, sample=False, description=(
         f"{info['patients']} patients, {info['slices']} axial T1 slices from the public Duke Breast Cancer MRI collection "
         "(TCIA), with their patient-level research split. Edits on these slices replay saved outputs of the same model."))
     for r in sorted(rows, key=lambda r: int(r["seq"])):
@@ -39,6 +43,8 @@ def seed(bundle: Path, ws: str) -> None:
         if not claimed:
             break
         worker.run_job(claimed)
+    with db.tx() as con:
+        con.execute("UPDATE datasets SET sample=1 WHERE id=?", (ds["id"],))
     print(f"{ws}: dataset {ds['id']}, job {job['id']} ->", services.read_job(ws, job["id"])["status"])
 
 
