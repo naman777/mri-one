@@ -183,7 +183,7 @@ export default function RecipePage() {
             ) : <p className="mt-4 rounded bg-white/10 p-3 text-sm">Save the plan to see how many slices will be edited, kept and excluded.</p>}
           </Card>
 
-          <Card title="Preview one slice" subtitle="Runs the same editor on one eligible slice. Saved cohort slices replay saved outputs; uploaded slices run live on the server CPU (about a minute for field strength, several minutes for manufacturer).">
+          <Card title="Preview one slice" subtitle="Runs the same editor on one eligible slice. Saved cohort slices replay saved outputs; uploaded slices run live on the server CPU (on the 2-CPU server, about 1 minute per slice for field strength and about 3 minutes for manufacturer; a batch reuses the previewed slice).">
             {!plan || outdated ? <p className="text-sm text-muted">Save the plan first.</p> : !plan.counts.edit && !editCandidates.length ? (
               <Notice tone="pending" title="Nothing to edit">Every eligible slice already matches the target or is held out.</Notice>
             ) : (

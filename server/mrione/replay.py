@@ -37,3 +37,22 @@ def load(sha256: str, target: dict, preset_id: str, seed: int) -> np.ndarray | N
 
 def save(sha256: str, target: dict, preset_id: str, seed: int, edited: np.ndarray) -> None:
     imaging.atomic_save_npy(path(key(sha256, target, preset_id, seed)), edited)
+
+
+# Live edits are cached under the same key, so a batch reuses the slice its preview already edited.
+# Cached items are not marked as replay: they were computed live by this service with the same seed.
+
+def cache_path(k: str):
+    return config.DATA_DIR / "edit_cache" / k[:2] / f"{k}.npy"
+
+
+def cache_load(sha256: str, target: dict, preset_id: str, seed: int) -> np.ndarray | None:
+    p = cache_path(key(sha256, target, preset_id, seed))
+    return imaging.load_npy(p) if p.exists() else None
+
+
+def cache_save(sha256: str, target: dict, preset_id: str, seed: int, edited: np.ndarray) -> None:
+    try:
+        imaging.atomic_save_npy(cache_path(key(sha256, target, preset_id, seed)), edited)
+    except OSError:
+        pass

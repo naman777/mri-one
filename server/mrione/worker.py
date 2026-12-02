@@ -132,6 +132,7 @@ def run_job(job: dict) -> None:
         for k, ji in enumerate(chunk):
             try:
                 edited = outs[k] if outs else engine.edit_batch([srcs[k]], [ji["source"]], target, preset_id, [ji["seed"]])[0]
+                replay.cache_save(ji["sha256"], target, preset_id, ji["seed"], edited)
                 _finish_item(job_id, ji, "edited", edited=edited, source=srcs[k], target=target, started=started)
             except Exception as e:
                 log.exception("item %s failed", ji["id"])
@@ -157,12 +158,17 @@ def run_job(job: dict) -> None:
             if saved is not None:
                 _finish_item(job_id, ji, "edited", edited=saved, source=source, target=target, used_replay=True, started=started)
                 continue
+            cached = replay.cache_load(ji["sha256"], target, preset_id, ji["seed"])
+            if cached is not None:
+                _finish_item(job_id, ji, "edited", edited=cached, source=source, target=target, started=started)
+                continue
             if job["backend"] == "modal":
                 pending_gpu.append(ji)
                 if len(pending_gpu) >= GPU_CHUNK:
                     flush_gpu()
                 continue
             edited = engine.edit_batch([source], [ji["source"]], target, preset_id, [ji["seed"]])[0]
+            replay.cache_save(ji["sha256"], target, preset_id, ji["seed"], edited)
             _finish_item(job_id, ji, "edited", edited=edited, source=source, target=target, started=started)
         except Exception as e:
             log.exception("item %s failed", ji["id"])

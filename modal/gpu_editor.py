@@ -26,7 +26,7 @@ ECHO_REL = "data/processed/ax_t1_128/label_maps/echo_time_stats.json"
 
 image = (
     modal.Image.debian_slim(python_version="3.12")
-    .pip_install("torch==2.5.1", "torchvision==0.20.1", "numpy<2.3", "pyyaml", "scikit-image", "fastapi[standard]", "pandas", "pydicom")
+    .pip_install("torch==2.5.1", "torchvision==0.20.1", "numpy<2.3", "pyyaml", "scikit-image", "fastapi[standard]", "pandas", "pydicom", "tqdm")
     .env({"MRIONE_RESEARCH_ROOT": "/research", "MRIONE_DATA_DIR": "/tmp/mrione", "MRIONE_EDIT_DEVICE": "cuda"})
     .add_local_dir(str(RESEARCH / "src"), "/research/src")
     .add_local_file(str(RESEARCH / CKPT_REL), f"/research/{CKPT_REL}")

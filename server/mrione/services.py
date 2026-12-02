@@ -538,7 +538,9 @@ def create_job(ws: str, body: dict, source: str = "api") -> dict:
         edits = [r for r in rows if r["synthetic"]]
         replayable = [r for r in edits if replay.has(r["sha256"], cfg["target"], cfg["preset_id"], r["seed"])]
         all_replayed = bool(edits) and len(replayable) == len(edits)
-        live_edits = len(edits) - len(replayable)
+        cached = [r for r in edits if r not in replayable
+                  and replay.cache_path(replay.key(r["sha256"], cfg["target"], cfg["preset_id"], r["seed"])).exists()]
+        live_edits = len(edits) - len(replayable) - len(cached)
         limit = config.MAX_EDITS_GPU if _modal_ready() else config.MAX_EDITS_CPU
         if live_edits > limit:
             raise ApiError(422, "limit_reached",
