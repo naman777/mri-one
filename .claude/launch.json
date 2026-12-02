@@ -1,0 +1,8 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {"name": "mrione-api", "runtimeExecutable": "python", "runtimeArgs": ["-m", "uvicorn", "mrione.api:app", "--port", "8300"], "cwd": "server", "port": 8300},
+    {"name": "mrione-worker", "runtimeExecutable": "python", "runtimeArgs": ["-m", "mrione.worker"], "cwd": "server"},
+    {"name": "mrione-web", "runtimeExecutable": "npm", "runtimeArgs": ["run", "dev"], "cwd": "web", "port": 3100}
+  ]
+}

@@ -14,3 +14,4 @@ client/dist/
 .ipynb_checkpoints/
 runtime/
 server/sample_bundle/
+.claude/settings.local.json

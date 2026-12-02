@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mrione_client"
+version = "1.0.0"
+description = "Python client and CLI for the MRI-one research service (Dataset Drop Lab)"
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = ["requests>=2.25"]
+
+[project.optional-dependencies]
+numpy = ["numpy"]
+
+[project.scripts]
+mrione = "mrione_client.cli:main"
+
+[tool.setuptools]
+packages = ["mrione_client"]
