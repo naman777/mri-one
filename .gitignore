@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+server/storage/
+server/.env
+*.env.local
+.env
+web/node_modules/
+web/.next/
+web/next-env.d.ts
+client/build/
+client/dist/
+*.egg-info/
+.ipynb_checkpoints/
+runtime/

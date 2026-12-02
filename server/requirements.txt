@@ -1,0 +1,14 @@
+fastapi>=0.110
+uvicorn[standard]>=0.29
+python-multipart>=0.0.9
+numpy
+pillow
+pydicom>=2.4
+scikit-image
+pyyaml
+pandas
+scipy
+torch
+torchvision
+httpx
+pytest
