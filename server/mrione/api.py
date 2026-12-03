@@ -14,7 +14,7 @@ from fastapi.responses import FileResponse, JSONResponse, Response
 from pydantic import BaseModel, ConfigDict, Field
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from . import config, db, engine, exports, services
+from . import config, db, demo, engine, exports, services
 from .errors import ApiError
 
 log = logging.getLogger("mrione.api")
@@ -117,6 +117,11 @@ class NewJob(Strict):
     item_id: Optional[str] = Field(None, description="Preview only: the eligible slice to preview (default: the plan's sample).")
 
 
+class DemoEdit(Strict):
+    case_id: str = Field(min_length=1, max_length=20)
+    seed: Optional[int] = Field(None, ge=0, le=2**31 - 1, description="Default: the seed used in the best-cases gallery.")
+
+
 class NewExport(Strict):
     include_previews: bool = True
     allow_partial: bool = False
@@ -159,6 +164,17 @@ def capabilities(ws: str = Depends(workspace)):
 
 
 # ---------------------------------------------------------------- datasets
+
+@app.get("/v1/demo/cases", tags=["live demo"])
+def demo_cases(ws: str = Depends(workspace)):
+    return dict(data=demo.cases(), gpu=bool(config.MODAL_URL and config.MODAL_SECRET))
+
+
+@app.post("/v1/demo/edits", tags=["live demo"])
+def demo_edit(body: DemoEdit, ws: str = Depends(workspace)):
+    """Edit one best-case slice now and return its denoising trajectory, reader verdicts and maps."""
+    return demo.run(body.case_id, body.seed)
+
 
 @app.post("/v1/datasets", status_code=201, tags=["datasets"])
 def create_dataset(body: NewDataset, ws: str = Depends(workspace), idempotency_key: Optional[str] = Header(None)):

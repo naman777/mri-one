@@ -226,3 +226,23 @@ def test_edit_cap_keeps_originals_and_batch_reuses_preview(client):
     edited = next(i for i in items if i["status"] == "edited")
     b = client.get(f"/v1/jobs/{batch['id']}/items/{edited['id']}/artifacts/edited_npy", headers=H).content
     assert a == b  # same seed, same model: the batch reused the preview's edit
+
+
+@pytest.mark.skipif(not RUN_EDITS, reason="editor tests disabled")
+def test_trace_matches_batch_and_demo_endpoint(client):
+    from mrione import demo, engine
+    meta, arrays = demo.bundle()
+    c = meta["FS-0299"]
+    img = arrays["FS-0299"]
+    a = engine.edit_batch([img], [c["source"]], c["target"], c["preset_id"], [c["seed"]])[0]
+    b, tr = engine.edit_trace(img, c["source"], c["target"], c["preset_id"], c["seed"])
+    assert np.abs(a - b).max() == 0  # tracing draws no extra random numbers
+    assert len(tr["forward"]) == 8 and tr["t"][0] == 100 and tr["t"][-1] == 0
+    r = client.post("/v1/demo/edits", headers=H, json={"case_id": "FS-0299", "seed": 7})
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert body["cached"] is False and len(body["reverse"]) == len(tr["t"]) and body["readers"]
+    again = client.post("/v1/demo/edits", headers=H, json={"case_id": "FS-0299", "seed": 7}).json()
+    assert again["cached"] is True and again["metrics"] == body["metrics"]
+    assert client.post("/v1/demo/edits", headers=H, json={"case_id": "nope"}).status_code == 404
+    assert client.post("/v1/demo/edits", json={"case_id": "FS-0299"}).status_code == 401

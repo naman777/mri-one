@@ -203,3 +203,13 @@ h3 {
 @media (prefers-reduced-motion: reduce) {
   .wipe-b, .wipe-line { animation: none; }
 }
+
+/* Scanning beam over the live-edit viewer. */
+@keyframes scan-beam {
+  0% { top: -25%; }
+  100% { top: 105%; }
+}
+.scan-beam { animation: scan-beam 1.8s linear infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .scan-beam { animation: none; display: none; }
+}

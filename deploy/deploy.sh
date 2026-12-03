@@ -9,7 +9,7 @@ HOST=${MRIONE_HOST:-capstone}
 cd "$(dirname "$0")/.."
 
 echo "== packing"
-tar --exclude=web/node_modules --exclude=web/.next --exclude=server/storage --exclude=server/sample_bundle \
+tar --exclude=web/node_modules --exclude=web/.next --exclude=server/storage --exclude=server/sample_bundle --exclude=server/showcase_full --exclude=server/strength_sweep \
     --exclude=__pycache__ --exclude=.pytest_cache --exclude=.git --exclude=server/.env \
     -czf "${TMPDIR:-/tmp}/mri-one.tgz" server web client modal deploy integrations notebooks README.md BUILD_LOG.md
 scp -q "${TMPDIR:-/tmp}/mri-one.tgz" "$HOST:/tmp/mri-one.tgz"
@@ -27,7 +27,7 @@ R=$HOME/mri-one
 mkdir -p "$R/app" "$R/storage"
 test -f "$R/env" || { echo "missing $R/env (see deploy/env.example)"; exit 1; }
 # drop tracked source dirs first so moved or deleted files do not linger (node_modules and sample_bundle are kept)
-rm -rf "$R/app/web/src" "$R/app/web/public" "$R/app/server/mrione" "$R/app/server/scripts" "$R/app/client" "$R/app/modal"
+rm -rf "$R/app/web/src" "$R/app/web/public" "$R/app/server/mrione" "$R/app/server/scripts" "$R/app/server/demo_bundle" "$R/app/server/showcase_full" "$R/app/client" "$R/app/modal"
 tar -xzf /tmp/mri-one.tgz -C "$R/app" && rm /tmp/mri-one.tgz
 
 if [ ! -x "$R/venv/bin/python" ]; then

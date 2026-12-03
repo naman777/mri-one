@@ -40,6 +40,17 @@ FastAPI ─► SQLite (storage/mrione.db) + workspace files ◄─ worker (pytho
 - [x] Best cases: `server/scripts/build_showcase.py` edits all 934 test slices on both axes (local GPU, seed 42+row);
       `server/scripts/select_showcase.py` computes rates with bootstrap CIs and picks cases by the rule stated on
       the page. Outputs: `server/showcase_full/` (gitignored), `web/src/data/showcase-*.json`, `web/public/showcase/`.
+- [x] Live edit on the landing page (`#live`): `POST /v1/demo/edits` (`server/mrione/demo.py`) edits one best-case
+      slice on the Modal GPU (CPU fallback) and returns the denoising trajectory (`engine.edit_trace`: forward
+      noising, x_t and the model's clean-slice estimate every t/25 steps; no extra random draws, so the edit equals
+      `edit_batch`). Sources: `server/demo_bundle/` (`scripts/build_demo_bundle.py`). Stored per (case, seed); one
+      fresh edit at a time; `MRIONE_DEMO_EDITS_PER_HOUR` (60). Best-cases detail links here ("Run this edit live").
+- [x] Compare slider (`web/src/components/compare-slider.tsx`): drag/keys wipe, right side switches to the signed
+      difference or 1 − local SSIM (`imaging.ssim_png`, new `_s.png` per best case). Used in the gallery, live edit
+      and strength explorer.
+- [x] Edit-strength explorer on the landing page (`#strength`): `server/scripts/build_strength_sweep.py` +
+      `modal/sweep_editor.py` edit the paper's 100-slice set at t = 25…500 (w = 5) on both axes; rates with
+      patient-clustered CIs and SSIM medians in `web/src/data/strength-sweep.json`, example frames in `web/public/sweep/`.
 
 ## Tested (2026-12-03)
 

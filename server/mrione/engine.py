@@ -168,8 +168,12 @@ def target_labels(source: dict, target: dict) -> tuple[int, int]:
 
 
 @torch.inference_mode()
-def sample(model, images, mfg, fs, echo, timestep: int, guidance: float, seeds) -> list[np.ndarray]:
-    """SDEdit + CFG for a batch. Each item uses its own seeded CPU generator."""
+def sample(model, images, mfg, fs, echo, timestep: int, guidance: float, seeds, trace: dict | None = None) -> list[np.ndarray]:
+    """SDEdit + CFG for a batch. Each item uses its own seeded CPU generator.
+
+    trace: optional dict that receives the trajectory of item 0 for display: "forward" (the source noised to
+    timestep with the same noise draw), "t", "x" (noisy image at t) and "x0" (the model's estimate of the
+    clean image at t), as uint8 arrays. Tracing draws no extra random numbers, so the edit is unchanged."""
     device = model.device
     n = len(images)
     gens = [torch.Generator().manual_seed(int(s)) for s in seeds]
@@ -183,13 +187,28 @@ def sample(model, images, mfg, fs, echo, timestep: int, guidance: float, seeds) 
     ce = model.conditioner(m, f, e)
     ue = model.conditioner(m, f, e, force_unconditional=True)
     clean = torch.from_numpy(np.stack(images).astype(np.float32)).to(device).view(n, 1, 128, 128) * 2 - 1
-    x = model.scheduler.q_sample(clean, torch.full((n,), timestep, device=device, dtype=torch.long), noise())
+    eps0 = noise()
+    x = model.scheduler.q_sample(clean, torch.full((n,), timestep, device=device, dtype=torch.long), eps0)
     s = model.scheduler
+    every = max(1, timestep // 25)
+
+    def u8(img):
+        return (((img[0, 0].clamp(-1, 1) + 1) * 127.5).round().to(torch.uint8).cpu().numpy())
+
+    if trace is not None:
+        trace.update(forward=[], t=[], x=[], x0=[], every=every)
+        for k in np.linspace(0, timestep, 9)[1:].round().astype(int):
+            ab = s.alphas_cumprod[int(k)]
+            trace["forward"].append(u8(torch.sqrt(ab) * clean[:1] + torch.sqrt(1 - ab) * eps0[:1]))
     for t in range(timestep, -1, -1):
         ts = torch.full((n,), t, device=device, dtype=torch.long)
         uncond, cond = model.unet(torch.cat([x, x]), torch.cat([ts, ts]), torch.cat([ue, ce])).chunk(2)
         eps = uncond + guidance * (cond - uncond)
         beta, alpha, abar = s.betas[t], s.alphas[t], s.alphas_cumprod[t]
+        if trace is not None and (t % every == 0 or t == timestep):
+            trace["t"].append(t)
+            trace["x"].append(u8(x[:1]))
+            trace["x0"].append(u8((x[:1] - torch.sqrt(1 - abar) * eps[:1]) / torch.sqrt(abar)))
         x = torch.rsqrt(alpha) * (x - beta / torch.sqrt(1 - abar) * eps)
         if t > 0:
             x = x + torch.sqrt(beta) * noise()
@@ -207,6 +226,17 @@ def edit_batch(images, sources: list[dict], target: dict, preset_id: str, seeds)
         return sample(editor(), images, [l[0] for l in labels], [l[1] for l in labels],
                       [echo_norm(float(s["echo_time_ms"])) for s in sources],
                       preset["timestep"], preset["guidance"], seeds)
+
+
+def edit_trace(image: np.ndarray, source: dict, target: dict, preset_id: str, seed: int) -> tuple[np.ndarray, dict]:
+    """One edit with its denoising trajectory (see sample). Same result as edit_batch for the same seed."""
+    preset = PRESETS[preset_id]
+    m, f = target_labels(source, target)
+    trace: dict = {}
+    with LOCK:
+        out = sample(editor(), [image], [m], [f], [echo_norm(float(source["echo_time_ms"]))],
+                     preset["timestep"], preset["guidance"], [seed], trace=trace)
+    return out[0], trace
 
 
 def metrics(source: np.ndarray, edited: np.ndarray) -> dict:

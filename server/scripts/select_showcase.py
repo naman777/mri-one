@@ -4,7 +4,7 @@ Writes:
   showcase_full/summary.json                 every number shown on the landing and best-cases pages
   web/src/data/showcase-summary.json         same file, imported by the web app at build time
   web/src/data/showcase-cases.json           the curated cases with reader scores
-  web/public/showcase/<id>_{a,b,d}.png       source, edit, signed difference (384 px)
+  web/public/showcase/<id>_{a,b,d,s}.png     source, edit, signed difference, 1 - local SSIM (384 px)
 
 Rates are per axis over every edited test slice. "Independent majority" = at least 2 of the 3 held-out
 ResNet-18 judges call the edited slice the requested setting. 95% intervals: 10,000 bootstrap resamples,
@@ -116,6 +116,7 @@ def main():
         (out_img / f"{cid}_a.png").write_bytes(imaging.to_png(src))
         (out_img / f"{cid}_b.png").write_bytes(imaging.to_png(ed))
         (out_img / f"{cid}_d.png").write_bytes(imaging.diff_png(src, ed))
+        (out_img / f"{cid}_s.png").write_bytes(imaging.ssim_png(src, ed))
         cases.append(dict(
             id=cid, axis=r.axis, direction=r.direction, label=f"{r.target_setting} requested",
             source=f"{r.source_manufacturer} · {r.source_field_strength_t:.1f} T", target=r.target_setting,
@@ -124,7 +125,8 @@ def main():
             readers=[dict(id=k, name=readers[k]["name"], independent=readers[k]["independent"],
                           before=round(float(r[f"{k}_before"]), 3), after=round(float(r[f"{k}_after"]), 3))
                      for k in ["original_cnn"] + IND],
-            images=dict(a=f"/showcase/{cid}_a.png", b=f"/showcase/{cid}_b.png", d=f"/showcase/{cid}_d.png")))
+            images=dict(a=f"/showcase/{cid}_a.png", b=f"/showcase/{cid}_b.png", d=f"/showcase/{cid}_d.png",
+                        s=f"/showcase/{cid}_s.png")))
     summary["cases"] = len(cases)
     (FULL / "summary.json").write_text(json.dumps(summary, indent=1))
     (FULL / "selected_cases.json").write_text(json.dumps(cases, indent=1))

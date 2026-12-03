@@ -17,3 +17,4 @@ server/sample_bundle/
 .claude/settings.local.json
 web/tsconfig.tsbuildinfo
 server/showcase_full/
+server/strength_sweep/

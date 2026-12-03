@@ -69,6 +69,9 @@ EDIT_DEVICE = _env("MRIONE_EDIT_DEVICE", "auto")  # auto | cpu | cuda
 MODAL_URL = _env("MRIONE_MODAL_URL", "")
 MODAL_SECRET = _env("MRIONE_MODAL_SECRET", "")
 MODAL_MIN_EDITS = int(_env("MRIONE_MODAL_MIN_EDITS", "4"))
+# Landing-page live edit (see mrione/demo.py): fresh edits per hour, stored runs kept on disk.
+DEMO_EDITS_PER_HOUR = int(_env("MRIONE_DEMO_EDITS_PER_HOUR", "60"))
+DEMO_CACHE_KEEP = int(_env("MRIONE_DEMO_CACHE_KEEP", "300"))
 WORKER_POLL_SECONDS = float(_env("MRIONE_WORKER_POLL_SECONDS", "1.5"))
 WORKER_STALE_SECONDS = int(_env("MRIONE_WORKER_STALE_SECONDS", "90"))
 

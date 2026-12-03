@@ -3,7 +3,9 @@
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { ChevronLeft, ChevronRight, Info, Sparkles, X } from "lucide-react";
+import Link from "next/link";
 import { Badge, Card, Frame, PageHeader, Tabs, cx } from "@/components/ui";
+import { CompareSlider } from "@/components/compare-slider";
 import summaryData from "@/data/showcase-summary.json";
 import casesData from "@/data/showcase-cases.json";
 
@@ -11,7 +13,7 @@ type Reader = { id: string; name: string; independent: boolean; before: number; 
 type Case = {
   id: string; axis: string; direction: string; label: string; source: string; target: string; patient: string;
   test_row: number; seed: number; preset_id: string; ssim: number; mean_abs_change: number; readers: Reader[];
-  images: { a: string; b: string; d: string };
+  images: { a: string; b: string; d: string; s?: string };
 };
 type Rate = { rate: number; k: number; n: number; ci_patient: number[] };
 type Summary = {
@@ -24,8 +26,7 @@ const summary = summaryData as unknown as Summary;
 const cases = casesData as unknown as Case[];
 const pct = (x: number) => `${(x * 100).toFixed(1)}%`;
 
-function Wipe({ c, mode }: { c: Case; mode: "wipe" | "side" | "diff" }) {
-  const [pos, setPos] = useState(50);
+function Wipe({ c, mode }: { c: Case; mode: "wipe" | "side" }) {
   if (mode === "side")
     return (
       <div className="grid grid-cols-2 gap-2">
@@ -38,36 +39,7 @@ function Wipe({ c, mode }: { c: Case; mode: "wipe" | "side" | "diff" }) {
         ))}
       </div>
     );
-  if (mode === "diff")
-    return (
-      <div className="grid grid-cols-2 gap-2">
-        <figure className="relative overflow-hidden rounded-xl bg-black ring-1 ring-white/10">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={c.images.b} alt="Edit" className="aspect-square w-full" />
-          <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 to-transparent px-3 pb-2 pt-8 text-xs text-white">Edit</figcaption>
-        </figure>
-        <figure className="relative overflow-hidden rounded-xl bg-black ring-1 ring-white/10">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={c.images.d} alt="Signed difference" className="aspect-square w-full [image-rendering:pixelated]" />
-          <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 to-transparent px-3 pb-2 pt-8 text-xs text-white">
-            Difference: red brighter after the edit, blue darker
-          </figcaption>
-        </figure>
-      </div>
-    );
-  return (
-    <div className="relative aspect-square select-none overflow-hidden rounded-xl bg-black ring-1 ring-white/10">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={c.images.a} alt={`Source ${c.source}`} className="absolute inset-0 h-full w-full" draggable={false} />
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={c.images.b} alt={`Edit ${c.label}`} className="absolute inset-0 h-full w-full" style={{ clipPath: `inset(0 0 0 ${pos}%)` }} draggable={false} />
-      <div className="pointer-events-none absolute inset-y-0 w-0.5 bg-bright shadow-[0_0_18px_2px_rgba(111,240,185,0.8)]" style={{ left: `${pos}%` }} />
-      <span className="absolute left-3 top-3 rounded bg-black/70 px-2 py-1 font-mono text-[11px] text-white/85">source · {c.source}</span>
-      <span className="absolute right-3 top-3 rounded bg-mint/90 px-2 py-1 font-mono text-[11px] text-accent">edit · {c.label}</span>
-      <input type="range" min={0} max={100} value={pos} onChange={(e) => setPos(Number(e.target.value))}
-        aria-label="Wipe between source and edit" className="absolute inset-0 h-full w-full cursor-ew-resize opacity-0" />
-    </div>
-  );
+  return <CompareSlider key={c.id} source={c.images.a} edit={c.images.b} diff={c.images.d} ssim={c.images.s} editLabel={`edit · ${c.label}`} />;
 }
 
 function ReaderBars({ readers }: { readers: Reader[] }) {
@@ -95,7 +67,7 @@ function ReaderBars({ readers }: { readers: Reader[] }) {
 }
 
 function Detail({ c, onClose, onStep }: { c: Case; onClose: () => void; onStep: (d: number) => void }) {
-  const [mode, setMode] = useState<"wipe" | "side" | "diff">("wipe");
+  const [mode, setMode] = useState<"wipe" | "side">("wipe");
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
@@ -127,12 +99,15 @@ function Detail({ c, onClose, onStep }: { c: Case; onClose: () => void; onStep: 
         </div>
         <div className="grid gap-6 lg:grid-cols-[1.35fr_1fr]">
           <div>
-            <Tabs value={mode} onChange={setMode} options={[{ value: "wipe", label: "Wipe" }, { value: "side", label: "Side by side" }, { value: "diff", label: "Difference" }]} />
+            <Tabs value={mode} onChange={setMode} options={[{ value: "wipe", label: "Compare" }, { value: "side", label: "Side by side" }]} />
             <div className="mt-3"><Wipe c={c} mode={mode} /></div>
-            {mode === "wipe" && <p className="mt-2 text-xs text-muted">Drag across the image to move the divider.</p>}
+            {mode === "wipe" && <p className="mt-2 text-xs text-muted">Drag across the image to move the divider; switch the right side to a map of what changed.</p>}
           </div>
           <div className="space-y-5">
             <ReaderBars readers={c.readers} />
+            <Link href={`/?case=${c.id}#live`} className="btn-primary flex min-h-[42px] items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold">
+              <Sparkles className="h-4 w-4" aria-hidden /> Run this edit live
+            </Link>
             <dl className="grid grid-cols-2 gap-x-4 gap-y-3 rounded-xl border border-hair bg-white/[0.02] p-4 text-sm">
               <div><dt className="text-muted">Patient</dt><dd className="font-mono">{c.patient}</dd></div>
               <div><dt className="text-muted">Test-split row</dt><dd className="font-mono">{c.test_row}</dd></div>

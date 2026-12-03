@@ -66,11 +66,16 @@ class Editor:
         if body.get("model_version") and body["model_version"] != self.engine.model_version():
             return {"error": "model_mismatch", "model_version": self.engine.model_version()}
         imgs = [np.load(io.BytesIO(base64.b64decode(s)), allow_pickle=False).astype(np.float32) for s in body["images"]]
-        out = self.engine.edit_batch(imgs, body["sources"], body["target"], body["preset_id"], body["seeds"])
 
-        def enc(a):
+        def enc(a, dtype=np.float32):
             buf = io.BytesIO()
-            np.save(buf, a.astype(np.float32), allow_pickle=False)
+            np.save(buf, np.asarray(a).astype(dtype), allow_pickle=False)
             return base64.b64encode(buf.getvalue()).decode()
 
+        if body.get("trace"):  # one slice with its denoising trajectory (landing-page live edit)
+            out, tr = self.engine.edit_trace(imgs[0], body["sources"][0], body["target"], body["preset_id"], body["seeds"][0])
+            trace = dict(forward=enc(np.stack(tr["forward"]), np.uint8), t=[int(t) for t in tr["t"]],
+                         x=enc(np.stack(tr["x"]), np.uint8), x0=enc(np.stack(tr["x0"]), np.uint8), every=tr["every"])
+            return {"edited": [enc(out)], "trace": trace, "model_version": self.engine.model_version()}
+        out = self.engine.edit_batch(imgs, body["sources"], body["target"], body["preset_id"], body["seeds"])
         return {"edited": [enc(a) for a in out], "model_version": self.engine.model_version()}

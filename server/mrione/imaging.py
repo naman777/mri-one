@@ -154,6 +154,31 @@ def diff_png(a: np.ndarray, b: np.ndarray, size: int = 384) -> bytes:
     return buf.getvalue()
 
 
+def ssim_map(a: np.ndarray, b: np.ndarray) -> np.ndarray:
+    """Local SSIM (7x7 window, skimage defaults), one value per pixel."""
+    from skimage.metrics import structural_similarity
+    return structural_similarity(a.astype(np.float32), b.astype(np.float32), data_range=1.0, full=True)[1]
+
+
+def ssim_png(a: np.ndarray, b: np.ndarray, size: int = 384) -> bytes:
+    """Where local structure changed: 1 - local SSIM on a fixed 0..1 scale (dark = kept, amber to white = changed)."""
+    c = np.clip(1 - ssim_map(a, b), 0, 1)
+    stops = np.array([[0.02, 0.05, 0.05], [0.10, 0.28, 0.24], [0.95, 0.62, 0.15], [1.0, 0.97, 0.85]], dtype=np.float32)
+    pos = np.array([0, .25, .6, 1], dtype=np.float32)
+    rgb = np.stack([np.interp(c, pos, stops[:, k]) for k in range(3)], -1)
+    im = Image.fromarray((rgb * 255).astype(np.uint8)).resize((size, size), Image.BICUBIC)
+    buf = io.BytesIO()
+    im.save(buf, format="PNG")
+    return buf.getvalue()
+
+
+def u8_png(image: np.ndarray) -> bytes:
+    """A uint8 grey image as PNG, at its own size (the browser scales it)."""
+    buf = io.BytesIO()
+    Image.fromarray(image.astype(np.uint8)).save(buf, format="PNG", optimize=True)
+    return buf.getvalue()
+
+
 def npy_bytes(image: np.ndarray) -> bytes:
     buf = io.BytesIO()
     np.save(buf, image.astype(np.float32), allow_pickle=False)

@@ -3,6 +3,8 @@ import type { Metadata } from "next";
 import { ArrowRight, Boxes, CheckCircle2, FileArchive, FlaskConical, Layers, ScanLine, ShieldCheck, Shuffle, Upload, Microscope } from "lucide-react";
 import { Hero } from "@/components/landing/hero";
 import { CountUp, Reveal } from "@/components/landing/reveal";
+import { LiveEdit } from "@/components/landing/live-edit";
+import { StrengthExplorer } from "@/components/landing/strength-explorer";
 import summary from "@/data/showcase-summary.json";
 import cases from "@/data/showcase-cases.json";
 
@@ -28,6 +30,7 @@ function Nav() {
         <nav className="hidden items-center gap-7 text-sm text-muted md:flex" aria-label="Sections">
           <a href="#problem" className="hover:text-ink">Problem</a>
           <a href="#how" className="hover:text-ink">How it works</a>
+          <a href="#live" className="hover:text-ink">Live edit</a>
           <a href="#evidence" className="hover:text-ink">Evidence</a>
           <a href="#impact" className="hover:text-ink">Impact</a>
           <Link href="/integrations" className="hover:text-ink">API</Link>
@@ -136,6 +139,36 @@ function How() {
             </div>
           </Reveal>
         )}
+      </div>
+    </section>
+  );
+}
+
+function Live() {
+  return (
+    <section id="live" className="relative mx-auto max-w-[1280px] scroll-mt-24 px-6 py-28 md:px-10 md:py-36">
+      <SectionHead eyebrow="Live" title={<>Watch an edit happen.<br /><span className="text-muted">Noise in, a different scanner out.</span></>}>
+        Pick a slice from the Duke test split and press Edit. The diffusion model runs now, on a GPU, and you see every stage:
+        the slice is noised, then denoised under the requested scanner setting. Four readers then score the result.
+      </SectionHead>
+      <Reveal delay={120} className="mt-14">
+        <LiveEdit />
+      </Reveal>
+    </section>
+  );
+}
+
+function Strength() {
+  return (
+    <section id="strength" className="relative scroll-mt-24 border-t border-hair/60 bg-[linear-gradient(180deg,rgba(10,17,20,0.6),rgba(4,8,10,0))]">
+      <div className="mx-auto max-w-[1280px] px-6 py-28 md:px-10 md:py-36">
+        <SectionHead eyebrow="The trade-off" title={<>How hard to push.<br /><span className="text-muted">More noise moves the scanner style and the anatomy.</span></>}>
+          The noise level t decides how much of the slice the model may redraw. Slide it and watch the example change, while the
+          charts show what happens over 100 test slices.
+        </SectionHead>
+        <Reveal delay={120} className="mt-14">
+          <StrengthExplorer />
+        </Reveal>
       </div>
     </section>
   );
@@ -261,7 +294,9 @@ export default function Landing() {
         <Hero />
         <Problem />
         <How />
+        <Live />
         <Evidence />
+        <Strength />
         <Impact />
       </main>
       <Footer />
