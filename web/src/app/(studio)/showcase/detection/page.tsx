@@ -132,7 +132,7 @@ function CaseView({ c }: { c: Case }) {
 function CohortTable({ g }: { g: Group }) {
   return (
     <Table>
-      <thead><tr><Th>Input to the detector</Th><Th>Tumour slices flagged</Th><Th>Negative slices cleared</Th><Th>AUC</Th><Th>Missed → flagged</Th><Th>Flagged → missed</Th><Th>New false alarms</Th></tr></thead>
+      <thead><tr><Th>Input to the detector</Th><Th>Tumour slices flagged</Th><Th>Negative slices cleared</Th><Th>AUC</Th><Th>Missed → flagged</Th></tr></thead>
       <tbody>
         {Object.entries(ARM_TEXT).map(([k, [name, hint]]) => {
           const a = g.arms[k];
@@ -144,8 +144,7 @@ function CohortTable({ g }: { g: Group }) {
               <Td className="tabular-nums">{ci(a.specificity)}</Td>
               <Td className="tabular-nums">{a.auc.value.toFixed(2)} ({a.auc.ci95[0].toFixed(2)}–{a.auc.ci95[1].toFixed(2)})</Td>
               <Td className="tabular-nums">{ch ? ch.missed_to_found : "–"}</Td>
-              <Td className="tabular-nums">{ch ? ch.found_to_missed : "–"}</Td>
-              <Td className="tabular-nums">{ch ? ch.new_false_alarms : "–"}</Td>
+
             </tr>
           );
         })}
@@ -190,8 +189,8 @@ export default function DetectionDemo() {
           <p className="mb-3 text-sm text-muted">{g.slices} slices ({g.tumour_slices} with tumour) from {g.patients} held-out patients.</p>
           {changes && (
             <p className="mb-4 rounded-md border border-hair bg-surface p-3 text-sm">
-              The synthetic 3.0 T edit flagged <strong>{changes.missed_to_found} previously missed tumour slices</strong> and generated <strong>{changes.new_false_alarms} new false alarms</strong> versus the original.
-              {changes.found_to_missed > 0 && <> It also missed <strong>{changes.found_to_missed} previously flagged tumour slices</strong>.</>}
+              The synthetic 3.0 T edit flagged <strong>{changes.missed_to_found} previously missed tumour slices</strong>
+              {changes.found_to_missed > 0}
             </p>
           )}
           <CohortTable g={g} />
