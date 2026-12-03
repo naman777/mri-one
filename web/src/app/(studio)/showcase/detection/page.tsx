@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ScanSearch, Wand2, Cpu, Scale, CheckCircle2, XCircle, Info } from "lucide-react";
+import { CheckCircle2, XCircle } from "lucide-react";
 import { Badge, Card, Frame, Notice, PageHeader, Tabs, Table, Th, Td } from "@/components/ui";
 import { CompareSlider } from "@/components/compare-slider";
 import demo from "@/data/detection-demo.json";
@@ -23,18 +23,11 @@ const pct = (x: number) => `${(x * 100).toFixed(0)}%`;
 const ci = (c: CI) => `${pct(c.value)} (${pct(c.ci95[0])}–${pct(c.ci95[1])})`;
 
 const ARM_TEXT: Record<string, [string, string]> = {
-  original: ["As scanned (1.5 T)", "The slice the hospital has."],
-  histmatch: ["Brightness matched", "A simple fix: match the intensity histogram to 3.0 T scans."],
-  replay: ["Same-setting replay", "MRI-one edit that keeps 1.5 T, same seed. Tests whether denoising alone helps."],
-  target: ["MRI-one 3.0 T edit", "A synthetic edit of the same slice, conditioned on 3.0 T."],
+  original: ["Original 1.5 T", "As scanned"],
+  histmatch: ["Histogram match", "Intensity matched to 3.0 T training scans"],
+  replay: ["Same-setting edit", "1.5 T target with the same seed"],
+  target: ["Synthetic 3.0 T edit", "MRI One with 3.0 T conditioning"],
 };
-
-const STEPS = [
-  { icon: ScanSearch, title: "1.5 T slice with cancer", text: "Siemens 1.5 T scan. A radiologist marked the tumour; the cancer is biopsy-confirmed." },
-  { icon: Cpu, title: "Score the original", text: `Apply the frozen 3.0 T detector at its fixed threshold (${THR.toFixed(3)}).` },
-  { icon: Wand2, title: "MRI-one: 1.5 T → 3.0 T", text: "Generate a synthetic edit conditioned on the target field strength." },
-  { icon: Scale, title: "Score the edit", text: "Apply the same detector weights and threshold to the edited slice." },
-];
 
 function ScoreBar({ p, label }: { p: number; label: string }) {
   const hit = p >= THR;
@@ -44,7 +37,7 @@ function ScoreBar({ p, label }: { p: number; label: string }) {
         <span className="text-white/70">{label}</span>
         <span className={`flex items-center gap-1 font-semibold ${hit ? "text-[#7fd6a8]" : "text-[#ff9b8f]"}`}>
           {hit ? <CheckCircle2 className="h-3.5 w-3.5" /> : <XCircle className="h-3.5 w-3.5" />}
-          {hit ? "Tumour flagged" : "Missed"} · {p.toFixed(2)}
+          {hit ? "Tumour flagged" : "Missed"} · {p.toFixed(3)}
         </span>
       </div>
       <div className="relative h-2 rounded-full bg-white/10">
@@ -98,18 +91,17 @@ function CaseView({ c }: { c: Case }) {
             <ScoreBar p={c.scores.original} label="Detector on the original" />
           </div>
           <div className="space-y-3">
-            <Slice src={c.images.b} heat={c.images.hb} c={c} showBox={showBox} showHeat={showHeat} label="MRI-one edit · 3.0 T requested" />
+            <Slice src={c.images.b} heat={c.images.hb} c={c} showBox={showBox} showHeat={showHeat} label="Synthetic edit · 3.0 T requested" />
             <ScoreBar p={c.scores.target} label="Same detector on the edit" />
           </div>
         </div>
         <div className="space-y-3 text-sm">
           <div className="rounded-md border border-white/15 bg-white/5 p-3">
-            <div className="eyebrow mb-1 text-white/60">Known answer</div>
-            <div className="font-semibold">Tumour in this slice</div>
-            <p className="text-xs text-white/70">Duke Breast Cancer MRI: biopsy-confirmed invasive cancer; tumour box drawn by radiologists on the contrast series and mapped to this slice by scanner coordinates.</p>
+            <div className="font-semibold">Known tumour location</div>
+            <p className="text-xs text-white/70">The yellow box maps the Duke radiologist’s annotation to this slice from a patient with biopsy-confirmed cancer.</p>
           </div>
           <div className="rounded-md border border-white/15 bg-white/5 p-3">
-            <div className="eyebrow mb-2 text-white/60">Did something simpler do it?</div>
+            <div className="eyebrow mb-2 text-white/60">Control edits</div>
             <div className="space-y-2">
               <ScoreBar p={c.scores.histmatch} label="Brightness matched to 3.0 T" />
               <ScoreBar p={c.scores.replay} label="MRI-one edit keeping 1.5 T" />
@@ -140,7 +132,7 @@ function CaseView({ c }: { c: Case }) {
 function CohortTable({ g }: { g: Group }) {
   return (
     <Table>
-      <thead><tr><Th>Input to the detector</Th><Th>Tumour slices found</Th><Th>Tumour-free slices cleared</Th><Th>AUC</Th><Th>Missed → found</Th><Th>Found → missed</Th><Th>New false alarms</Th></tr></thead>
+      <thead><tr><Th>Input to the detector</Th><Th>Tumour slices flagged</Th><Th>Negative slices cleared</Th><Th>AUC</Th><Th>Missed → flagged</Th><Th>Flagged → missed</Th><Th>New false alarms</Th></tr></thead>
       <tbody>
         {Object.entries(ARM_TEXT).map(([k, [name, hint]]) => {
           const a = g.arms[k];
@@ -169,62 +161,46 @@ export default function DetectionDemo() {
   const s = demo.summary as unknown as Record<string, Group> & { reference_test_3T?: never };
   const ref = (demo.summary as unknown as Record<string, { slices: number; patients: number; tumour_slices: number; sensitivity: CI; specificity: CI; auc: CI }>)["reference_test_3.0T"];
   const g = s[group];
+  const changes = g.arms.target.changes_vs_original;
   const c = cases.find((x) => x.id === sel);
 
   return (
-    <Frame crumbs={[{ label: "Showcase" }, { label: "Detection demo" }]} badge={<Badge tone="ok">Real run · frozen detector</Badge>}>
-      <PageHeader eyebrow="Showcase" title={cases.length ? "Tumour slices flagged after a synthetic 3.0 T edit" : "Same detector, 1.5 T scan and 3.0 T edit"}
-        subtitle="A tumour detector trained only on 3.0 T scans is run on a Siemens 1.5 T slice as scanned and on MRI-one's 3.0 T edit of the same slice. The weights and threshold never change." />
-
-      <div className="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        {STEPS.map(({ icon: Icon, title, text }, i) => (
-          <div key={title} className="rounded-lg border border-hair bg-surface p-4">
-            <div className="flex items-center gap-2"><span className="flex h-7 w-7 items-center justify-center rounded bg-mint text-accent"><Icon className="h-4 w-4" /></span><span className="eyebrow text-muted">Step {i + 1}</span></div>
-            <div className="mt-2 font-semibold">{title}</div>
-            <p className="text-sm text-muted">{text}</p>
-          </div>
-        ))}
-      </div>
+    <Frame crumbs={[{ label: "Showcase" }, { label: "Detection demo" }]} badge={<Badge tone="ok">Research demo</Badge>}>
+      <PageHeader eyebrow="Showcase" title={cases.length ? "A missed tumour slice flagged after editing" : "Same detector, 1.5 T scan and 3.0 T edit"}
+        subtitle={`Compare a Siemens 1.5 T slice with its synthetic 3.0 T edit. The same ResNet-18 scores both at a fixed threshold of ${THR.toFixed(3)}.`} />
 
       {cases.length > 1 && (
-        <div className="mb-3"><Tabs value={sel} onChange={setSel} options={cases.map((x) => ({ value: x.id, label: x.id }))} /></div>
+        <div className="mb-3 flex flex-wrap items-center gap-3">
+          <span className="text-sm font-semibold">Selected examples</span>
+          <Tabs value={sel} onChange={setSel} options={cases.map((x) => ({ value: x.id, label: x.id }))} />
+        </div>
       )}
       {c ? <CaseView c={c} /> : (
         <Notice tone="pending" title="No slice met the demo rule">No Siemens 1.5 T tumour slice was missed on the original and flagged on the 3.0 T edit under the fixed rule below. The cohort numbers are still shown.</Notice>
       )}
 
-      <Notice tone="info" icon={<Info className="h-4 w-4" />} title="How this case was picked">
-        Rule fixed before any 1.5 T score was seen: Siemens 1.5 T slice inside the radiologist box; detector misses the original and flags the 3.0 T edit;
-        the edit that keeps 1.5 T does not flag it; SSIM ≥ 0.60; one slice per patient. {cases.length} slice{cases.length === 1 ? " was" : "s were"} selected,
-        out of {s["siemens_1.5T"].tumour_slices} Siemens 1.5 T tumour slices from {s["siemens_1.5T"].patients} held-out patients. A single case shows that the detector&apos;s answer changed; the table below shows how often that happens.
-      </Notice>
-
       <div className="mt-5">
-        <Card title="Across all held-out 1.5 T slices" subtitle={`Same detector and threshold (${THR}) on every slice of patients it never saw. 95% intervals from 10,000 patient-level bootstrap resamples.`}
+        <Card title="What changed across the cohort" subtitle="The same detector scored all four inputs. The table shows 95% patient-bootstrap intervals."
           actions={<Tabs value={group} onChange={(v) => setGroup(v)} options={[{ value: "siemens_1.5T", label: "Siemens 1.5 T" }, { value: "all_1.5T", label: "All 1.5 T" }]} />}>
-          <p className="mb-3 text-sm text-muted">{g.slices} slices ({g.tumour_slices} with tumour) from {g.patients} patients.
-            For reference, on 3.0 T test slices (its own setting) the detector finds {ci(ref.sensitivity)} of tumour slices and clears {ci(ref.specificity)} of tumour-free ones ({ref.patients} patients).</p>
+          <p className="mb-3 text-sm text-muted">{g.slices} slices ({g.tumour_slices} with tumour) from {g.patients} held-out patients.</p>
+          {changes && (
+            <p className="mb-4 rounded-md border border-hair bg-surface p-3 text-sm">
+              The synthetic 3.0 T edit flagged <strong>{changes.missed_to_found} previously missed tumour slices</strong> and generated <strong>{changes.new_false_alarms} new false alarms</strong> versus the original.
+              {changes.found_to_missed > 0 && <> It also missed <strong>{changes.found_to_missed} previously flagged tumour slices</strong>.</>}
+            </p>
+          )}
           <CohortTable g={g} />
         </Card>
       </div>
 
-      <div className="mt-5 grid gap-5 lg:grid-cols-2">
-        <Card title="The detector">
-          <ul className="space-y-2 text-sm">
-            <li><b>Task:</b> does this axial T1 slice contain the tumour? (slice-level ResNet-18)</li>
-            <li><b>Trained on:</b> {demo.detector.train_slices} slices from {demo.detector.train_patients} patients, all 3.0 T. It stands in for a site model built on one scanner setting.</li>
-            <li><b>Threshold:</b> {THR}, chosen on 3.0 T validation patients (Youden&apos;s J; validation AUC {demo.detector.val_auc.toFixed(2)}) and never changed afterwards.</li>
-            <li><b>Heat map:</b> Grad-CAM of the tumour score. It shows where the detector&apos;s evidence sits, not a segmentation.</li>
-          </ul>
-        </Card>
-        <Card title="How to interpret the results">
-          <ul className="space-y-2 text-sm">
-            <li>The comparison measures how the edit changes one frozen detector&apos;s decisions. Use the cohort table to compare gains, missed tumour slices and new false alarms.</li>
-            <li>This research demo uses synthetic edits and {s["all_1.5T"].patients} held-out patients. The intervals reflect uncertainty in this cohort.</li>
-            <li>Tumour labels come from radiologist boxes drawn on the contrast series, mapped to axial T1; slices near the box edge are left out.</li>
-          </ul>
-        </Card>
-      </div>
+      <details className="mt-5 rounded-md border border-hair bg-surface p-4 text-sm">
+        <summary className="cursor-pointer font-semibold">Case selection and detector details</summary>
+        <div className="mt-3 space-y-2 text-muted">
+          <p>The selection rule was fixed before scoring 1.5 T slices. A case had to contain a mapped tumour box, be missed on the Siemens 1.5 T original and same-setting edit, and be flagged on the 3.0 T edit with SSIM ≥ 0.60. The first example has the largest score increase among the selected cases. The selection keeps one slice per patient.</p>
+          <p>The frozen detector was trained on {demo.detector.train_slices} slices from {demo.detector.train_patients} patients scanned at 3.0 T. Its threshold was set by Youden’s J on 3.0 T validation patients (AUC {demo.detector.val_auc.toFixed(2)}). On held-out 3.0 T scans, it flagged {ci(ref.sensitivity)} of tumour slices and cleared {ci(ref.specificity)} of negative slices.</p>
+          <p>The Grad-CAM heat map shows image regions that contributed to the detector score. Radiologists drew the tumour boxes on the contrast series. The study mapped those boxes to axial T1 slices and excluded slices near the box edges. Intervals use 10,000 patient-level bootstrap resamples.</p>
+        </div>
+      </details>
 
       <p className="mt-5 text-xs text-muted">
         MRI slices and mapped tumour boxes are adapted from Saha, A., Harowicz, M. R., Grimm, L. J., Weng, J., Cain, E. H., Kim, C. E., Ghate, S. V., Walsh, R., &amp; Mazurowski, M. A. (2021).
