@@ -13,8 +13,8 @@ type Sweep = {
 };
 
 const S = sweepData as unknown as Sweep;
-const CNN = "#2a6fdb";
-const IND = "#0e8a5b";
+const CNN = "var(--chart-original)";
+const IND = "var(--chart-independent)";
 const AXES: [string, string][] = [["field_strength", "Field strength"], ["manufacturer", "Manufacturer"]];
 const pct = (x: number) => `${Math.round(x * 100)}%`;
 
@@ -27,7 +27,7 @@ function useWidth<T extends HTMLElement>(fallback: number) {
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const ro = new ResizeObserver(([e]) => setW(Math.max(260, Math.round(e.contentRect.width))));
+    const ro = new ResizeObserver(([e]) => setW(Math.max(215, Math.round(e.contentRect.width))));
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
@@ -36,7 +36,7 @@ function useWidth<T extends HTMLElement>(fallback: number) {
 
 function Chart(props: { pts: Point[]; sel: number; onSel: (i: number) => void; kind: "rates" | "ssim"; opT: number }) {
   const [ref, w] = useWidth<HTMLDivElement>(520);
-  return <div ref={ref}><ChartSvg {...props} W={w} /></div>;
+  return <div ref={ref} className="min-w-0"><ChartSvg {...props} W={w} /></div>;
 }
 
 function ChartSvg({ pts, sel, onSel, kind, opT, W }: { pts: Point[]; sel: number; onSel: (i: number) => void; kind: "rates" | "ssim"; opT: number; W: number }) {
@@ -51,7 +51,7 @@ function ChartSvg({ pts, sel, onSel, kind, opT, W }: { pts: Point[]; sel: number
         { name: "Original predictor", color: CNN, v: pts.map((p) => p.original_cnn.rate), lo: pts.map((p) => p.original_cnn.ci_patient[0]), hi: pts.map((p) => p.original_cnn.ci_patient[1]) },
         { name: "Independent judges, 2 of 3", color: IND, v: pts.map((p) => p.independent_majority.rate), lo: pts.map((p) => p.independent_majority.ci_patient[0]), hi: pts.map((p) => p.independent_majority.ci_patient[1]) },
       ]
-    : [{ name: "SSIM to source (median)", color: "#5b6b80", v: pts.map((p) => p.ssim_median), lo: pts.map((p) => p.ssim_q25), hi: pts.map((p) => p.ssim_q75) }];
+    : [{ name: "SSIM to source (median)", color: "var(--chart-similarity)", v: pts.map((p) => p.ssim_median), lo: pts.map((p) => p.ssim_q25), hi: pts.map((p) => p.ssim_q75) }];
   const nearest = (clientX: number, el: SVGSVGElement) => {
     const r = el.getBoundingClientRect();
     const t = (((clientX - r.left) / r.width) * W - PL) / (W - PL - PR) * tMax;
@@ -65,7 +65,7 @@ function ChartSvg({ pts, sel, onSel, kind, opT, W }: { pts: Point[]; sel: number
   const h = hov === null ? null : pts[hov];
   const fmt = (v: number) => (kind === "rates" ? pct(v) : v.toFixed(2));
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} className="block cursor-pointer touch-none select-none" role="img"
+    <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} className="block max-w-full cursor-pointer touch-pan-y select-none" role="img"
       aria-label={kind === "rates" ? "Share of edits each reader accepts, by noise level t" : "Median SSIM to the source, by noise level t"}
       onPointerMove={(e) => { const i = nearest(e.clientX, e.currentTarget); setHov(i); if (down.current) onSel(i); }}
       onPointerLeave={() => { setHov(null); down.current = false; }}
@@ -74,11 +74,11 @@ function ChartSvg({ pts, sel, onSel, kind, opT, W }: { pts: Point[]; sel: number
       {[0, .5, 1].map((v) => (
         <g key={v}>
           <line x1={PL} x2={W - PR} y1={y(v)} y2={y(v)} stroke="rgba(19,35,58,0.08)" />
-          <text x={PL - 6} y={y(v) + 3.5} textAnchor="end" className="fill-[#536276] font-mono text-[10px]">{kind === "rates" ? pct(v) : v.toFixed(1)}</text>
+          <text x={PL - 6} y={y(v) + 3.5} textAnchor="end" className="fill-muted font-mono text-[10px]">{kind === "rates" ? pct(v) : v.toFixed(1)}</text>
         </g>
       ))}
       {pts.filter((q, i) => i === 0 || x(q.t) - x(pts[i - 1].t) >= 20 || q.t === p.t).map((q) => (
-        <text key={q.t} x={x(q.t)} y={H - 8} textAnchor="middle" className={`font-mono text-[10px] ${q.t === p.t ? "fill-[#13233a]" : "fill-[#536276]"}`}>{q.t}</text>
+        <text key={q.t} x={x(q.t)} y={H - 8} textAnchor="middle" className={`font-mono text-[10px] ${q.t === p.t ? "fill-ink" : "fill-muted"}`}>{q.t}</text>
       ))}
       <line x1={x(opT)} x2={x(opT)} y1={PT} y2={H - PB} stroke="rgba(19,35,58,0.35)" strokeDasharray="3 3" />
       {series.map((s) => <path key={s.name + "b"} d={band(s.lo, s.hi)} fill={s.color} opacity={0.14} />)}
@@ -87,10 +87,10 @@ function ChartSvg({ pts, sel, onSel, kind, opT, W }: { pts: Point[]; sel: number
       {h && hov !== sel && <line x1={x(h.t)} x2={x(h.t)} y1={PT} y2={H - PB} stroke="rgba(19,35,58,0.3)" strokeDasharray="2 3" />}
       {h && (
         <g pointerEvents="none">
-          <rect x={Math.min(x(h.t) + 8, W - PR - 150)} y={PT} width={150} height={14 + 14 * series.length} rx={6} fill="#ffffff" stroke="#d9e0e8" />
-          <text x={Math.min(x(h.t) + 8, W - PR - 150) + 8} y={PT + 14} className="fill-[#13233a] font-mono text-[10px]">t = {h.t}{hov !== sel ? " · click to select" : ""}</text>
+          <rect x={Math.min(x(h.t) + 8, W - PR - 150)} y={PT} width={150} height={14 + 14 * series.length} rx={6} fill="var(--surface)" stroke="var(--hair)" />
+          <text x={Math.min(x(h.t) + 8, W - PR - 150) + 8} y={PT + 14} className="fill-ink font-mono text-[10px]">t = {h.t}{hov !== sel ? " · click to select" : ""}</text>
           {series.map((s, k) => (
-            <text key={s.name + "tt"} x={Math.min(x(h.t) + 8, W - PR - 150) + 8} y={PT + 28 + 14 * k} className="fill-[#536276] font-mono text-[10px]">
+            <text key={s.name + "tt"} x={Math.min(x(h.t) + 8, W - PR - 150) + 8} y={PT + 28 + 14 * k} className="fill-muted font-mono text-[10px]">
               <tspan fill={s.color}>■ </tspan>{fmt(s.v[hov!])}
             </text>
           ))}
@@ -121,11 +121,11 @@ export function StrengthExplorer() {
       <div className="mb-6 inline-flex rounded-xl border border-hair bg-field p-1" role="group" aria-label="Edit axis">
         {AXES.map(([k, l]) => (
           <button key={k} type="button" aria-pressed={axis === k} onClick={() => setAxis(k)}
-            className={`rounded-lg px-4 py-2 text-sm font-semibold transition ${axis === k ? "bg-mint text-accent" : "text-muted hover:text-ink"}`}>{l}</button>
+            className={`rounded-lg px-4 py-2 text-sm font-semibold transition ${axis === k ? "bg-wash text-accent" : "text-muted hover:text-ink"}`}>{l}</button>
         ))}
       </div>
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
-        <div className="card-glow rounded-3xl border border-hair p-4 md:p-5">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
+        <div className="on-dark min-w-0 rounded-lg border border-hair bg-dark p-4 md:p-5">
           {ex && exF && (
             <>
               <CompareSlider source={ex.source} edit={exF.b} diff={exF.d} editLabel={`edit · t = ${p.t}`} />
@@ -139,14 +139,14 @@ export function StrengthExplorer() {
           )}
         </div>
 
-        <div className="rounded-3xl border border-hair bg-raised/40 p-5 md:p-6">
+        <div className="card min-w-0 rounded-lg border border-hair p-4 md:p-6">
           <label className="block">
-            <span className="flex items-baseline justify-between">
+            <span className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
               <span className="text-sm font-semibold">Noise level t <span className="font-mono text-accent">{p.t}</span></span>
               <span className="font-mono text-[11px] text-muted">dashed line = the setting we use (t = {S.operating[axis]})</span>
             </span>
             <input type="range" min={0} max={pts.length - 1} value={sel} onChange={(e) => setSel(Number(e.target.value))}
-              className="mt-2 w-full accent-[#1d63c4]" aria-valuetext={`t = ${p.t}`} />
+              className="mt-2 w-full accent-bright" aria-valuetext={`t = ${p.t}`} />
           </label>
 
           <div className="mt-5">

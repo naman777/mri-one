@@ -34,6 +34,7 @@ SPLITS_DIR = RESEARCH_ROOT / "data/processed/ax_t1_128/splits"
 PREDICTOR_CKPT = RESEARCH_ROOT / "checkpoints/predictor/ax_t1_128/best.pt"
 EDITOR_CKPT = RESEARCH_ROOT / "checkpoints/diffusion/ax_t1_128_v4/b1_20261016_01/selected_epoch_0110.pt"
 JUDGE_DIR = RESEARCH_ROOT / "reports/v4_heldout_judge/b2_local_20261016_01/training"
+DETECTOR_DIR = Path(_env("MRIONE_DETECTOR_DIR", str(RESEARCH_ROOT / "reports/v32_detection_demo/detector"))).resolve()
 
 # Workspace storage: SQLite database, uploaded files, outputs and exports.
 DATA_DIR = Path(_env("MRIONE_DATA_DIR", str(SERVER_DIR / "storage"))).resolve()

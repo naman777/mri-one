@@ -6,20 +6,20 @@ import { ChevronLeft, ChevronRight, Download, FileArchive } from "lucide-react";
 import { api, allPages, type Export, type Job, type JobItem, type Plan, useLoad, fmtSource, fmtTarget, fmtBytes, fmtTime, reasonText, ACTIVE, newKey } from "@/lib/api";
 import { Badge, Button, Card, ErrorNotice, Frame, Loading, Notice, PageHeader, StatusBadge, Table, Tabs, Td, Th } from "@/components/ui";
 import { ReaderTable } from "@/components/readers";
+import { CompareSlider } from "@/components/compare-slider";
 
 type View = "side" | "wipe" | "diff";
 
 function Viewer({ job, item }: { job: Job; item: JobItem }) {
   const [view, setView] = useState<View>("side");
-  const [wipe, setWipe] = useState(50);
   const base = `/api/v1/jobs/${job.id}/items/${item.id}/artifacts`;
   const left = `Original · ${fmtSource(item.source)}`;
   const right = `Synthetic · ${fmtTarget(item.requested_target)} requested`;
   return (
     <div className="overflow-hidden on-dark rounded-lg bg-deep text-white">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 px-4 py-2.5">
-        <span className="text-sm">{item.filename} · {item.source.patient_key ?? "no patient code"}{item.replay ? " · saved replay" : ""}</span>
-        <Tabs dark value={view} onChange={setView} options={[{ value: "side", label: "Side by side" }, { value: "wipe", label: "Wipe" }, { value: "diff", label: "Difference" }]} />
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-hair bg-dark px-4 py-2.5">
+        <span className="min-w-0 break-words text-sm">{item.filename} · {item.source.patient_key ?? "no patient code"}{item.replay ? " · saved replay" : ""}</span>
+        <Tabs label="Scan display" value={view} onChange={setView} options={[{ value: "side", label: "Side by side" }, { value: "wipe", label: "Wipe" }, { value: "diff", label: "Difference" }]} />
       </div>
       {view === "side" && (
         <div className="grid grid-cols-2 gap-px bg-white/10">
@@ -34,18 +34,8 @@ function Viewer({ job, item }: { job: Job; item: JobItem }) {
       )}
       {view === "wipe" && (
         <div className="bg-black p-3">
-          <div className="relative mx-auto aspect-square w-full max-w-[420px] select-none overflow-hidden">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={`${base}/edited_png`} alt={right} className="mri absolute inset-0 h-full w-full" />
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={`${base}/original_png`} alt={left} className="mri absolute inset-0 h-full w-full" style={{ clipPath: `inset(0 ${100 - wipe}% 0 0)` }} />
-            <div className="absolute inset-y-0 w-0.5 bg-bright" style={{ left: `${wipe}%` }} aria-hidden />
-          </div>
-          <label className="mx-auto mt-3 flex max-w-[420px] items-center gap-3 text-xs">
-            <span className="shrink-0">Original</span>
-            <input type="range" min={0} max={100} value={wipe} onChange={(e) => setWipe(Number(e.target.value))} className="w-full accent-[#1d63c4]" aria-label="Wipe position" />
-            <span className="shrink-0">Edited</span>
-          </label>
+          <CompareSlider key={item.id} source={`${base}/original_png`} edit={`${base}/edited_png`}
+            editLabel="Synthetic edit" className="mx-auto max-w-[420px]" />
         </div>
       )}
       {view === "diff" && (
@@ -96,7 +86,7 @@ function ExportPanel({ job }: { job: Job }) {
     <Card title="Export dataset" subtitle="A ZIP with lossless arrays, optional PNG previews, items.csv linking each copy to its source, and manifest.json with the plan, model, preset and seeds.">
       {exp?.status === "ready" ? (
         <div className="space-y-2">
-          <a href={`/api/v1/exports/${exp.id}/download`} className="inline-flex min-h-[39px] items-center gap-2 rounded-md bg-bright px-4 text-sm font-semibold text-white hover:bg-[#1752a6]"><Download className="h-4 w-4" /> Download ZIP · {fmtBytes(exp.byte_count)}</a>
+          <a href={`/api/v1/exports/${exp.id}/download`} className="inline-flex min-h-[39px] items-center gap-2 rounded-md bg-bright px-4 text-sm font-semibold text-white hover:bg-accent"><Download className="h-4 w-4" /> Download ZIP · {fmtBytes(exp.byte_count)}</a>
           <p className="break-all font-mono text-xs text-muted">SHA-256 {exp.sha256}</p>
           <button onClick={() => setExp(null)} className="text-sm text-muted underline">Build another export</button>
         </div>
@@ -104,7 +94,7 @@ function ExportPanel({ job }: { job: Job }) {
         <Loading label="Building the export" />
       ) : (
         <div className="space-y-3 text-sm">
-          <label className="flex items-center gap-2"><input type="checkbox" checked={previews} onChange={(e) => setPreviews(e.target.checked)} className="accent-[#1d63c4]" /> Include PNG previews and difference maps</label>
+          <label className="flex items-center gap-2"><input type="checkbox" checked={previews} onChange={(e) => setPreviews(e.target.checked)} className="accent-bright" /> Include PNG previews and difference maps</label>
           {partial && (
             <Notice tone="pending" title={`This job ended as ${job.status}`}>
               <label className="mt-1 flex items-center gap-2"><input type="checkbox" checked={allowPartial} onChange={(e) => setAllowPartial(e.target.checked)} /> Export the {job.counts.edited + job.counts.passed_through} usable outputs; failed items are listed in items.csv</label>
@@ -138,11 +128,11 @@ export default function ReviewPage() {
 
   return (
     <Frame crumbs={[{ label: "Jobs", href: "/jobs" }, { label: job.id, href: `/jobs/${job.id}` }, { label: "Review results" }]}>
-      <PageHeader eyebrow={job.replay ? "Saved Duke replay" : "Review"} title="Review results"
+      <PageHeader title="Review results"
         subtitle="Inspect the edits, compare scanner-reader verdicts, and see what the run record contains." />
       {ACTIVE.includes(job.status) && <div className="mb-4"><Notice tone="info" title="This job is still running">Results appear as items finish. <a className="underline" href={`/jobs/${job.id}`}>Track progress</a>.</Notice></div>}
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <Tabs value={tab} onChange={setTab} options={[{ value: "compare", label: "Compare" }, { value: "files", label: `Files (${items.length})` }, { value: "record", label: "Run record" }]} />
+        <Tabs label="Job review view" value={tab} onChange={setTab} options={[{ value: "compare", label: "Compare" }, { value: "files", label: `Files (${items.length})` }, { value: "record", label: "Run record" }]} />
         <div className="flex gap-2">
           {job.replay ? <Badge tone="pending">Saved research replay</Badge> : <Badge tone="ok">Live run</Badge>}
           <StatusBadge status={job.status} />
@@ -151,14 +141,14 @@ export default function ReviewPage() {
 
       {tab === "compare" && (
         edited.length === 0 ? <Card><p className="text-sm text-muted">No edited slices in this job{job.counts.passed_through ? ": every eligible slice already matched the target or was kept as an original" : ""}.</p></Card> : (
-          <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_420px]">
-            <div className="space-y-3">
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-5 xl:grid-cols-[minmax(0,1.35fr)_minmax(0,.85fr)]">
+            <div className="min-w-0 space-y-3">
               <Viewer job={job} item={item} />
               {edited.length > 1 && (
-                <div className="flex items-center justify-between text-sm">
+                <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 text-sm max-sm:grid-cols-2">
                   <Button kind="secondary" onClick={() => setIdx((i) => (i - 1 + edited.length) % edited.length)} icon={<ChevronLeft className="h-4 w-4" />}>Previous</Button>
-                  <label className="flex items-center gap-2"><span className="sr-only">Slice</span>
-                    <select className="rounded border border-hair bg-field px-2 py-1.5" value={idx} onChange={(e) => setIdx(Number(e.target.value))}>
+                  <label className="flex min-w-0 items-center gap-2 max-sm:col-span-2 max-sm:row-start-2"><span className="sr-only">Slice</span>
+                    <select className="min-h-11 w-full min-w-0 rounded-md border border-hair bg-field px-2 py-1.5" value={idx} onChange={(e) => setIdx(Number(e.target.value))}>
                       {edited.map((e, i) => <option key={e.id} value={i}>{i + 1} / {edited.length} · {e.filename}</option>)}
                     </select></label>
                   <Button kind="secondary" onClick={() => setIdx((i) => (i + 1) % edited.length)}>Next <ChevronRight className="h-4 w-4" /></Button>

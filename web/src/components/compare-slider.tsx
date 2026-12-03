@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useRef, useState } from "react";
+import { MoveHorizontal } from "lucide-react";
 
 export type CompareLayer = "edit" | "diff" | "ssim";
 
@@ -38,40 +39,45 @@ export function CompareSlider({
         ref={box}
         role="slider"
         tabIndex={0}
-        aria-label="Drag to compare the source and the edit"
+        aria-label={`Compare the source and ${rightLabel}`}
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={Math.round(pos)}
-        className="relative aspect-square cursor-ew-resize touch-none select-none overflow-hidden rounded-xl bg-black outline-none ring-1 ring-white/10 focus-visible:ring-2 focus-visible:ring-green"
-        onPointerDown={(e) => { dragging.current = true; (e.target as HTMLElement).setPointerCapture?.(e.pointerId); move(e.clientX); }}
+        aria-valuetext={`${Math.round(pos)}% source, ${100 - Math.round(pos)}% ${rightLabel}`}
+        className="relative aspect-square cursor-ew-resize touch-pan-y select-none overflow-hidden rounded-md bg-black ring-1 ring-white/10"
+        onPointerDown={(e) => { dragging.current = true; e.currentTarget.setPointerCapture(e.pointerId); move(e.clientX); }}
         onPointerMove={(e) => dragging.current && move(e.clientX)}
         onPointerUp={() => { dragging.current = false; }}
         onPointerCancel={() => { dragging.current = false; }}
         onKeyDown={(e) => {
-          if (e.key === "ArrowLeft") setPos((p) => Math.max(0, p - 5));
-          if (e.key === "ArrowRight") setPos((p) => Math.min(100, p + 5));
+          if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End"].includes(e.key)) return;
+          e.preventDefault();
+          e.stopPropagation();
+          if (e.key === "Home") setPos(0);
+          else if (e.key === "End") setPos(100);
+          else setPos((p) => Math.max(0, Math.min(100, p + (e.key === "ArrowLeft" || e.key === "ArrowDown" ? -5 : 5))));
         }}
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={right} alt={`${rightLabel} of the slice`} draggable={false} className="absolute inset-0 h-full w-full object-cover" />
+        <img src={right} alt={`${rightLabel} of the slice`} loading="lazy" draggable={false} className="absolute inset-0 h-full w-full object-contain" />
         <div className="absolute inset-0" style={{ clipPath: `inset(0 ${100 - pos}% 0 0)` }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={source} alt="Source slice" draggable={false} className="absolute inset-0 h-full w-full object-cover" />
+          <img src={source} alt="Source slice" loading="lazy" draggable={false} className="absolute inset-0 h-full w-full object-contain" />
         </div>
         <div className="pointer-events-none absolute inset-y-0 w-px bg-white/90" style={{ left: `${pos}%` }}>
-          <div className="absolute left-1/2 top-1/2 flex h-8 w-8 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-white/70 bg-black/60 font-mono text-[11px] text-white backdrop-blur">
-            ⟷
+          <div className="absolute left-1/2 top-1/2 grid size-9 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-white/70 bg-deep text-white">
+            <MoveHorizontal size={18} aria-hidden />
           </div>
         </div>
-        <span className="pointer-events-none absolute left-2 top-2 rounded bg-black/60 px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-white/85">source</span>
-        <span className="pointer-events-none absolute right-2 top-2 rounded bg-black/60 px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-soft">{rightLabel}</span>
+        <span className="pointer-events-none absolute left-2 top-2 rounded bg-black/85 px-2 py-1 text-xs font-semibold text-white">Source</span>
+        <span className="pointer-events-none absolute right-2 top-2 rounded bg-black/85 px-2 py-1 text-xs font-semibold text-soft">{rightLabel}</span>
       </div>
       {showControls && layers.length > 1 && (
         <div className="mt-3 flex flex-wrap items-center gap-2">
-          <div className="inline-flex rounded-lg border border-hair bg-field p-0.5" role="group" aria-label="Right side shows">
+          <div className="flex flex-wrap gap-0.5 rounded-md border border-hair bg-field p-0.5" role="group" aria-label="Right side shows">
             {layers.map((l) => (
               <button key={l} type="button" onClick={() => setLayer(l)} aria-pressed={layer === l}
-                className={`rounded-md px-2.5 py-1 text-xs font-semibold transition ${layer === l ? "bg-mint text-accent" : "text-muted hover:text-ink"}`}>
+                className={`min-h-10 rounded px-2.5 py-1 text-xs font-semibold transition-colors ${layer === l ? "bg-wash text-accent" : "text-muted hover:bg-raised hover:text-ink"}`}>
                 {LAYER_LABEL[l]}
               </button>
             ))}

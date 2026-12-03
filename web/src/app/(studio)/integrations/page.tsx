@@ -77,12 +77,15 @@ curl -s -X POST -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/
     <Frame crumbs={[{ label: "Integrations" }]}>
       <PageHeader title="Integrations" subtitle="Use one service from the web app, a notebook, a terminal or 3D Slicer. Every client gets the same plan, job and record."
         actions={<Badge tone="ok">API {caps?.api_version ?? "…"}</Badge>} />
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_420px]">
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-5 xl:grid-cols-[minmax(0,1.3fr)_minmax(0,.8fr)]">
         <Card pad={false} title="Quickstart" subtitle="Python and the CLI need a workspace token. Ask the team for one; the web app's public workspace is separate."
           actions={<Button kind="secondary" onClick={() => { navigator.clipboard.writeText(code); setCopied(true); setTimeout(() => setCopied(false), 1500); }} icon={copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}>{copied ? "Copied" : "Copy example"}</Button>}>
           <div className="border-t border-hair p-5">
-            <Tabs value={tab} onChange={setTab} options={[{ value: "python", label: "Python" }, { value: "cli", label: "CLI" }, { value: "http", label: "HTTP" }, { value: "slicer", label: "3D Slicer" }]} />
-            <pre className="mt-4 overflow-x-auto rounded-lg bg-deep p-5 text-[13px] leading-relaxed text-white"><code>{code}</code></pre>
+            <Tabs label="Quickstart client" value={tab} onChange={setTab} options={[{ value: "python", label: "Python" }, { value: "cli", label: "CLI" }, { value: "http", label: "HTTP" }, { value: "slicer", label: "3D Slicer" }]} />
+            <div className="mt-4 min-w-0 overflow-hidden rounded-lg bg-deep text-white">
+              <p className="border-b border-white/15 px-4 py-3 text-xs font-semibold text-soft">{({ python: "Python", cli: "Terminal", http: "HTTP", slicer: "3D Slicer" })[tab]}</p>
+              <pre tabIndex={0} aria-label="Quickstart code" className="overflow-x-auto px-4 py-5 text-[13px] leading-relaxed"><code>{code}</code></pre>
+            </div>
             <div className="mt-4 flex flex-wrap gap-2">
               <a href="/downloads/mrione_client-1.0.0-py3-none-any.whl" className="inline-flex items-center gap-2 rounded-md border border-hair px-3 py-2 text-sm font-semibold hover:border-muted"><Box className="h-4 w-4" /> Python client + CLI (.whl)</a>
               <a href="/downloads/mri-one-quickstart.ipynb" className="inline-flex items-center gap-2 rounded-md border border-hair px-3 py-2 text-sm font-semibold hover:border-muted"><BookOpen className="h-4 w-4" /> Sample notebook</a>
@@ -93,7 +96,7 @@ curl -s -X POST -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/
         <div className="space-y-5">
           <Card title="Explore the API">
             <ul className="divide-y divide-hair font-mono text-xs">
-              {ROUTES.map(([m, p]) => <li key={p + m} className="py-2"><span className="mr-2 font-semibold text-green">{m}</span>{p}</li>)}
+              {ROUTES.map(([m, p]) => <li key={p + m} className="flex gap-2 py-2"><span className="shrink-0 font-semibold text-accent">{m}</span><span className="min-w-0 break-all">{p}</span></li>)}
             </ul>
             <p className="mt-3 text-sm text-muted">The OpenAPI contract lists every route, schema and typed error. Reusing an Idempotency-Key with the same body returns the same response.</p>
             <div className="mt-3 flex flex-wrap gap-2">
@@ -103,7 +106,7 @@ curl -s -X POST -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/
           </Card>
           {caps && (
             <Card title="What this service supports">
-              <dl className="grid grid-cols-[130px_1fr] gap-x-3 gap-y-1.5 text-sm">
+              <dl className="grid grid-cols-[minmax(0,.8fr)_minmax(0,1fr)] gap-x-3 gap-y-1.5 text-sm [&_dd]:break-words">
                 <dt className="text-muted">Inputs</dt><dd>{caps.input_formats.join(", ")}</dd>
                 <dt className="text-muted">Scanners</dt><dd>{caps.manufacturers.join(", ")} · {caps.field_strengths_t.map((f) => `${f.toFixed(1)} T`).join(", ")}</dd>
                 <dt className="text-muted">Edits</dt><dd>{caps.editable_axes.map((a) => (a === "field_strength_t" ? "field strength" : a)).join(", ")}</dd>

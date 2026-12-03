@@ -1,11 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowRight, Database, MoreHorizontal, Plus, Pencil, Trash2 } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, Database, MoreHorizontal, Plus, Pencil, ScanLine, Trash2 } from "lucide-react";
 import { api, allPages, type Dataset, type Job, type JobItem, useLoad, fmtSource, fmtTarget, fmtTime } from "@/lib/api";
-import { Badge, Button, Card, Empty, ErrorNotice, Frame, LinkButton, Loading, MriImage, PageHeader, Table, Td, Th, inputCls } from "@/components/ui";
+import { Badge, Button, Card, Empty, ErrorNotice, Frame, LinkButton, Loading, Modal, MriImage, PageHeader, Table, Td, Th, inputCls } from "@/components/ui";
+import examples from "@/data/showcase-cases.json";
 
 type Hero = { job: Job; item: JobItem };
+const example = examples.find((item) => item.axis === "field_strength") ?? examples[0];
 
 async function loadHero(datasets: Dataset[]): Promise<Hero | null> {
   const sample = datasets.find((d) => d.sample) ?? datasets[0];
@@ -24,6 +27,14 @@ function DatasetMenu({ d, onChanged }: { d: Dataset; onChanged: () => void }) {
   const [name, setName] = useState(d.name);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<unknown>(null);
+  function close() {
+    if (busy) return;
+    setOpen(false);
+    setMode(null);
+    setName(d.name);
+    setErr(null);
+  }
+
   async function run(fn: () => Promise<unknown>) {
     setBusy(true);
     setErr(null);
@@ -39,18 +50,23 @@ function DatasetMenu({ d, onChanged }: { d: Dataset; onChanged: () => void }) {
     }
   }
   return (
-    <div className="relative">
-      <button aria-label={`Actions for ${d.name}`} aria-expanded={open} onClick={() => setOpen(!open)} className="rounded p-1.5 hover:bg-mint">
+    <>
+      <button aria-label={`Actions for ${d.name}`} aria-haspopup="dialog" onClick={() => setOpen(true)} className="grid size-10 place-items-center rounded-md hover:bg-wash">
         <MoreHorizontal className="h-4 w-4" />
       </button>
       {open && (
-        <div className="absolute right-0 z-10 mt-1 w-72 rounded-lg border border-hair bg-raised p-2 shadow-xl shadow-[#0b2240]/15">
+        <Modal label={`Manage ${d.name}`} onClose={close}>
+          <div className="mx-auto max-w-md">
+            <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
+              <h2 className="break-words text-2xl font-semibold">{d.name}</h2>
+              <Button kind="ghost" onClick={close} disabled={busy}>Close</Button>
+            </div>
           {mode === null && (
-            <>
-              <button onClick={() => setMode("rename")} className="flex w-full items-center gap-2 rounded px-2 py-2 text-left text-sm hover:bg-mint/60"><Pencil className="h-4 w-4" /> Rename</button>
-              <button onClick={() => setMode("delete")} disabled={d.sample} className="flex w-full items-center gap-2 rounded px-2 py-2 text-left text-sm text-danger hover:bg-danger-bg disabled:opacity-40"><Trash2 className="h-4 w-4" /> Delete…</button>
-              {d.sample && <p className="px-2 pb-1 text-xs text-muted">The saved example cannot be deleted.</p>}
-            </>
+            <div className="flex flex-wrap gap-2">
+              <Button kind="secondary" onClick={() => setMode("rename")} icon={<Pencil size={16} aria-hidden />}>Rename dataset</Button>
+              <Button kind="danger" onClick={() => setMode("delete")} disabled={d.sample} icon={<Trash2 size={16} aria-hidden />}>Delete dataset</Button>
+              {d.sample && <p className="basis-full text-xs text-muted">The saved example is protected from deletion.</p>}
+            </div>
           )}
           {mode === "rename" && (
             <form className="space-y-2 p-1" onSubmit={(e) => { e.preventDefault(); run(() => api(`/datasets/${d.id}`, { method: "PATCH", body: JSON.stringify({ name }) })); }}>
@@ -69,9 +85,10 @@ function DatasetMenu({ d, onChanged }: { d: Dataset; onChanged: () => void }) {
             </div>
           )}
           {err ? <div className="mt-2"><ErrorNotice error={err} /></div> : null}
-        </div>
+          </div>
+        </Modal>
       )}
-    </div>
+    </>
   );
 }
 
@@ -89,28 +106,10 @@ export default function DatasetsPage() {
         subtitle="Prepare breast MRI research datasets for training or scanner comparisons."
         actions={<LinkButton href="/datasets/new" icon={<Plus className="h-4 w-4" />}>New dataset</LinkButton>}
       />
-      {hero && (
-        <section className="mb-8 grid items-center gap-6 on-dark rounded-lg bg-dark p-6 text-white md:grid-cols-[1fr_minmax(0,520px)] md:p-8">
-          <div>
-            <div className="eyebrow text-bright">{hero.job.replay ? "Saved Duke example · replay" : "Latest example"}</div>
-            <h2 className="mt-3 text-3xl font-bold leading-tight md:text-[34px]">Same slice.<br />Different scanner setting.</h2>
-            <p className="mt-3 text-white/85">Inspect the original and the edit before building a batch.</p>
-            <LinkButton href={`/jobs/${hero.job.id}/review`} kind="mint" className="mt-6" icon={<ArrowRight className="h-4 w-4" />}>Open example</LinkButton>
-          </div>
-          <div className="grid grid-cols-2 gap-1 rounded-md border border-white/15 bg-black p-1">
-            <MriImage src={`/api/v1/jobs/${hero.job.id}/items/${hero.item.id}/artifacts/original_png`} label={`Original · ${fmtSource(hero.item.source)}`} />
-            <MriImage src={`/api/v1/jobs/${hero.job.id}/items/${hero.item.id}/artifacts/edited_png`} label={`Synthetic · ${fmtTarget(hero.item.requested_target)} requested`} />
-          </div>
-        </section>
-      )}
-      <div className="mb-3 flex items-end justify-between">
-        <h2 className="text-xl font-bold">Datasets</h2>
-        <span className="text-sm text-muted">This workspace</span>
-      </div>
-      <Card pad={false}>
+      <Card title="Workspace datasets" pad={false}>
         {loading && !data ? <Loading /> : error ? <div className="p-4"><ErrorNotice error={error} onRetry={refresh} /></div> :
           !data?.datasets.length ? (
-            <Empty icon={<Database className="h-5 w-5" />} title="No datasets yet" action={<LinkButton href="/datasets/new" icon={<Plus className="h-4 w-4" />}>Import a dataset</LinkButton>}>
+            <Empty icon={<Database className="h-5 w-5" />} title="No datasets yet" action={<LinkButton kind="secondary" href="/datasets/new" icon={<Plus className="h-4 w-4" />}>Import a dataset</LinkButton>}>
               Import de-identified slices to check scanner groups and plan an edit.
             </Empty>
           ) : (
@@ -126,7 +125,7 @@ export default function DatasetsPage() {
                         d.validation_current ? <Badge tone="ok">Validated</Badge> : <Badge tone="pending">Needs validation</Badge>}
                     </Td>
                     <Td className="text-muted">{fmtTime(d.updated_at)}</Td>
-                    <Td><a href={`/datasets/${d.id}`} className="font-semibold text-accent hover:underline">Open dataset →</a></Td>
+                    <Td><Link href={`/datasets/${d.id}`} className="font-semibold text-accent hover:underline">Open dataset</Link></Td>
                     <Td><DatasetMenu d={d} onChanged={refresh} /></Td>
                   </tr>
                 ))}
@@ -134,6 +133,20 @@ export default function DatasetsPage() {
             </Table>
           )}
       </Card>
+      <section className="on-dark mt-6 grid items-center gap-5 rounded-lg border border-dark bg-dark p-4 sm:p-6 lg:grid-cols-[1fr_minmax(0,390px)]">
+        <div>
+          <p className="mb-2 flex items-center gap-2 text-sm font-semibold text-accent"><ScanLine size={17} aria-hidden /> {hero && !hero.job.replay ? "Completed workspace edit" : "Saved Duke example"}</p>
+          <h2 className="text-3xl leading-tight font-semibold">Inspect a scanner edit</h2>
+          <p className="mt-2 max-w-[39ch] text-sm leading-relaxed text-muted">Compare the acquired slice and the synthetic image, then check what the scanner readers scored.</p>
+          <LinkButton href={hero ? `/jobs/${hero.job.id}/review` : "/showcase"} kind="tinted" className="mt-4" icon={<ArrowRight size={16} aria-hidden />}>Open saved {hero ? "run" : "edits"}</LinkButton>
+        </div>
+        <div className="grid grid-cols-2 gap-2 rounded-md border border-hair bg-deep p-2">
+          <MriImage src={hero ? `/api/v1/jobs/${hero.job.id}/items/${hero.item.id}/artifacts/original_png` : example.images.a}
+            label={`Original · ${hero ? fmtSource(hero.item.source) : example.source}`} />
+          <MriImage src={hero ? `/api/v1/jobs/${hero.job.id}/items/${hero.item.id}/artifacts/edited_png` : example.images.b}
+            label={`Synthetic · ${hero ? fmtTarget(hero.item.requested_target) : example.target} requested`} />
+        </div>
+      </section>
     </Frame>
   );
 }

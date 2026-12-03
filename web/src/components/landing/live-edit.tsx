@@ -105,9 +105,9 @@ export function LiveEdit() {
   const choose = (id: string) => { window.clearTimeout(timer.current); setCaseId(id); setResult(null); setStatus("idle"); setError(""); };
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
       {/* viewer */}
-      <div className="card-glow relative rounded-3xl border border-hair p-4 md:p-5">
+      <div className="on-dark relative min-w-0 rounded-lg border border-hair bg-dark p-4 md:p-5">
         {status === "done" && result ? (
           <CompareSlider source={result.images.source} edit={result.images.edited} diff={result.images.diff} ssim={result.images.ssim}
             editLabel={`edit · ${target}`} initial={50} />
@@ -117,14 +117,14 @@ export function LiveEdit() {
             <img src={f?.img ?? c.images.a} alt={f ? phaseText(f, target) : "Source slice"} className="absolute inset-0 h-full w-full object-cover" />
             {status === "running" && (
               <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/55 backdrop-blur-[2px]">
-                <div className="scan-beam absolute inset-x-0 h-24 bg-gradient-to-b from-transparent via-green/25 to-transparent" />
-                <div className="relative font-mono text-sm text-soft">{wait < 6 ? "Sending the slice to the GPU…" : "Starting a GPU container (the first run can take ~40 s)…"}</div>
+                <div className="scan-beam absolute inset-x-0 h-24 bg-gradient-to-b from-transparent via-signal/25 to-transparent" />
+                <div className="relative px-3 text-center text-sm text-soft" role="status">Preparing the edit…</div>
                 <div className="relative mt-2 font-mono text-3xl font-bold text-white tabular-nums">{wait.toFixed(1)} s</div>
               </div>
             )}
             {f && status === "playing" && (
               <>
-                {f.phase === "denoise" && <div className="scan-beam pointer-events-none absolute inset-x-0 h-16 bg-gradient-to-b from-transparent via-green/20 to-transparent" />}
+                {f.phase === "denoise" && <div className="scan-beam pointer-events-none absolute inset-x-0 h-16 bg-gradient-to-b from-transparent via-signal/20 to-transparent" />}
                 <div className="absolute left-3 top-3 rounded-md bg-black/70 px-2 py-1 font-mono text-xs text-soft backdrop-blur">{phaseText(f, target)}</div>
               </>
             )}
@@ -137,11 +137,11 @@ export function LiveEdit() {
             <Play className="h-4 w-4" aria-hidden /> {result ? "Run again" : "Edit this slice"}
           </button>
           <button type="button" onClick={() => run(Math.floor(Math.random() * 1_000_000))} disabled={status === "running" || status === "playing"}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-hair bg-raised/60 px-4 text-sm font-semibold transition hover:border-green/40 disabled:opacity-50">
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-hair bg-raised/60 px-4 text-sm font-semibold transition hover:border-signal/40 disabled:opacity-50">
             <Shuffle className="h-4 w-4 text-accent" aria-hidden /> New random seed
           </button>
           {result && status === "done" && (
-            <button type="button" onClick={() => play(seq, 0)} className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-hair px-4 text-sm font-semibold hover:border-green/40">
+            <button type="button" onClick={() => play(seq, 0)} className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-hair px-4 text-sm font-semibold hover:border-signal/40">
               <RotateCcw className="h-4 w-4" aria-hidden /> Replay
             </button>
           )}
@@ -152,7 +152,7 @@ export function LiveEdit() {
             <input type="range" min={0} max={seq.length - 1} value={fi}
               onChange={(e) => { window.clearTimeout(timer.current); setStatus("playing"); setFi(Number(e.target.value)); }}
               onPointerUp={() => { if (fi >= seq.length - 1) setStatus("done"); }}
-              className="w-full accent-[#1d63c4]" />
+              className="w-full accent-bright" />
             <span className="mt-1 flex justify-between font-mono text-[10px] uppercase tracking-wider text-muted">
               <span>source</span><span>noise to t = {result.timestep}</span><span>edit</span>
             </span>
@@ -162,13 +162,13 @@ export function LiveEdit() {
       </div>
 
       {/* side panel */}
-      <div className="flex flex-col gap-5">
+      <div className="card flex min-w-0 flex-col gap-5 rounded-lg border border-hair p-4 md:p-5">
         <div>
-          <div className="eyebrow mb-2 text-muted">1 · Pick a slice</div>
+          <h3 className="mb-2 text-lg font-semibold">1. Pick a slice</h3>
           <div className="flex flex-wrap gap-1.5" role="group" aria-label="Edit direction">
             {directions.map((d) => (
               <button key={d} type="button" aria-pressed={dir === d} onClick={() => { setDir(d); choose(CASES.find((x) => x.direction === d)!.id); }}
-                className={`rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition ${dir === d ? "border-green/50 bg-mint text-accent" : "border-hair text-muted hover:text-ink"}`}>
+                className={`rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition ${dir === d ? "border-signal/50 bg-wash text-accent" : "border-hair text-muted hover:text-ink"}`}>
                 {d}
               </button>
             ))}
@@ -184,9 +184,9 @@ export function LiveEdit() {
           </div>
         </div>
 
-        <div className="rounded-2xl border border-hair bg-raised/50 p-4">
-          <div className="eyebrow mb-3 text-muted">2 · Model&apos;s estimate of the clean slice</div>
-          <div className="flex gap-4">
+        <div className="border-t border-hair pt-4">
+          <h3 className="mb-3 text-lg font-semibold">2. Estimated clean slice</h3>
+          <div className="flex flex-wrap gap-3 sm:flex-nowrap">
             <div className="relative aspect-square w-32 shrink-0 overflow-hidden rounded-lg bg-black ring-1 ring-white/10 md:w-40">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={f?.x0 ?? f?.img ?? c.images.a} alt="The model's estimate of the clean slice at this step" className="h-full w-full object-cover" />
@@ -198,8 +198,8 @@ export function LiveEdit() {
           </div>
         </div>
 
-        <div className="rounded-2xl border border-hair bg-raised/50 p-4">
-          <div className="eyebrow mb-3 text-muted">3 · Do the readers see {target}?</div>
+        <div className="border-t border-hair pt-4">
+          <h3 className="mb-3 text-lg font-semibold">3. Do the readers see {target}?</h3>
           {result && status === "done" ? (
             <div className="space-y-2.5">
               {result.readers.map((r) => (

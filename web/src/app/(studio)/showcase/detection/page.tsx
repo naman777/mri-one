@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { CheckCircle2, XCircle } from "lucide-react";
-import { Badge, Card, Frame, Notice, PageHeader, Tabs, Table, Th, Td } from "@/components/ui";
+import { CheckCircle2, Play, XCircle } from "lucide-react";
+import { Badge, Card, Frame, LinkButton, Notice, PageHeader, Tabs, Table, Th, Td } from "@/components/ui";
 import { CompareSlider } from "@/components/compare-slider";
 import demo from "@/data/detection-demo.json";
 
@@ -33,15 +33,15 @@ function ScoreBar({ p, label }: { p: number; label: string }) {
   const hit = p >= THR;
   return (
     <div>
-      <div className="mb-1 flex items-center justify-between text-xs">
-        <span className="text-white/70">{label}</span>
-        <span className={`flex items-center gap-1 font-semibold ${hit ? "text-[#7fd6a8]" : "text-[#ff9b8f]"}`}>
+      <div className="mb-1 flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-xs">
+        <span className="text-muted">{label}</span>
+        <span className={`flex items-center gap-1 font-semibold tabular-nums ${hit ? "text-success" : "text-danger"}`}>
           {hit ? <CheckCircle2 className="h-3.5 w-3.5" /> : <XCircle className="h-3.5 w-3.5" />}
           {hit ? "Tumour flagged" : "Missed"} · {p.toFixed(3)}
         </span>
       </div>
       <div className="relative h-2 rounded-full bg-white/10">
-        <div className={`h-2 rounded-full ${hit ? "bg-[#3fb47a]" : "bg-[#e0695c]"}`} style={{ width: `${Math.max(2, p * 100)}%` }} />
+        <div className={`h-2 rounded-full ${hit ? "bg-success" : "bg-danger"}`} style={{ width: `${Math.max(2, p * 100)}%` }} />
         <div className="absolute -top-1 h-4 w-0.5 bg-white" style={{ left: `${THR * 100}%` }} title={`threshold ${THR}`} />
       </div>
     </div>
@@ -58,10 +58,10 @@ function Slice({ src, heat, c, showBox, showHeat, label }: { src: string; heat: 
         <img src={heat} alt="" className="pointer-events-none absolute inset-0 h-full w-full" />
       )}
       {showBox && (
-        <div className="pointer-events-none absolute rounded-sm border-2 border-[#ffd166] shadow-[0_0_0_1px_rgba(0,0,0,0.6)]"
+        <div className="pointer-events-none absolute rounded-sm border-2 border-annotation shadow-[0_0_0_1px_rgba(0,0,0,0.6)]"
           style={{ left: `${c.box.c0 * 100}%`, top: `${c.box.r0 * 100}%`, width: `${(c.box.c1 - c.box.c0) * 100}%`, height: `${(c.box.r1 - c.box.r0) * 100}%` }} />
       )}
-      <figcaption className="absolute left-2 top-2 rounded bg-black/60 px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.14em] text-white/85">{label}</figcaption>
+      <figcaption className="absolute left-2 top-2 rounded bg-black/85 px-2 py-1 text-xs font-semibold text-white">{label}</figcaption>
     </figure>
   );
 }
@@ -71,21 +71,21 @@ function CaseView({ c }: { c: Case }) {
   const [showHeat, setShowHeat] = useState(false);
   const toggle = (on: boolean, set: (v: boolean) => void, text: string) => (
     <button type="button" onClick={() => set(!on)} aria-pressed={on}
-      className={`rounded-full border px-3 py-1 text-xs font-semibold transition ${on ? "border-white bg-white text-[#0b2240]" : "border-white/30 text-white/80 hover:border-white/60"}`}>
+      className={`min-h-10 rounded-[5px] border px-3 text-xs font-semibold transition-colors ${on ? "border-signal/60 bg-wash text-accent" : "border-hair bg-field text-muted hover:text-ink"}`}>
       {text}
     </button>
   );
   return (
     <Card dark>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-        <div className="eyebrow text-bright">Case {c.id} · patient {c.patient.replace("Breast_MRI_", "Duke ")}</div>
+        <h2 className="text-xl font-semibold">{c.patient.replace("Breast_MRI_", "Duke ")} <span className="ml-1 text-sm font-medium text-muted">{c.id}</span></h2>
         <div className="flex flex-wrap gap-2">
           {toggle(showBox, setShowBox, "Radiologist box")}
           {toggle(showHeat, setShowHeat, "Detector heat map")}
         </div>
       </div>
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
-        <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(260px,.5fr)]">
+        <div className="grid items-start gap-4 sm:grid-cols-2">
           <div className="space-y-3">
             <Slice src={c.images.a} heat={c.images.ha} c={c} showBox={showBox} showHeat={showHeat} label="As scanned · Siemens 1.5 T" />
             <ScoreBar p={c.scores.original} label="Detector on the original" />
@@ -95,7 +95,7 @@ function CaseView({ c }: { c: Case }) {
             <ScoreBar p={c.scores.target} label="Same detector on the edit" />
           </div>
         </div>
-        <div className="space-y-3 text-sm">
+        <div className="min-w-0 space-y-3 text-sm">
           <div className="rounded-md border border-white/15 bg-white/5 p-3">
             <div className="font-semibold">Known tumour location</div>
             <p className="text-xs text-white/70">The yellow box maps the Duke radiologist’s annotation to this slice from a patient with biopsy-confirmed cancer.</p>
@@ -109,7 +109,7 @@ function CaseView({ c }: { c: Case }) {
           </div>
           <div className="rounded-md border border-white/15 bg-white/5 p-3">
             <div className="eyebrow mb-1 text-white/60">Edit checks</div>
-            <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-xs">
+            <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 text-xs [&_dd]:break-words">
               <dt className="text-white/60">Image similarity</dt><dd>SSIM {c.ssim.toFixed(2)}</dd>
               <dt className="text-white/60">Reads as 3.0 T</dt><dd>{c.judges_confirm_3t} of 3 independent judges</dd>
               <dt className="text-white/60">Editor</dt><dd className="font-mono">{demo.editor.model.split("@")[0]}</dd>
@@ -138,7 +138,7 @@ function CohortTable({ g }: { g: Group }) {
           const a = g.arms[k];
           const ch = a.changes_vs_original;
           return (
-            <tr key={k} className={k === "target" ? "bg-mint/40" : ""}>
+            <tr key={k} className={k === "target" ? "bg-wash/40" : ""}>
               <Td><div className="font-semibold">{name}</div><div className="text-xs text-muted">{hint}</div></Td>
               <Td className="tabular-nums">{ci(a.sensitivity)}</Td>
               <Td className="tabular-nums">{ci(a.specificity)}</Td>
@@ -164,19 +164,15 @@ export default function DetectionDemo() {
   const c = cases.find((x) => x.id === sel);
 
   return (
-    <Frame crumbs={[{ label: "Showcase" }, { label: "Detection demo" }]} badge={<Badge tone="ok">Research demo</Badge>}>
-      <PageHeader eyebrow="Showcase" title={cases.length ? "A missed tumour slice flagged after editing" : "Same detector, 1.5 T scan and 3.0 T edit"}
-        subtitle={`Compare a Siemens 1.5 T slice with its synthetic 3.0 T edit. The same ResNet-18 scores both at a fixed threshold of ${THR.toFixed(3)}.`} />
-
-      <p className="mb-5 max-w-3xl text-sm text-muted">
-        <strong className="text-ink">The {THR.toFixed(3)} cutoff was chosen on a separate set of real 3.0 T validation scans.</strong>{" "}
-        The team tried different cutoffs and chose the one with the best combined score for flagging tumour slices and correctly clearing slices labelled as outside the tumour. This rule is called Youden’s J.
-      </p>
+    <Frame crumbs={[{ label: "Saved edits", href: "/showcase" }, { label: "Detection demo" }]} badge={<Badge tone="info">Research demo</Badge>}>
+      <PageHeader title="Tumour detection showcase"
+        subtitle={`Compare a Siemens 1.5 T slice with its synthetic 3.0 T edit. The same frozen ResNet-18 scores both at a fixed threshold of ${THR.toFixed(3)}.`}
+        actions={<LinkButton href="/showcase/detection/live" icon={<Play className="h-4 w-4" aria-hidden />}>Run live detection</LinkButton>} />
 
       {cases.length > 1 && (
         <div className="mb-3 flex flex-wrap items-center gap-3">
           <span className="text-sm font-semibold">Selected examples</span>
-          <Tabs value={sel} onChange={setSel} options={cases.map((x) => ({ value: x.id, label: x.id }))} />
+          <Tabs label="Selected example" value={sel} onChange={setSel} options={cases.map((x) => ({ value: x.id, label: x.id }))} />
         </div>
       )}
       {c ? <CaseView c={c} /> : (
@@ -185,13 +181,22 @@ export default function DetectionDemo() {
 
       <div className="mt-5">
         <Card title="What changed across the cohort" subtitle="The same detector scored all four inputs. The table shows 95% patient-bootstrap intervals."
-          actions={<Tabs value={group} onChange={(v) => setGroup(v)} options={[{ value: "siemens_1.5T", label: "Siemens 1.5 T" }, { value: "all_1.5T", label: "All 1.5 T" }]} />}>
+          actions={<Tabs label="Evaluation cohort" value={group} onChange={(v) => setGroup(v)} options={[{ value: "siemens_1.5T", label: "Siemens 1.5 T" }, { value: "all_1.5T", label: "All 1.5 T" }]} />}>
           <p className="mb-3 text-sm text-muted">{g.slices} slices ({g.tumour_slices} with tumour) from {g.patients} held-out patients.</p>
           {changes && (
-            <p className="mb-4 rounded-md border border-hair bg-surface p-3 text-sm">
-              The synthetic 3.0 T edit flagged <strong>{changes.missed_to_found} previously missed tumour slices</strong>
-              {changes.found_to_missed > 0}
-            </p>
+            <dl className="mb-4 grid grid-cols-2 gap-px overflow-hidden rounded-md border border-hair bg-hair lg:grid-cols-4">
+              {[
+                { label: "Previously missed, now flagged", value: changes.missed_to_found },
+                { label: "Previously flagged, now missed", value: changes.found_to_missed },
+                { label: "New false alarms", value: changes.new_false_alarms },
+                { label: "False alarms removed", value: changes.false_alarms_removed },
+              ].map(({ label, value }) => (
+                <div key={label} className="bg-field p-3">
+                  <dt className="text-xs font-medium text-muted">{label}</dt>
+                  <dd className="mt-1 text-xl font-semibold tabular-nums">{value}</dd>
+                </div>
+              ))}
+            </dl>
           )}
           <CohortTable g={g} />
         </Card>
@@ -201,6 +206,7 @@ export default function DetectionDemo() {
         <summary className="cursor-pointer font-semibold">Case selection and detector details</summary>
         <div className="mt-3 space-y-2 text-muted">
           <p>The selection rule was fixed before scoring 1.5 T slices. A case had to contain a mapped tumour box, be missed on the Siemens 1.5 T original and same-setting edit, and be flagged on the 3.0 T edit with SSIM ≥ 0.60. The first example has the largest score increase among the selected cases. The selection keeps one slice per patient.</p>
+          <p>Youden’s J chooses the cutoff with the highest combined sensitivity and specificity. The team applied it on separate acquired 3.0 T validation scans.</p>
           <p>The frozen detector was trained on {demo.detector.train_slices} slices from {demo.detector.train_patients} patients scanned at 3.0 T. Its threshold was set by Youden’s J on 3.0 T validation patients (AUC {demo.detector.val_auc.toFixed(2)}). On held-out 3.0 T scans, it flagged {ci(ref.sensitivity)} of tumour slices and cleared {ci(ref.specificity)} of negative slices.</p>
           <p>The Grad-CAM heat map shows image regions that contributed to the detector score. Radiologists drew the tumour boxes on the contrast series. The study mapped those boxes to axial T1 slices and excluded slices near the box edges. Intervals use 10,000 patient-level bootstrap resamples.</p>
         </div>

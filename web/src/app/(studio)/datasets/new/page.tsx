@@ -149,12 +149,11 @@ function ImportInner() {
   return (
     <Frame crumbs={[{ label: "Datasets", href: "/datasets" }, ...(existing && existingId ? [{ label: existing.name, href: `/datasets/${existing.id}` }] : []), { label: existingId ? "Add files" : "Import" }]}>
       <PageHeader
-        eyebrow="Dataset Drop Lab"
         title={existingId ? "Add or replace files" : "Import a dataset"}
         subtitle="Add de-identified MRI slices with the information needed to group them by scanner."
         actions={<LinkButton kind="secondary" href={existingId ? `/datasets/${existingId}` : "/datasets"} icon={<ArrowLeft className="h-4 w-4" />}>{existingId ? "Back to inventory" : "Back to datasets"}</LinkButton>}
       />
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_420px]">
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-5 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,.8fr)]">
         <Card>
           <div className="space-y-5">
             <label className="block">
@@ -165,9 +164,9 @@ function ImportInner() {
               onDragOver={(e) => { e.preventDefault(); setDrag(true); }}
               onDragLeave={() => setDrag(false)}
               onDrop={(e) => { e.preventDefault(); setDrag(false); addFiles(Array.from(e.dataTransfer.files)); }}
-              className={cx("flex flex-col items-center rounded-lg border-2 border-dashed px-6 py-12 text-center transition", drag ? "border-green bg-mint/60" : "border-hair bg-paper/60")}
+              className={cx("flex flex-col items-center rounded-md border border-dashed px-4 py-10 text-center transition-colors sm:px-6", drag ? "border-signal bg-wash" : "border-muted/55 bg-field")}
             >
-              <span className="rounded-md bg-mint p-2 text-accent"><UploadCloud className="h-5 w-5" aria-hidden /></span>
+              <span className="rounded-md bg-wash p-2 text-accent"><UploadCloud className="h-5 w-5" aria-hidden /></span>
               <h2 className="mt-4 text-2xl font-bold">Drop scan files here</h2>
               <p className="mt-2 text-sm text-muted">Select single-slice DICOM files, or PNG / .npy slices with a CSV.</p>
               <input ref={input} type="file" multiple accept=".dcm,.dicom,.png,.npy,.csv" className="hidden" onChange={(e) => { addFiles(Array.from(e.target.files ?? [])); e.target.value = ""; }} />
@@ -184,7 +183,7 @@ function ImportInner() {
 
             {rows.length > 0 && (
               <div className="overflow-hidden rounded-lg border border-hair">
-                <div className="flex items-center justify-between border-b border-hair bg-paper/70 px-4 py-2 text-sm">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-hair bg-field px-4 py-2 text-sm">
                   <span className="font-semibold">{rows.length} file{rows.length > 1 ? "s" : ""} · {added} added</span>
                   {!busy && <button className="text-muted hover:text-ink" onClick={() => setRows((p) => p.filter((r) => r.status === "added"))}>Clear pending</button>}
                 </div>
@@ -192,7 +191,7 @@ function ImportInner() {
                   {rows.map((r, i) => (
                     <li key={i} className="flex items-center gap-3 px-4 py-2">
                       {r.status === "uploading" ? <Loader2 className="h-4 w-4 shrink-0 animate-spin text-muted" /> :
-                        r.status === "added" ? <CheckCircle2 className="h-4 w-4 shrink-0 text-green" /> :
+                        r.status === "added" ? <CheckCircle2 className="h-4 w-4 shrink-0 text-signal" /> :
                           r.status === "ready" ? <ScanLine className="h-4 w-4 shrink-0 text-muted" /> : <FileWarning className="h-4 w-4 shrink-0 text-danger" />}
                       <span className="min-w-0 flex-1">
                         <span className="block truncate font-medium">{r.file.name}</span>
@@ -201,7 +200,7 @@ function ImportInner() {
                       {r.meta && <Badge tone="neutral">CSV</Badge>}
                       <Badge tone={r.status === "added" ? "ok" : r.status === "failed" || r.status === "skipped" ? "danger" : "neutral"}>{r.status === "ready" ? "waiting" : r.status}</Badge>
                       {(r.status === "ready" || r.status === "skipped" || r.status === "failed") && !busy && (
-                        <button aria-label={`Remove ${r.file.name}`} onClick={() => setRows((p) => p.filter((_, k) => k !== i))} className="rounded p-1 hover:bg-mint"><X className="h-3.5 w-3.5" /></button>
+                        <button aria-label={`Remove ${r.file.name}`} onClick={() => setRows((p) => p.filter((_, k) => k !== i))} className="rounded p-1 hover:bg-wash"><X className="h-3.5 w-3.5" /></button>
                       )}
                     </li>
                   ))}
@@ -211,7 +210,7 @@ function ImportInner() {
             <ErrorNotice error={error} />
             <div className="flex flex-wrap items-center justify-between gap-3">
               {sampleId && !existingId ? <a href={`/datasets/${sampleId}`} className="text-sm text-muted hover:text-ink">Use the saved Duke sample →</a> : <span />}
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
                 {ready.length > 0 && (
                   <Button onClick={upload} loading={busy} kind={added ? "secondary" : "primary"} icon={<UploadCloud className="h-4 w-4" />}>
                     Upload {ready.length} file{ready.length > 1 ? "s" : ""}
@@ -227,7 +226,7 @@ function ImportInner() {
             <ul className="space-y-4 text-sm">
               <li className="flex gap-3"><ScanLine className="mt-0.5 h-5 w-5 shrink-0 text-accent" aria-hidden /><div><div className="font-semibold">Supported images</div><p className="mt-1 text-muted">Pre-contrast axial T1 breast MRI slices (series “ax t1”) from GE or Siemens at 1.5 T or 3.0 T. One slice per file.</p></div></li>
               <li className="flex gap-3 border-t border-hair pt-4"><Table2 className="mt-0.5 h-5 w-5 shrink-0 text-accent" aria-hidden /><div><div className="font-semibold">Scan list (CSV)</div><p className="mt-1 text-muted">Columns: <code className="text-xs">{CSV_COLS.join(", ")}</code>. A CSV carries the patient code and split. For PNGs it must also give sequence, manufacturer, field strength and EchoTime. DICOM headers win over the CSV.</p></div></li>
-              <li className="flex gap-3 border-t border-hair pt-4"><ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-accent" aria-hidden /><div><div className="font-semibold">De-identified research files</div><p className="mt-1 text-muted">Use research codes, not names. MRI-one keeps only acquisition fields from DICOM headers and a 128×128 copy of the image; the uploaded file itself is not stored.</p></div></li>
+              <li className="flex gap-3 border-t border-hair pt-4"><ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-accent" aria-hidden /><div><div className="font-semibold">De-identified research files</div><p className="mt-1 text-muted">Use research codes in place of names. MRI One stores acquisition fields from DICOM headers and a preprocessed 128×128 image.</p></div></li>
             </ul>
           </Card>
           <Card title="Try it with example files">

@@ -18,7 +18,7 @@ async function handle(req: NextRequest, ctx: { params: Promise<{ path: string[] 
   }
   headers.set("authorization", `Bearer ${token}`);
   headers.set("x-mrione-client", "web");
-  const init: RequestInit & { duplex?: "half" } = { method: req.method, headers, redirect: "manual" };
+  const init: RequestInit & { duplex?: "half" } = { method: req.method, headers, redirect: "manual", signal: req.signal };
   if (!["GET", "HEAD"].includes(req.method)) {
     init.body = req.body;
     init.duplex = "half";
@@ -33,7 +33,7 @@ async function handle(req: NextRequest, ctx: { params: Promise<{ path: string[] 
     );
   }
   const out = new Headers();
-  for (const h of ["content-type", "content-disposition", "cache-control", "content-length"]) {
+  for (const h of ["content-type", "content-disposition", "cache-control", "content-length", "x-accel-buffering"]) {
     const v = r.headers.get(h);
     if (v) out.set(h, v);
   }

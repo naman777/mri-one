@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { useParams } from "next/navigation";
 import { RefreshCw, SlidersHorizontal, Trash2, Upload, Eye } from "lucide-react";
 import { api, allPages, type Dataset, type Item, type Validation, useLoad, reasonText } from "@/lib/api";
-import { Badge, Button, Card, ErrorNotice, Frame, LinkButton, Loading, Notice, PageHeader, Stat, StatRow, StatusBadge, Table, Tabs, Td, Th, cx } from "@/components/ui";
+import { Badge, Button, Card, ErrorNotice, Frame, LinkButton, Loading, Modal, Notice, PageHeader, Stat, StatRow, StatusBadge, Table, Tabs, Td, Th, cx } from "@/components/ui";
 
 const FILTERS = ["all", "eligible", "metadata_missing", "unsupported", "duplicate", "split_conflict", "unchecked"] as const;
 type Filter = (typeof FILTERS)[number];
@@ -117,7 +117,7 @@ export default function InventoryPage() {
                 {byField.map((b, i) => (
                   <div key={b.field} className="grid grid-cols-[52px_1fr_44px] items-center gap-3 text-sm">
                     <span>{b.field.toFixed(1)} T</span>
-                    <div className="h-3 rounded bg-paper"><div className={cx("h-3 rounded", i ? "bg-accent/45" : "bg-green")} style={{ width: `${(b.patients / maxPatients) * 100}%` }} /></div>
+                    <div className="h-3 rounded bg-paper"><div className={cx("h-3 rounded", i ? "bg-accent/45" : "bg-signal")} style={{ width: `${(b.patients / maxPatients) * 100}%` }} /></div>
                     <span className="font-bold">{b.patients}</span>
                   </div>
                 ))}
@@ -150,7 +150,7 @@ export default function InventoryPage() {
 
         <Card pad={false} title="Files" subtitle="Filter by eligibility. Click a thumbnail to see what the scanner readers make of the source slice.">
           <div className="border-b border-hair px-5 pb-3">
-            <Tabs value={filter} onChange={setFilter} options={FILTERS.filter((f) => f === "all" || counts[f]).map((f) => ({ value: f, label: `${LABEL[f]} (${counts[f] ?? 0})` }))} />
+            <Tabs label="Filter by file status" value={filter} onChange={setFilter} options={FILTERS.filter((f) => f === "all" || counts[f]).map((f) => ({ value: f, label: `${LABEL[f]} (${counts[f] ?? 0})` }))} />
           </div>
           <Table>
             <thead><tr><Th>Slice</Th><Th>File</Th><Th>Patient · split</Th><Th>Scanner</Th><Th>EchoTime</Th><Th>Eligibility</Th><Th><span className="sr-only">Actions</span></Th></tr></thead>
@@ -187,8 +187,8 @@ type ReaderRead = { reader_id: string; reader_name: string; independent: boolean
 function SlicePreview({ datasetId, item, onClose }: { datasetId: string; item: Item; onClose: () => void }) {
   const { data, error, loading } = useLoad(() => api<{ readers: ReaderRead[] }>(`/datasets/${datasetId}/items/${item.id}/readers`), [item.id]);
   return (
-    <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/50 p-4" onClick={onClose} role="dialog" aria-modal aria-label={`Slice ${item.filename}`}>
-      <div className="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-lg bg-surface p-5" onClick={(e) => e.stopPropagation()}>
+    <Modal label={`Slice ${item.filename}`} onClose={onClose}>
+      <div className="mx-auto max-w-3xl">
         <div className="mb-4 flex items-start justify-between gap-3">
           <div><h2 className="text-xl font-bold">{item.filename}</h2><p className="text-sm text-muted">Source slice as the service sees it (128×128 after preprocessing).</p></div>
           <Button kind="secondary" onClick={onClose}>Close</Button>
@@ -217,6 +217,6 @@ function SlicePreview({ datasetId, item, onClose }: { datasetId: string; item: I
           </div>
         </div>
       </div>
-    </div>
+    </Modal>
   );
 }

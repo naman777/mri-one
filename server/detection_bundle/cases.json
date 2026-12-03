@@ -1,0 +1,29 @@
+[
+  {
+    "id": "DET-01",
+    "source": {
+      "manufacturer": "Siemens",
+      "field_strength_t": 1.5,
+      "echo_time_ms": 9.6
+    },
+    "seed": 598
+  },
+  {
+    "id": "DET-02",
+    "source": {
+      "manufacturer": "Siemens",
+      "field_strength_t": 1.5,
+      "echo_time_ms": 11.0
+    },
+    "seed": 815
+  },
+  {
+    "id": "DET-03",
+    "source": {
+      "manufacturer": "Siemens",
+      "field_strength_t": 1.5,
+      "echo_time_ms": 9.0
+    },
+    "seed": 743
+  }
+]

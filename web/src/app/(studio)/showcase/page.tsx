@@ -1,10 +1,9 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { createPortal } from "react-dom";
-import { ChevronLeft, ChevronRight, Info, Sparkles, X } from "lucide-react";
+import { useMemo, useState } from "react";
+import { ArrowUpRight, ChevronLeft, ChevronRight, Info, Play, X } from "lucide-react";
 import Link from "next/link";
-import { Badge, Card, Frame, PageHeader, Tabs, cx } from "@/components/ui";
+import { Badge, Card, Frame, Modal, PageHeader, Tabs, cx } from "@/components/ui";
 import { CompareSlider } from "@/components/compare-slider";
 import summaryData from "@/data/showcase-summary.json";
 import casesData from "@/data/showcase-cases.json";
@@ -68,48 +67,35 @@ function ReaderBars({ readers }: { readers: Reader[] }) {
 
 function Detail({ c, onClose, onStep }: { c: Case; onClose: () => void; onStep: (d: number) => void }) {
   const [mode, setMode] = useState<"wipe" | "side">("wipe");
-  useEffect(() => {
-    const k = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-      if (e.key === "ArrowRight") onStep(1);
-      if (e.key === "ArrowLeft") onStep(-1);
-    };
-    window.addEventListener("keydown", k);
-    return () => window.removeEventListener("keydown", k);
-  }, [onClose, onStep]);
-  useEffect(() => {
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => { document.body.style.overflow = prev; };
-  }, []);
-  // Portal to <body>: an animated (transformed) ancestor would otherwise make "fixed" relative to the page.
-  return createPortal(
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0b2240]/60 p-3 backdrop-blur-sm md:p-8" role="dialog" aria-modal aria-label={`Case ${c.id}`} onClick={onClose}>
-      <div className="rise relative max-h-full w-full max-w-[1100px] overflow-y-auto rounded-2xl border border-hair bg-white p-5 shadow-[0_40px_100px_-30px_rgba(11,34,64,0.55)] md:p-7" onClick={(e) => e.stopPropagation()}>
+  return (
+    <Modal label={`Case ${c.id}`} onClose={onClose} onKeyDown={(event) => {
+      if (event.key === "ArrowRight") onStep(1);
+      if (event.key === "ArrowLeft") onStep(-1);
+    }}>
         <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
           <div>
             <div className="eyebrow text-accent">{c.axis === "field_strength" ? "Field strength" : "Manufacturer"} · {c.direction}</div>
             <h2 className="mt-1 text-2xl font-bold">Case {c.id}</h2>
           </div>
           <div className="flex items-center gap-2">
-            <button onClick={() => onStep(-1)} className="rounded-lg border border-hair p-2 hover:border-green/40" aria-label="Previous case"><ChevronLeft className="h-4 w-4" /></button>
-            <button onClick={() => onStep(1)} className="rounded-lg border border-hair p-2 hover:border-green/40" aria-label="Next case"><ChevronRight className="h-4 w-4" /></button>
-            <button onClick={onClose} className="rounded-lg border border-hair p-2 hover:border-green/40" aria-label="Close"><X className="h-4 w-4" /></button>
+            <button onClick={() => onStep(-1)} className="grid size-11 place-items-center rounded-md border border-hair hover:border-signal" aria-label="Previous case"><ChevronLeft className="h-4 w-4" /></button>
+            <button onClick={() => onStep(1)} className="grid size-11 place-items-center rounded-md border border-hair hover:border-signal" aria-label="Next case"><ChevronRight className="h-4 w-4" /></button>
+            <button onClick={onClose} className="grid size-11 place-items-center rounded-md border border-hair hover:border-signal" aria-label="Close"><X className="h-4 w-4" /></button>
           </div>
         </div>
         <div className="grid gap-6 lg:grid-cols-[1.35fr_1fr]">
           <div>
-            <Tabs value={mode} onChange={setMode} options={[{ value: "wipe", label: "Compare" }, { value: "side", label: "Side by side" }]} />
+            <Tabs label="Comparison layout" value={mode} onChange={setMode} options={[{ value: "wipe", label: "Compare" }, { value: "side", label: "Side by side" }]} />
             <div className="mt-3"><Wipe c={c} mode={mode} /></div>
             {mode === "wipe" && <p className="mt-2 text-xs text-muted">Drag across the image to move the divider; switch the right side to a map of what changed.</p>}
           </div>
           <div className="space-y-5">
             <ReaderBars readers={c.readers} />
             <Link href={`/?case=${c.id}#live`} className="btn-primary flex min-h-[42px] items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold">
-              <Sparkles className="h-4 w-4" aria-hidden /> Run this edit live
+              <Play className="h-4 w-4" aria-hidden /> Run this edit live
             </Link>
             <dl className="grid grid-cols-2 gap-x-4 gap-y-3 rounded-xl border border-hair bg-field p-4 text-sm">
-              <div><dt className="text-muted">Patient</dt><dd className="font-mono">{c.patient}</dd></div>
+              <div><dt className="text-muted">Patient</dt><dd className="break-all font-mono">{c.patient}</dd></div>
               <div><dt className="text-muted">Test-split row</dt><dd className="font-mono">{c.test_row}</dd></div>
               <div className="col-span-2"><dt className="text-muted">Preset · seed</dt><dd className="font-mono">{c.preset_id} · {c.seed}</dd></div>
               <div><dt className="text-muted">SSIM to source</dt><dd className="font-mono">{c.ssim.toFixed(3)}</dd></div>
@@ -117,9 +103,7 @@ function Detail({ c, onClose, onStep }: { c: Case; onClose: () => void; onStep: 
             </dl>
           </div>
         </div>
-      </div>
-    </div>,
-    document.body,
+    </Modal>
   );
 }
 
@@ -130,9 +114,9 @@ export default function ShowcasePage() {
   const shown = filter === "all" ? cases : cases.filter((c) => c.direction === filter);
 
   return (
-    <Frame crumbs={[{ label: "Best cases" }]}>
-      <PageHeader eyebrow="Curated from the Duke test split" title={<>Best cases</>}
-        subtitle="Edits that every reader, including the three independent judges, reads as the requested scanner setting. These are the strongest results, not typical ones: the overall rates are beside them." />
+    <Frame crumbs={[{ label: "Saved edits" }]}>
+      <PageHeader title="Saved edits"
+        subtitle="Selected cases from the Duke test split. The original predictor and all three independent judges read these edits as the requested scanner setting." />
 
       {summary.ready && summary.axes ? (
         <div className="mb-8 grid gap-4 md:grid-cols-2 2xl:grid-cols-[1fr_1fr_1.2fr]">
@@ -148,7 +132,7 @@ export default function ShowcasePage() {
                     <div className="font-mono text-[11px] text-muted/80">CI {pct(s.original_cnn.ci_patient[0])}–{pct(s.original_cnn.ci_patient[1])}</div>
                   </div>
                   <div>
-                    <div className="text-3xl font-bold text-gradient">{pct(s.independent_majority.rate)}</div>
+                    <div className="text-3xl font-bold text-accent">{pct(s.independent_majority.rate)}</div>
                     <div className="mt-1 text-xs text-muted">independent judges, 2 of 3</div>
                     <div className="font-mono text-[11px] text-muted/80">CI {pct(s.independent_majority.ci_patient[0])}–{pct(s.independent_majority.ci_patient[1])}</div>
                   </div>
@@ -180,8 +164,8 @@ export default function ShowcasePage() {
       ) : null}
 
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <Tabs value={filter} onChange={setFilter} options={[{ value: "all", label: `All (${cases.length})` }, ...directions.map((d) => ({ value: d, label: `${d} (${cases.filter((c) => c.direction === d).length})` }))]} />
-        <span className="flex items-center gap-1.5 text-xs text-muted"><Sparkles className="h-3.5 w-3.5 text-accent" aria-hidden /> Hover a card to see the edit; click for readers and details.</span>
+        <Tabs label="Filter by edit direction" value={filter} onChange={setFilter} options={[{ value: "all", label: `All (${cases.length})` }, ...directions.map((d) => ({ value: d, label: `${d} (${cases.filter((c) => c.direction === d).length})` }))]} />
+        <span className="text-xs text-muted">Open a case to compare images and reader scores.</span>
       </div>
 
       <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-4">
@@ -190,14 +174,15 @@ export default function ShowcasePage() {
           const ind = c.readers.filter((r) => r.independent);
           return (
             <button key={c.id} onClick={() => setOpen(idx)}
-              className="group card relative overflow-hidden rounded-2xl border border-hair p-2 text-left transition duration-300 hover:-translate-y-1 hover:border-green/40 hover:shadow-[0_18px_40px_-22px_rgba(15,54,102,0.35)]">
-              <div className="relative aspect-square overflow-hidden rounded-xl bg-black">
+              className="group card relative min-w-0 overflow-hidden rounded-lg border border-hair p-1.5 text-left transition-colors hover:border-signal">
+              <div className="relative aspect-square overflow-hidden rounded-[4px] bg-black">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={c.images.a} alt="" className="absolute inset-0 h-full w-full transition duration-700 group-hover:scale-[1.03]" loading="lazy" />
+                <img src={c.images.a} alt="" className="absolute inset-0 h-full w-full" loading="lazy" />
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={c.images.b} alt="" className="absolute inset-0 h-full w-full opacity-0 transition duration-700 group-hover:scale-[1.03] group-hover:opacity-100" loading="lazy" />
-                <span className="absolute left-2 top-2 rounded bg-black/70 px-1.5 py-0.5 font-mono text-[10px] text-white/80 transition group-hover:opacity-0">source</span>
-                <span className="absolute left-2 top-2 rounded bg-mint/90 px-1.5 py-0.5 font-mono text-[10px] text-accent opacity-0 transition group-hover:opacity-100">edit</span>
+                <img src={c.images.b} alt="" className="absolute inset-0 h-full w-full opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100" loading="lazy" />
+                <span className="absolute left-2 top-2 rounded bg-black/80 px-1.5 py-0.5 text-xs text-white transition-opacity group-hover:opacity-0 group-focus-visible:opacity-0">Source</span>
+                <span className="absolute left-2 top-2 rounded bg-wash px-1.5 py-0.5 text-xs text-accent opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">Synthetic edit</span>
+                <ArrowUpRight size={16} aria-hidden className="absolute right-2 top-2 text-white/90" />
               </div>
               <div className="px-1.5 pb-1 pt-3">
                 <div className="flex items-center justify-between gap-2">

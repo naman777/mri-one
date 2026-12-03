@@ -262,3 +262,41 @@ def test_trace_matches_batch_and_demo_endpoint(client):
     assert again["cached"] is True and again["metrics"] == body["metrics"]
     assert client.post("/v1/demo/edits", headers=H, json={"case_id": "nope"}).status_code == 404
     assert client.post("/v1/demo/edits", json={"case_id": "FS-0299"}).status_code == 401
+
+
+def test_live_detection_stream(client, monkeypatch):
+    from mrione import detection, engine, tumour_detector
+
+    source = detection.example("DET-01")
+    scores = iter((0.2, 0.9))
+    detector_inputs = []
+
+    def score(image):
+        detector_inputs.append(image)
+        return next(scores), 0.8, imaging.to_png(image)
+
+    def edit(images, sources, target, preset, seeds, *, progress):
+        assert len(detector_inputs) == 1 and detector_inputs[0] is images[0] is source.image
+        assert sources == [source.source] and target == {"field_strength_t": 3.0}
+        assert preset == "fs_t100_w5" and seeds == [source.seed]
+        progress(100, np.zeros((128, 128), dtype=np.uint8))
+        progress(0, np.ones((128, 128), dtype=np.uint8))
+        return [1 - images[0]]
+
+    monkeypatch.setattr(detection, "ensure_ready", lambda: None)
+    monkeypatch.setattr(tumour_detector, "score", score)
+    monkeypatch.setattr(engine, "edit_batch", edit)
+    route = "/v1/demo/detection"
+    assert client.post(route, data={"case_id": "DET-01"}).status_code == 401
+    assert client.post(route, headers=H).status_code == 422
+    assert client.post(route, headers=H, data={"case_id": "missing"}).status_code == 404
+    r = client.post(route, headers=H, data={"case_id": "DET-01"})
+    assert r.status_code == 200 and r.headers["content-type"].startswith("application/x-ndjson")
+    assert "no-store" in r.headers["cache-control"]
+    events = [json.loads(line) for line in r.iter_lines()]
+    assert [e["type"] for e in events] == ["stage", "original", "stage", "frame", "frame", "stage", "completed"]
+    assert [e["stage"] for e in events if e["type"] == "stage"] == ["original", "editing", "edited"]
+    assert [e["t"] for e in events if e["type"] == "frame"] == [100, 0]
+    assert events[1]["result"]["flagged"] is False and events[-1]["result"]["flagged"] is True
+    assert events[1]["result"]["threshold"] == events[-1]["result"]["threshold"] == 0.8
+    np.testing.assert_array_equal(detector_inputs[1], 1 - source.image)

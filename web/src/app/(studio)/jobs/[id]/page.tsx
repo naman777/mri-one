@@ -77,9 +77,9 @@ export default function JobPage() {
             {j.elapsed_s != null && <span>{fmtDuration(j.elapsed_s)}</span>}
           </div>
           <div className="mt-5 flex flex-wrap gap-2">
-            {!active && (c.edited > 0 || c.passed_through > 0) && <LinkButton href={`/jobs/${j.id}/review`} kind="mint" icon={<ImageIcon className="h-4 w-4" />}>Review results</LinkButton>}
+            {!active && (c.edited > 0 || c.passed_through > 0) && <LinkButton href={`/jobs/${j.id}/review`} kind="tinted" icon={<ImageIcon className="h-4 w-4" />}>Review results</LinkButton>}
             {active && !j.cancel_requested && <Button kind="secondary" onClick={() => act("cancel")} loading={busy === "cancel"} icon={<Square className="h-4 w-4" />}>Request cancellation</Button>}
-            {!active && failedOrCancelled > 0 && <Button kind="mint" onClick={() => act("retry")} loading={busy === "retry"} icon={<RotateCcw className="h-4 w-4" />}>Retry {failedOrCancelled} failed or cancelled</Button>}
+            {!active && failedOrCancelled > 0 && <Button kind="tinted" onClick={() => act("retry")} loading={busy === "retry"} icon={<RotateCcw className="h-4 w-4" />}>Retry {failedOrCancelled} failed or cancelled</Button>}
           </div>
           {j.error && <p className="mt-3 text-sm text-danger">{j.error}</p>}
         </Card>
@@ -87,20 +87,20 @@ export default function JobPage() {
           <ul className="space-y-3 text-sm">
             {events.map((e, i) => (
               <li key={i} className="flex gap-2">
-                {e.done ? <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-green" /> : active ? <Loader2 className="mt-0.5 h-4 w-4 shrink-0 animate-spin text-muted" /> : <Circle className="mt-0.5 h-4 w-4 shrink-0 text-hair" />}
+                {e.done ? <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-signal" /> : active ? <Loader2 className="mt-0.5 h-4 w-4 shrink-0 animate-spin text-muted" /> : <Circle className="mt-0.5 h-4 w-4 shrink-0 text-hair" />}
                 <span>{e.text}</span>
               </li>
             ))}
           </ul>
           <p className="mt-4 text-sm text-muted">Failed and skipped items stay visible with a reason. Retry runs failed items only, in a new linked job with the same frozen plan. If the worker restarts, it resumes from the recorded item outcomes.</p>
-          <p className="mt-2 font-mono text-xs text-muted">{j.model_version}</p>
+          <p className="mt-2 break-words font-mono text-xs text-muted">{j.model_version}</p>
         </Card>
       </div>
       <ErrorNotice error={err} />
       <Card className="mt-5" pad={false} title="Per-item outcomes">
         <div className="flex flex-wrap gap-2 border-b border-hair px-5 pb-3">
           {["all", "edited", "passed_through", "skipped", "failed", "cancelled", "queued", "running"].filter((s) => s === "all" || c[s]).map((s) => (
-            <button key={s} onClick={() => setFilter(s)} className={cx("rounded-md border px-3 py-1 text-sm font-semibold", filter === s ? "border-green/30 bg-mint" : "border-hair")}>
+            <button key={s} aria-pressed={filter === s} onClick={() => setFilter(s)} className={cx("min-h-10 rounded-md border px-3 py-1 text-sm font-semibold", filter === s ? "border-signal/40 bg-wash text-accent" : "border-hair bg-field hover:bg-raised")}>
               {s === "all" ? "All" : s.replace("_", " ")} ({s === "all" ? items.length : c[s]})
             </button>
           ))}

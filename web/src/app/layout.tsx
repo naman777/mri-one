@@ -1,19 +1,20 @@
 import type { Metadata } from "next";
-import { Inter, JetBrains_Mono } from "next/font/google";
+import { Barlow, DM_Sans } from "next/font/google";
 import "./globals.css";
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
-const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jbmono", display: "swap" });
+const display = Barlow({ subsets: ["latin"], weight: ["500", "600", "700"], variable: "--type-display", display: "swap" });
+const sans = DM_Sans({ subsets: ["latin"], variable: "--type-body", display: "swap" });
 
 export const metadata: Metadata = {
-  title: { default: "MRI-one · scanner-setting edits for breast MRI research", template: "%s · MRI-one" },
+  title: { default: "MRI One | Breast MRI research", template: "%s | MRI One" },
+  icons: { icon: { url: "/brand/mri-one-mark.svg", type: "image/svg+xml" } },
   description:
-    "MRI-one edits breast MRI slices toward another scanner setting (field strength or manufacturer) with a conditional diffusion model, checks every edit with independent readers, and exports a reproducible research dataset.",
+    "Explore scanner-setting edits for breast MRI research. Compare original and synthetic slices, inspect independent reader scores and export reproducible datasets.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${inter.variable} ${mono.variable}`}>
+    <html lang="en" className={`${display.variable} ${sans.variable}`}>
       <body>{children}</body>
     </html>
   );

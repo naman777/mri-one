@@ -14,6 +14,7 @@ import threading
 import time
 import urllib.request
 from collections import deque
+from contextlib import contextmanager
 from datetime import datetime, timezone
 from functools import lru_cache
 
@@ -75,6 +76,20 @@ def _budget_ok() -> bool:
     return len(RECENT) < config.DEMO_EDITS_PER_HOUR
 
 
+@contextmanager
+def edit_slot():
+    """Share the public live-demo concurrency and hourly budget across both pages."""
+    if not RUN_LOCK.acquire(blocking=False):
+        raise ApiError(429, "demo_busy", "Another visitor's edit is running. Try again in a few seconds.")
+    try:
+        if not _budget_ok():
+            raise ApiError(429, "limit_reached", "The live demo has reached its hourly edit limit. Try again later.")
+        RECENT.append(time.time())
+        yield
+    finally:
+        RUN_LOCK.release()
+
+
 def run(case_id: str, seed: int | None) -> dict:
     meta, arrays = bundle()
     if case_id not in meta:
@@ -85,12 +100,7 @@ def run(case_id: str, seed: int | None) -> dict:
     if path.exists():
         out = json.loads(path.read_text(encoding="utf-8"))
         return dict(out, cached=True)
-    if not _budget_ok():
-        raise ApiError(429, "limit_reached", "The live demo has used its GPU budget for this hour. Earlier runs still replay.")
-    if not RUN_LOCK.acquire(blocking=False):
-        raise ApiError(429, "demo_busy", "Another visitor's edit is running. Try again in a few seconds.")
-    try:
-        RECENT.append(time.time())
+    with edit_slot():
         src = arrays[case_id]
         preset = engine.PRESETS[c["preset_id"]]
         t0 = time.time()
@@ -121,5 +131,3 @@ def run(case_id: str, seed: int | None) -> dict:
         for old in sorted(CACHE.glob("*.json"), key=lambda f: f.stat().st_mtime)[:-config.DEMO_CACHE_KEEP]:
             old.unlink(missing_ok=True)
         return dict(out, cached=False)
-    finally:
-        RUN_LOCK.release()

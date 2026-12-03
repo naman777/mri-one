@@ -12,7 +12,7 @@ type PlanItem = { item_id: string; action: string; reason: string | null; filena
 function RecipeOption({ active, onClick, icon, title, text }: { active: boolean; onClick: () => void; icon: React.ReactNode; title: string; text: string }) {
   return (
     <button type="button" onClick={onClick} aria-pressed={active}
-      className={cx("flex w-full gap-3 rounded-lg border p-4 text-left transition", active ? "border-green/40 bg-mint/50" : "border-hair hover:border-muted")}>
+      className={cx("flex w-full gap-3 rounded-lg border p-4 text-left transition", active ? "border-signal/40 bg-wash/50" : "border-hair hover:border-muted")}>
       <span className="mt-0.5 text-accent">{icon}</span>
       <span><span className="block font-semibold">{title}</span><span className="mt-1 block text-sm text-muted">{text}</span></span>
     </button>
@@ -100,11 +100,11 @@ export default function RecipePage() {
 
   return (
     <Frame crumbs={[{ label: "Datasets", href: "/datasets" }, { label: d.name, href: `/datasets/${d.id}` }, { label: "Build a recipe" }]}>
-      <PageHeader eyebrow="Dataset Drop Lab" title="Build a recipe"
+      <PageHeader title="Build a recipe"
         subtitle="Choose the change you want, save the plan, and preview one slice before starting a batch."
         actions={<LinkButton kind="secondary" href={`/datasets/${d.id}`} icon={<ArrowLeft className="h-4 w-4" />}>Back to inventory</LinkButton>} />
       {!d.validation_current && <div className="mb-5"><Notice tone="pending" title="Validate the dataset first">The inventory has changed since the last validation. <a className="font-semibold underline" href={`/datasets/${d.id}`}>Open the inventory</a> and validate again.</Notice></div>}
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_420px]">
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-5 xl:grid-cols-[minmax(0,1.25fr)_minmax(0,.85fr)]">
         <div className="space-y-5">
           <Card title="Choose a recipe">
             <div className="space-y-3">
@@ -128,11 +128,11 @@ export default function RecipePage() {
                 <span className="mt-1 block text-xs text-muted">Each slice uses seed + its position in the dataset.</span></label>
             </div>
             <ul className="mt-5 space-y-2 text-sm">
-              <li className="flex gap-2"><Check className="h-4 w-4 shrink-0 text-green" /> Change one setting per run. Keep the original EchoTime.</li>
-              <li className="flex gap-2"><Check className="h-4 w-4 shrink-0 text-green" /> Keep each source and edited copy in the same patient split{recipe === "augment" ? "; validation and test scans are not edited" : ""}.</li>
-              <li className="flex gap-2"><Check className="h-4 w-4 shrink-0 text-green" /> {axis === "field_strength_t" ? "Field-strength preset: 100 noise steps, guidance 5." : "Manufacturer preset: 300 noise steps, guidance 5 (slower, larger change)."}</li>
+              <li className="flex gap-2"><Check className="h-4 w-4 shrink-0 text-signal" /> Change one setting per run. Keep the original EchoTime.</li>
+              <li className="flex gap-2"><Check className="h-4 w-4 shrink-0 text-signal" /> Keep each source and edited copy in the same patient split{recipe === "augment" ? "; validation and test scans are not edited" : ""}.</li>
+              <li className="flex gap-2"><Check className="h-4 w-4 shrink-0 text-signal" /> {axis === "field_strength_t" ? "Field-strength preset: 100 noise steps, guidance 5." : "Manufacturer preset: 300 noise steps, guidance 5 (slower, larger change)."}</li>
             </ul>
-            <div className="mt-5 flex items-center gap-3">
+            <div className="mt-5 flex flex-wrap items-center gap-3">
               <Button onClick={savePlan} loading={busy === "plan"} disabled={!d.validation_current} icon={<ClipboardList className="h-4 w-4" />}>{plan ? "Save updated plan" : "Review plan"}</Button>
               {outdated && <span className="text-sm text-pending">Options changed: save the plan again.</span>}
             </div>
@@ -143,7 +143,7 @@ export default function RecipePage() {
               <div className="flex flex-wrap gap-2 border-b border-hair px-5 pb-3">
                 {[["edit", "To edit"], [keepLabel, recipe === "augment" ? "Original kept" : "Carried across"], ["skip", "Skipped"], ["exclude", "Excluded"], ["all", "All"]].map(([k, label]) => (
                   (k === "all" || plan.counts[k]) ? (
-                    <button key={k} onClick={() => setItemFilter(k)} className={cx("rounded-md border px-3 py-1 text-sm font-semibold", itemFilter === k ? "border-green/30 bg-mint" : "border-hair")}>
+                    <button key={k} aria-pressed={itemFilter === k} onClick={() => setItemFilter(k)} className={cx("min-h-10 rounded-md border px-3 py-1 text-sm font-semibold", itemFilter === k ? "border-signal/40 bg-wash text-accent" : "border-hair bg-field hover:bg-raised")}>
                       {label} ({k === "all" ? planItems.length : plan.counts[k]})
                     </button>
                   ) : null
@@ -170,8 +170,8 @@ export default function RecipePage() {
 
         <div className="space-y-5">
           <Card dark>
-            <div className="eyebrow text-bright">Recipe summary</div>
-            <h2 className="mt-2 text-2xl font-bold">{summaryTitle}</h2>
+            <div className="text-sm font-semibold text-accent">Recipe summary</div>
+            <h2 className="mt-2 text-2xl font-semibold">{summaryTitle}</h2>
             <p className="mt-2 text-sm text-white/80">Unsupported items are listed before processing. Already-matching items stay linked to their originals.</p>
             {plan && !outdated ? (
               <dl className="mt-4 grid grid-cols-2 gap-3 text-sm">
@@ -192,7 +192,7 @@ export default function RecipePage() {
                   <select className={inputCls} value={previewItem} onChange={(e) => { setPreviewItem(e.target.value); setPreviewJob(null); }}>
                     {editCandidates.map((p) => <option key={p.item_id} value={p.item_id}>{p.filename} · {fmtSource(p.source)}</option>)}
                   </select></label>
-                <Button kind="mint" onClick={startPreview} loading={busy === "preview"} disabled={!!previewJob && ACTIVE.includes(previewJob.status)} icon={<ScanEye className="h-4 w-4" />}>Preview slice</Button>
+                <Button kind="tinted" onClick={startPreview} loading={busy === "preview"} disabled={!!previewJob && ACTIVE.includes(previewJob.status)} icon={<ScanEye className="h-4 w-4" />}>Preview slice</Button>
                 {previewJob && <PreviewResult jobId={previewJob.id} />}
               </div>
             )}
@@ -239,7 +239,7 @@ function PreviewResult({ jobId }: { jobId: string }) {
     <div className="space-y-3">
       <div className="flex items-center justify-between">
         <div className="flex gap-1 text-sm">
-          {(["edited", "difference"] as const).map((v) => <button key={v} onClick={() => setView(v)} className={cx("rounded px-2 py-1 font-semibold", view === v ? "bg-mint" : "")}>{v === "edited" ? "Edited copy" : "Difference"}</button>)}
+          {(["edited", "difference"] as const).map((v) => <button key={v} onClick={() => setView(v)} className={cx("rounded px-2 py-1 font-semibold", view === v ? "bg-wash" : "")}>{v === "edited" ? "Edited copy" : "Difference"}</button>)}
         </div>
         {item.replay ? <Badge tone="pending">Saved replay</Badge> : <Badge tone="ok">Live · {fmtDuration(item.elapsed_s)}</Badge>}
       </div>

@@ -41,6 +41,23 @@ Default dev tokens: the web app uses `dev-web-token` (workspace `public`); API c
 
 Tests: `cd server && python -m pytest -q tests`.
 
+## Live tumour detection
+
+Open `/showcase/detection/live` from the saved detection showcase or the sidebar. Pick a
+showcase slice or upload a de-identified axial T1 slice acquired at 1.5 T (PNG, DICOM or NPY).
+The form needs the manufacturer and source echo time when the file lacks DICOM metadata.
+The API streams the original score, partial noising and sampled denoising frames, then the score
+on the synthetic edit. Both scores use the showcase's frozen detector and validation threshold.
+Uploads and outputs are processed for the current request and are not added to the workspace.
+
+The live detection endpoint uses the API server's CPU or CUDA device (`MRIONE_EDIT_DEVICE`).
+The editor and echo-time statistics come from `MRIONE_RESEARCH_ROOT`, as for other edits.
+The tumour detector additionally requires the study's `detector_seed0.pt` and `detector_seed0.json`.
+They default to `reports/v32_detection_demo/detector` under the research root. On a host with a
+separate model directory, provision both files there and set `MRIONE_DETECTOR_DIR` in the API
+environment. The bundled examples contain only the exact original input arrays and scanner
+settings. `server/scripts/build_detection_bundle.py` regenerates them from the published case list.
+
 ## Access
 
 The web app is open and uses the shared `public` workspace (non-sample datasets are removed after 14 days).

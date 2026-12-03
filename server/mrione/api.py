@@ -10,11 +10,11 @@ from typing import Literal, Optional
 
 from fastapi import Depends, FastAPI, File, Form, Header, Query, Request, UploadFile
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import FileResponse, JSONResponse, Response
+from fastapi.responses import FileResponse, JSONResponse, Response, StreamingResponse
 from pydantic import BaseModel, ConfigDict, Field
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from . import config, db, demo, engine, exports, services
+from . import config, db, demo, detection, engine, exports, services
 from .errors import ApiError
 
 log = logging.getLogger("mrione.api")
@@ -174,6 +174,30 @@ def demo_cases(ws: str = Depends(workspace)):
 def demo_edit(body: DemoEdit, ws: str = Depends(workspace)):
     """Edit one best-case slice now and return its denoising trajectory, reader verdicts and maps."""
     return demo.run(body.case_id, body.seed)
+
+
+@app.post("/v1/demo/detection", tags=["live demo"])
+def demo_detection(
+    ws: str = Depends(workspace),
+    case_id: str | None = Form(None, max_length=20),
+    file: UploadFile | None = File(None),
+    manufacturer: Literal["GE", "Siemens"] | None = Form(None),
+    echo_time_ms: float | None = Form(None, gt=0),
+):
+    """Stream the original score, denoising frames and edited score for a 1.5 T slice."""
+    if (case_id is None) == (file is None):
+        raise ApiError(422, "input_required", "Choose one example or upload one slice.")
+    if case_id is not None:
+        scan = detection.example(case_id)
+    else:
+        try:
+            scan = detection.upload(file.file.read(config.MAX_UPLOAD_BYTES + 1), file.filename or "",
+                                    manufacturer, echo_time_ms)
+        finally:
+            file.file.close()
+    detection.ensure_ready()
+    return StreamingResponse(detection.stream(scan), media_type="application/x-ndjson",
+                             headers={"Cache-Control": "no-store, no-transform", "X-Accel-Buffering": "no"})
 
 
 @app.post("/v1/datasets", status_code=201, tags=["datasets"])

@@ -222,8 +222,10 @@ export function SliceStack({ className, onPhase }: { className?: string; onPhase
         lastEdited = edited;
         phaseCb.current?.(edited);
       }
-      rig.rotation.y += ((pointer.x * 0.35) - rig.rotation.y) * 0.04;
-      rig.rotation.x += ((pointer.y * 0.18) - rig.rotation.x) * 0.04;
+      if (!reduce) {
+        rig.rotation.y += ((pointer.x * 0.35) - rig.rotation.y) * 0.04;
+        rig.rotation.x += ((pointer.y * 0.18) - rig.rotation.x) * 0.04;
+      }
       stack.position.y = Math.sin(t * 0.6) * 0.06;
       dust.rotation.y = t * 0.015;
       renderer.render(scene, camera);

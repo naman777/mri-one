@@ -3,6 +3,7 @@
 import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Activity } from "lucide-react";
+import Link from "next/link";
 import { api, allPages, type Dataset, type Job, useLoad, fmtTime, ACTIVE } from "@/lib/api";
 import { Badge, Card, Empty, ErrorNotice, Frame, LinkButton, Loading, PageHeader, Progress, StatusBadge, Table, Td, Th, inputCls } from "@/components/ui";
 
@@ -21,13 +22,13 @@ function JobsInner() {
   return (
     <Frame crumbs={[{ label: "Jobs" }]}>
       <PageHeader title="Jobs" subtitle="Saved, active and finished runs. Open a run to track it, or go straight to review when it is done." />
-      <div className="mb-4 flex flex-wrap gap-3">
-        <label className="w-full sm:w-72"><span className="sr-only">Dataset</span>
+      <div className="mb-4 flex flex-wrap gap-3 rounded-lg border border-hair bg-surface p-4">
+        <label className="w-full sm:w-72"><span className="mb-1.5 block text-sm font-semibold">Dataset</span>
           <select className={inputCls} value={dataset} onChange={(e) => setDataset(e.target.value)}>
             <option value="">All datasets</option>
             {data?.datasets.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
           </select></label>
-        <label className="w-full sm:w-52"><span className="sr-only">Status</span>
+        <label className="w-full sm:w-52"><span className="mb-1.5 block text-sm font-semibold">Status</span>
           <select className={inputCls} value={status} onChange={(e) => setStatus(e.target.value)}>
             {STATUSES.map((s) => <option key={s} value={s}>{s ? s[0].toUpperCase() + s.slice(1) : "Any status"}</option>)}
           </select></label>
@@ -65,9 +66,9 @@ function JobsInner() {
                       <Td><StatusBadge status={j.status} /></Td>
                       <Td className="text-muted">{fmtTime(j.created_at)}</Td>
                       <Td>
-                        <a href={ACTIVE.includes(j.status) ? `/jobs/${j.id}` : `/jobs/${j.id}/review`} className="font-semibold text-accent hover:underline">
-                          {ACTIVE.includes(j.status) ? "Track →" : "Review →"}
-                        </a>
+                        <Link href={ACTIVE.includes(j.status) ? `/jobs/${j.id}` : `/jobs/${j.id}/review`} className="font-semibold text-accent hover:underline">
+                          {ACTIVE.includes(j.status) ? "Track" : "Review"}
+                        </Link>
                       </Td>
                     </tr>
                   );

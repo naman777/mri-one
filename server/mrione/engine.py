@@ -15,6 +15,7 @@ import hashlib
 import json
 import sys
 import threading
+from collections.abc import Callable
 from functools import lru_cache
 
 import numpy as np
@@ -168,7 +169,8 @@ def target_labels(source: dict, target: dict) -> tuple[int, int]:
 
 
 @torch.inference_mode()
-def sample(model, images, mfg, fs, echo, timestep: int, guidance: float, seeds, trace: dict | None = None) -> list[np.ndarray]:
+def sample(model, images, mfg, fs, echo, timestep: int, guidance: float, seeds, trace: dict | None = None,
+           progress: Callable[[int, np.ndarray], None] | None = None) -> list[np.ndarray]:
     """SDEdit + CFG for a batch. Each item uses its own seeded CPU generator.
 
     trace: optional dict that receives the trajectory of item 0 for display: "forward" (the source noised to
@@ -201,6 +203,8 @@ def sample(model, images, mfg, fs, echo, timestep: int, guidance: float, seeds, 
             ab = s.alphas_cumprod[int(k)]
             trace["forward"].append(u8(torch.sqrt(ab) * clean[:1] + torch.sqrt(1 - ab) * eps0[:1]))
     for t in range(timestep, -1, -1):
+        if progress is not None and (t == timestep or t % every == 0):
+            progress(t, u8(x[:1]))
         ts = torch.full((n,), t, device=device, dtype=torch.long)
         uncond, cond = model.unet(torch.cat([x, x]), torch.cat([ts, ts]), torch.cat([ue, ce])).chunk(2)
         eps = uncond + guidance * (cond - uncond)
@@ -218,14 +222,15 @@ def sample(model, images, mfg, fs, echo, timestep: int, guidance: float, seeds, 
     return list(out)
 
 
-def edit_batch(images, sources: list[dict], target: dict, preset_id: str, seeds) -> list[np.ndarray]:
+def edit_batch(images, sources: list[dict], target: dict, preset_id: str, seeds, *,
+               progress: Callable[[int, np.ndarray], None] | None = None) -> list[np.ndarray]:
     """Edit several slices towards one target. sources: ScanMetadata dicts (GE/Siemens, 1.5/3.0, echo)."""
     preset = PRESETS[preset_id]
     labels = [target_labels(s, target) for s in sources]
     with LOCK:
         return sample(editor(), images, [l[0] for l in labels], [l[1] for l in labels],
                       [echo_norm(float(s["echo_time_ms"])) for s in sources],
-                      preset["timestep"], preset["guidance"], seeds)
+                      preset["timestep"], preset["guidance"], seeds, progress=progress)
 
 
 def edit_trace(image: np.ndarray, source: dict, target: dict, preset_id: str, seed: int) -> tuple[np.ndarray, dict]:
