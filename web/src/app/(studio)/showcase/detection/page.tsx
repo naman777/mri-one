@@ -169,6 +169,14 @@ export default function DetectionDemo() {
         subtitle={`Compare a Siemens 1.5 T slice with its synthetic 3.0 T edit. The same frozen ResNet-18 scores both at a fixed threshold of ${THR.toFixed(3)}.`}
         actions={<LinkButton href="/showcase/detection/live" icon={<Play className="h-4 w-4" aria-hidden />}>Run live detection</LinkButton>} />
 
+      <div className="mb-5">
+        <Notice tone="info" title={`Why ${THR.toFixed(3)} is fixed`}>
+          We chose the cutoff that maximised sensitivity plus specificity (Youden’s J) on a separate set of acquired 3.0 T validation scans.
+          We fixed it before scoring any 1.5 T slices and used it for the originals and every edit so each comparison applies the same rule.
+          This cutoff is for research use only.
+        </Notice>
+      </div>
+
       {cases.length > 1 && (
         <div className="mb-3 flex flex-wrap items-center gap-3">
           <span className="text-sm font-semibold">Selected examples</span>
@@ -206,8 +214,7 @@ export default function DetectionDemo() {
         <summary className="cursor-pointer font-semibold">Case selection and detector details</summary>
         <div className="mt-3 space-y-2 text-muted">
           <p>The selection rule was fixed before scoring 1.5 T slices. A case had to contain a mapped tumour box, be missed on the Siemens 1.5 T original and same-setting edit, and be flagged on the 3.0 T edit with SSIM ≥ 0.60. The first example has the largest score increase among the selected cases. The selection keeps one slice per patient.</p>
-          <p>Youden’s J chooses the cutoff with the highest combined sensitivity and specificity. The team applied it on separate acquired 3.0 T validation scans.</p>
-          <p>The frozen detector was trained on {demo.detector.train_slices} slices from {demo.detector.train_patients} patients scanned at 3.0 T. Its threshold was set by Youden’s J on 3.0 T validation patients (AUC {demo.detector.val_auc.toFixed(2)}). On held-out 3.0 T scans, it flagged {ci(ref.sensitivity)} of tumour slices and cleared {ci(ref.specificity)} of negative slices.</p>
+          <p>The frozen detector was trained on {demo.detector.train_slices} slices from {demo.detector.train_patients} patients scanned at 3.0 T. Its AUC on the 3.0 T validation scans was {demo.detector.val_auc.toFixed(2)}. On held-out 3.0 T scans, it flagged {ci(ref.sensitivity)} of tumour slices and cleared {ci(ref.specificity)} of negative slices.</p>
           <p>The Grad-CAM heat map shows image regions that contributed to the detector score. Radiologists drew the tumour boxes on the contrast series. The study mapped those boxes to axial T1 slices and excluded slices near the box edges. Intervals use 10,000 patient-level bootstrap resamples.</p>
         </div>
       </details>
