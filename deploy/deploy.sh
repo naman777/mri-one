@@ -26,6 +26,8 @@ export PATH="$HOME/mrone-app/bin:$PATH"
 R=$HOME/mri-one
 mkdir -p "$R/app" "$R/storage"
 test -f "$R/env" || { echo "missing $R/env (see deploy/env.example)"; exit 1; }
+# drop tracked source dirs first so moved or deleted files do not linger (node_modules and sample_bundle are kept)
+rm -rf "$R/app/web/src" "$R/app/web/public" "$R/app/server/mrione" "$R/app/server/scripts" "$R/app/client" "$R/app/modal"
 tar -xzf /tmp/mri-one.tgz -C "$R/app" && rm /tmp/mri-one.tgz
 
 if [ ! -x "$R/venv/bin/python" ]; then
