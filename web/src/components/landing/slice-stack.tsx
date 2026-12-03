@@ -30,23 +30,36 @@ const sliceFrag = /* glsl */ `
   uniform float uOpacity;
   uniform float uTime;
   varying vec2 vUv;
+  float roundBox(vec2 p, vec2 b, float r) {
+    vec2 q = abs(p) - b + r;
+    return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r;
+  }
   void main() {
     float a = texture2D(texA, vUv).r;
     float b = texture2D(texB, vUv).r;
     float lum = mix(a, b, uMix);
-    // source slices read cool white, edited slices pick up a light blue cast
-    vec3 cool = vec3(0.80, 0.90, 0.95);
-    vec3 mint = vec3(0.62, 0.82, 1.00);
-    vec3 col = lum * mix(cool, mint, uMix * 0.85);
-    // scan band: a bright line that runs across the slice while the ring crosses it
-    float band = smoothstep(0.035, 0.0, abs(vUv.y - fract(uTime * 0.35))) * uGlow;
-    col += vec3(0.55, 0.78, 1.0) * band * 0.9;
-    col += vec3(0.32, 0.58, 1.0) * uGlow * lum * 0.9;
-    // thin frame so empty slices still read as planes
-    float edge = max(smoothstep(0.012, 0.0, min(vUv.x, 1.0 - vUv.x)), smoothstep(0.012, 0.0, min(vUv.y, 1.0 - vUv.y)));
-    col += vec3(0.45, 0.65, 1.0) * edge * (0.12 + uGlow * 0.6);
-    float alpha = clamp(smoothstep(0.04, 0.35, lum) + edge * 0.5 + band * 0.4, 0.0, 1.0) * uOpacity;
-    gl_FragColor = vec4(col * alpha, alpha);
+    // Drawn for a light page: tissue reads as navy ink; edited slices shift to clinical blue.
+    vec3 navy = vec3(0.075, 0.137, 0.227);
+    vec3 blue = vec3(0.114, 0.388, 0.769);
+    vec3 beam = vec3(0.36, 0.62, 1.0);
+    vec3 tissue = mix(navy, blue, uMix * 0.9);
+    tissue = mix(tissue, beam, uGlow * 0.35);
+    float ta = smoothstep(0.06, 0.6, lum) * 0.94;
+    // frosted-glass plate with rounded corners so each slice reads as a card
+    float d = roundBox(vUv - 0.5, vec2(0.5), 0.06);
+    float inside = smoothstep(0.004, -0.004, d);
+    float edge = smoothstep(0.012, 0.0, abs(d + 0.004));
+    vec3 glass = vec3(0.93, 0.96, 1.0);
+    float ga = 0.16 + uGlow * 0.22;
+    vec3 col = mix(glass, tissue, ta);
+    float alpha = max(ta, ga) * inside;
+    // scan band: a line that runs across the slice while the ring crosses it
+    float band = smoothstep(0.03, 0.0, abs(vUv.y - fract(uTime * 0.35))) * uGlow * inside;
+    col = mix(col, beam, band * 0.8);
+    alpha = max(alpha, band * 0.7);
+    col = mix(col, blue, edge * 0.85);
+    alpha = max(alpha, edge * (0.28 + uGlow * 0.6));
+    gl_FragColor = vec4(col, clamp(alpha, 0.0, 1.0) * uOpacity);
   }
 `;
 
@@ -58,19 +71,28 @@ const ringFrag = /* glsl */ `
     float r = length(p) * 2.0;
     float ring = smoothstep(0.05, 0.0, abs(r - 0.92)) + 0.35 * smoothstep(0.02, 0.0, abs(r - 0.80));
     float ticks = step(0.5, fract(atan(p.y, p.x) * 18.0 / 6.28318 + uTime * 0.2)) * smoothstep(0.03, 0.0, abs(r - 0.86));
-    float fill = smoothstep(0.92, 0.0, r) * 0.06;
-    vec3 col = vec3(0.55, 0.78, 1.0) * (ring + ticks * 0.6) + vec3(0.25, 0.8, 1.0) * fill;
-    float a = clamp(ring + ticks * 0.6 + fill, 0.0, 1.0);
-    gl_FragColor = vec4(col * a, a);
+    float fill = smoothstep(0.92, 0.0, r) * 0.05;
+    vec3 blue = vec3(0.114, 0.388, 0.769);
+    vec3 sky = vec3(0.45, 0.68, 1.0);
+    float line = clamp(ring + ticks * 0.6, 0.0, 1.0);
+    vec3 col = mix(sky, blue, line);
+    float a = clamp(line * 0.85 + fill, 0.0, 1.0);
+    gl_FragColor = vec4(col, a);
   }
 `;
 
-export function SliceStack({ className, onPhase }: { className?: string; onPhase?: (edited: boolean) => void }) {
+export function SliceStack({ className, onPhase, onUnavailable }: {
+  className?: string;
+  onPhase?: (edited: boolean) => void;
+  onUnavailable?: () => void;
+}) {
   const host = useRef<HTMLDivElement>(null);
   const phaseCb = useRef(onPhase);
+  const failCb = useRef(onUnavailable);
   useEffect(() => {
     phaseCb.current = onPhase;
-  }, [onPhase]);
+    failCb.current = onUnavailable;
+  }, [onPhase, onUnavailable]);
 
   useEffect(() => {
     const el = host.current;
@@ -80,7 +102,8 @@ export function SliceStack({ className, onPhase }: { className?: string; onPhase
     try {
       renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
     } catch {
-      return; // no WebGL: the hero falls back to the static image behind the canvas
+      failCb.current?.(); // no WebGL: the hero shows a static slice instead
+      return;
     }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.setClearColor(0x000000, 0);
@@ -117,7 +140,7 @@ export function SliceStack({ className, onPhase }: { className?: string; onPhase
           uMix: { value: 0 }, uGlow: { value: 0 }, uOpacity: { value: 0.62 }, uTime: { value: 0 },
         },
         vertexShader: sliceVert, fragmentShader: sliceFrag,
-        transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+        transparent: true, depthWrite: false, blending: THREE.NormalBlending, side: THREE.DoubleSide,
       });
       const mesh = new THREE.Mesh(geo, mat);
       const z = (i - (N - 1) / 2) * GAP;
@@ -129,20 +152,18 @@ export function SliceStack({ className, onPhase }: { className?: string; onPhase
     // Scanner ring (the "bore") and its light sheet.
     const ringMat = new THREE.ShaderMaterial({
       uniforms: { uTime: { value: 0 } }, vertexShader: sliceVert, fragmentShader: ringFrag,
-      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+      transparent: true, depthWrite: false, blending: THREE.NormalBlending, side: THREE.DoubleSide,
     });
     const ring = new THREE.Mesh(new THREE.PlaneGeometry(SIZE * 1.55, SIZE * 1.55), ringMat);
     stack.add(ring);
     const torus = new THREE.Mesh(
       new THREE.TorusGeometry(SIZE * 0.78, 0.018, 12, 160),
-      new THREE.MeshBasicMaterial({ color: 0x8fbaf5, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending }),
+      new THREE.MeshBasicMaterial({ color: 0x1d63c4, transparent: true, opacity: 0.75, depthWrite: false }),
     );
     stack.add(torus);
-    const light = new THREE.PointLight(0x8fbaf5, 6, 6);
-    stack.add(light);
 
-    // Dust field.
-    const P = 1400;
+    // Floating particles around the stack.
+    const P = 700;
     const pos = new Float32Array(P * 3);
     for (let i = 0; i < P; i++) {
       const r = 3 + Math.random() * 9;
@@ -153,7 +174,7 @@ export function SliceStack({ className, onPhase }: { className?: string; onPhase
     const pg = new THREE.BufferGeometry();
     pg.setAttribute("position", new THREE.BufferAttribute(pos, 3));
     const dust = new THREE.Points(pg, new THREE.PointsMaterial({
-      color: 0xa9c8f2, size: 0.022, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false,
+      color: 0x2f74d0, size: 0.03, transparent: true, opacity: 0.32, depthWrite: false,
     }));
     scene.add(dust);
 
@@ -172,7 +193,7 @@ export function SliceStack({ className, onPhase }: { className?: string; onPhase
       renderer.domElement.style.height = `${h}px`;
       camera.aspect = w / Math.max(h, 1);
       // the stack fills its viewport panel; pull back a little when the panel is tall
-      camera.position.z = w / Math.max(h, 1) < 1 ? 11 : 9;
+      camera.position.z = w / Math.max(h, 1) < 1 ? 12 : 10.4;
       rig.position.x = 0;
       camera.updateProjectionMatrix();
     };
@@ -206,7 +227,6 @@ export function SliceStack({ className, onPhase }: { className?: string; onPhase
       const beamZ = -half + s * 2 * half;
       ring.position.z = beamZ;
       torus.position.z = beamZ;
-      light.position.z = beamZ;
       ringMat.uniforms.uTime.value = t;
       for (const sl of slices) {
         const target = forward ? (sl.z < beamZ ? 1 : sl.mix > 0.5 ? 1 : 0) : (sl.z > beamZ ? 0 : sl.mix < 0.5 ? 0 : 1);
@@ -215,7 +235,7 @@ export function SliceStack({ className, onPhase }: { className?: string; onPhase
         sl.mat.uniforms.uMix.value = sl.mix;
         sl.mat.uniforms.uGlow.value = Math.max(0, 1 - d / 0.38);
         sl.mat.uniforms.uTime.value = t;
-        sl.mat.uniforms.uOpacity.value = 0.13 + 0.87 * Math.max(0, 1 - d / 0.45);
+        sl.mat.uniforms.uOpacity.value = 0.2 + 0.8 * Math.max(0, 1 - d / 0.45);
       }
       const edited = s > 0.5;
       if (edited !== lastEdited) {
@@ -226,7 +246,10 @@ export function SliceStack({ className, onPhase }: { className?: string; onPhase
         rig.rotation.y += ((pointer.x * 0.35) - rig.rotation.y) * 0.04;
         rig.rotation.x += ((pointer.y * 0.18) - rig.rotation.x) * 0.04;
       }
-      stack.position.y = Math.sin(t * 0.6) * 0.06;
+      // gentle float: bob and sway so the stack hangs in the page
+      stack.position.y = Math.sin(t * 0.6) * 0.12;
+      stack.rotation.z = 0.03 + Math.sin(t * 0.35) * 0.025;
+      stack.rotation.y = -0.86 + Math.sin(t * 0.25) * 0.06;
       dust.rotation.y = t * 0.015;
       renderer.render(scene, camera);
     };
