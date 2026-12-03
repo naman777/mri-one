@@ -51,3 +51,10 @@ also connect a token in the sidebar, which stores it in an httpOnly cookie.
 
 See `deploy/deploy.sh`. The site is `https://mri-one.namankundra.com`: Caddy sends `/v1/*`, `/openapi.json`,
 `/docs`, `/healthz` and `/readyz` to the API on 127.0.0.1:8300 and everything else to Next.js on 127.0.0.1:3100.
+
+## Detection showcase data
+
+The images in `web/public/detection/` include preprocessed and synthetically edited slices from
+[Duke-Breast-Cancer-MRI](https://doi.org/10.7937/TCIA.e3sv-re93) (Saha et al., 2021, The Cancer Imaging Archive).
+The source images and annotation boxes are licensed under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/).
+The showcase page includes the full dataset citation.
