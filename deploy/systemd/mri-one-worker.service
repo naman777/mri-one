@@ -6,7 +6,7 @@ After=mri-one-api.service
 WorkingDirectory=%h/mri-one/app/server
 EnvironmentFile=%h/mri-one/env
 Environment=MRIONE_TORCH_THREADS=2 OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 PYTHONDONTWRITEBYTECODE=1
-ExecStart=%h/mri-one/venv/bin/python -m mrione.worker
+ExecStart=%h/mri-one/app/.venv/bin/python -m mrione.worker
 Restart=always
 RestartSec=5
 TimeoutStopSec=60

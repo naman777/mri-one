@@ -49,8 +49,18 @@ also connect a token in the sidebar, which stores it in an httpOnly cookie.
 
 ## Deploy
 
-See `deploy/deploy.sh`. The site is `https://mri-one.namankundra.com`: Caddy sends `/v1/*`, `/openapi.json`,
-`/docs`, `/healthz` and `/readyz` to the API on 127.0.0.1:8300 and everything else to Next.js on 127.0.0.1:3100.
+GitHub Actions runs the API tests with synthetic slices, lints the web app and builds Next.js on pull
+requests and pushes to `main`. A push to `main` deploys to the existing EC2 host after the checks pass.
+The release builds before switching the running services and restores the previous release if the new
+services fail their health checks. Watch the run in the repository's Actions tab.
+
+The `production` environment provides the `MRIONE_DEPLOY_HOST`, `MRIONE_DEPLOY_USER` and
+`MRIONE_DEPLOY_KNOWN_HOSTS` variables and the `MRIONE_DEPLOY_SSH_KEY` secret. To deploy manually with the
+existing `capstone` SSH alias, run `bash deploy/deploy.sh` from the repo root. Use `--bundle` to also
+upload and seed the saved sample cohort.
+
+The site is `https://mri-one.namankundra.com`. Caddy sends `/v1/*`, `/openapi.json`, `/docs`, `/healthz`
+and `/readyz` to the API on 127.0.0.1:8300. Next.js serves the remaining routes on 127.0.0.1:3100.
 
 ## Detection showcase data
 

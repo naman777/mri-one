@@ -1,6 +1,6 @@
 """End-to-end API tests on a temporary workspace. Run: python -m pytest -q tests
 
-Set MRIONE_TEST_EDIT=0 to skip the tests that run the diffusion editor.
+Set MRIONE_TEST_EDIT=0 to exercise the API with preprocessed synthetic slices.
 """
 import io
 import json
@@ -19,7 +19,7 @@ os.environ["MRIONE_MAX_EDITS_CPU"] = "3"
 
 from fastapi.testclient import TestClient  # noqa: E402
 
-from mrione import api, config, db, worker  # noqa: E402
+from mrione import api, config, db, imaging, worker  # noqa: E402
 
 H = {"Authorization": "Bearer test-token"}
 RUN_EDITS = os.environ.get("MRIONE_TEST_EDIT", "1") == "1"
@@ -32,7 +32,16 @@ def client():
     return TestClient(api.app)
 
 
-def duke_rows(n):
+def fixture_rows(n):
+    if not RUN_EDITS:
+        return [
+            {"image_path": index, "manufacturer_label": group,
+             "magnetic_field_strength": strength, "echo_time": 3.0,
+             "patient_id": f"synthetic-{index}"}
+            for group, strength in enumerate((1.5, 3.0))
+            for index in range(group * n, (group + 1) * n)
+        ]
+
     import pandas as pd
     df = pd.read_csv(SPLIT)
     out = []
@@ -42,8 +51,11 @@ def duke_rows(n):
     return out
 
 
-def npy(path_in_research):
-    arr = np.load(config.RESEARCH_ROOT / path_in_research.replace("\\", "/"))
+def npy(source):
+    if RUN_EDITS:
+        arr = np.load(config.RESEARCH_ROOT / source.replace("\\", "/"))
+    else:
+        arr = np.random.default_rng(source).random((128, 128), dtype=np.float32)
     buf = io.BytesIO()
     np.save(buf, arr.astype(np.float32))
     return buf.getvalue()
@@ -71,7 +83,11 @@ def test_auth_and_errors(client):
     assert client.post("/v1/datasets", json={"name": ""}, headers=H).status_code == 422
 
 
-def test_full_flow(client):
+def test_full_flow(client, monkeypatch):
+    if not RUN_EDITS:
+        # The companion research checkout supplies preprocessing and model code.
+        monkeypatch.setattr(imaging, "_preprocess", lambda pixels: pixels)
+
     r = client.post("/v1/datasets", json={"name": "Test set"}, headers={**H, "Idempotency-Key": "k1"})
     assert r.status_code == 201
     ds = r.json()
@@ -81,7 +97,7 @@ def test_full_flow(client):
     # Other workspaces cannot see it.
     assert client.get(f"/v1/datasets/{ds['id']}", headers={"Authorization": "Bearer other-token"}).status_code == 404
 
-    rows = duke_rows(4)  # rows 0-3: 1.5 T, rows 4-7: 3.0 T
+    rows = fixture_rows(4)  # rows 0-3: 1.5 T, rows 4-7: 3.0 T
     ids = []
     for r_ in (rows[0], rows[4], rows[5]):
         up = client.post(f"/v1/datasets/{ds['id']}/items", headers=H,
@@ -170,7 +186,7 @@ def test_full_flow(client):
 @pytest.mark.skipif(not RUN_EDITS, reason="editor disabled")
 def test_cancel_recover_retry(client):
     ds = client.post("/v1/datasets", json={"name": "Recovery"}, headers=H).json()
-    for r_ in duke_rows(2)[:2]:  # two 1.5 T slices
+    for r_ in fixture_rows(2)[:2]:  # two 1.5 T slices
         client.post(f"/v1/datasets/{ds['id']}/items", headers=H, files={"file": ("s.npy", npy(r_["image_path"]))},
                     data={"metadata_json": meta(r_)})
     v = client.post(f"/v1/datasets/{ds['id']}/validations", headers=H).json()
@@ -204,7 +220,7 @@ def test_cancel_recover_retry(client):
 @pytest.mark.skipif(not RUN_EDITS, reason="needs the editor")
 def test_edit_cap_keeps_originals_and_batch_reuses_preview(client):
     ds = client.post("/v1/datasets", json={"name": "Cap test"}, headers=H).json()
-    rows = [r for r in duke_rows(3) if r["magnetic_field_strength"] == 1.5][:3]
+    rows = [r for r in fixture_rows(3) if r["magnetic_field_strength"] == 1.5][:3]
     for r in rows:
         f = {"file": (Path(r["image_path"]).name, npy(r["image_path"]), "application/octet-stream")}
         assert client.post(f"/v1/datasets/{ds['id']}/items", files=f, data={"metadata_json": meta(r)}, headers=H).status_code == 201

@@ -1,0 +1,118 @@
+name: CI and production deploy
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  api:
+    name: API tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: server
+    env:
+      MRIONE_TEST_EDIT: "0"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: server/requirements.txt
+      - run: python -m pip install --index-url https://download.pytorch.org/whl/cpu torch torchvision
+      - run: python -m pip install -r requirements.txt
+      - run: python -m pytest -q tests
+
+  web:
+    name: Web lint and build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: web
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm run lint
+      - run: npm run build
+
+  deploy:
+    name: Deploy to EC2
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [api, web]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment:
+      name: production
+      url: https://mri-one.namankundra.com
+    concurrency:
+      group: mri-one-production
+      cancel-in-progress: false
+    steps:
+      - name: Check that this commit is still the tip of main
+        id: head
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          head_sha=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
+          if [[ "$GITHUB_SHA" == "$head_sha" ]]; then
+            echo 'deploy=true' >> "$GITHUB_OUTPUT"
+          else
+            echo "Skipping $GITHUB_SHA because main has advanced to $head_sha."
+          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.head.outputs.deploy == 'true'
+        with:
+          persist-credentials: false
+      - name: Deploy the checked commit and verify the public site
+        if: steps.head.outputs.deploy == 'true'
+        env:
+          DEPLOY_HOST: ${{ vars.MRIONE_DEPLOY_HOST }}
+          DEPLOY_USER: ${{ vars.MRIONE_DEPLOY_USER }}
+          DEPLOY_KNOWN_HOSTS: ${{ vars.MRIONE_DEPLOY_KNOWN_HOSTS }}
+          DEPLOY_SSH_KEY: ${{ secrets.MRIONE_DEPLOY_SSH_KEY }}
+          MRIONE_HOST: mri-one-production
+          MRIONE_RELEASE_REF: ${{ github.sha }}
+        run: |
+          : "${DEPLOY_HOST:?missing production host}"
+          : "${DEPLOY_USER:?missing production user}"
+          : "${DEPLOY_KNOWN_HOSTS:?missing pinned SSH host key}"
+          : "${DEPLOY_SSH_KEY:?missing production deploy key}"
+          umask 077
+          mkdir -p "$HOME/.ssh"
+          trap 'rm -f "$HOME/.ssh/mri-one-deploy"' EXIT
+          printf '%s\n' "$DEPLOY_SSH_KEY" | tr -d '\r' > "$HOME/.ssh/mri-one-deploy"
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > "$HOME/.ssh/mri-one-known-hosts"
+          cat >> "$HOME/.ssh/config" <<EOF
+          Host mri-one-production
+            HostName $DEPLOY_HOST
+            User $DEPLOY_USER
+            IdentityFile ~/.ssh/mri-one-deploy
+            UserKnownHostsFile ~/.ssh/mri-one-known-hosts
+            IdentitiesOnly yes
+            StrictHostKeyChecking yes
+            BatchMode yes
+            ConnectTimeout 15
+            ServerAliveInterval 15
+          EOF
+          unset DEPLOY_SSH_KEY
+          bash deploy/deploy.sh
+          curl --fail --silent --show-error --retry 5 --max-time 10 https://mri-one.namankundra.com/readyz
+          curl --fail --silent --show-error --retry 5 --max-time 10 --output /dev/null https://mri-one.namankundra.com/datasets
