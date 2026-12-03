@@ -169,6 +169,11 @@ export default function DetectionDemo() {
       <PageHeader eyebrow="Showcase" title={cases.length ? "A missed tumour slice flagged after editing" : "Same detector, 1.5 T scan and 3.0 T edit"}
         subtitle={`Compare a Siemens 1.5 T slice with its synthetic 3.0 T edit. The same ResNet-18 scores both at a fixed threshold of ${THR.toFixed(3)}.`} />
 
+      <p className="mb-5 max-w-3xl text-sm text-muted">
+        <strong className="text-ink">The {THR.toFixed(3)} cutoff was chosen on a separate set of real 3.0 T validation scans.</strong>{" "}
+        The team tried different cutoffs and chose the one with the best combined score for flagging tumour slices and correctly clearing slices labelled as outside the tumour. This rule is called Youden’s J.
+      </p>
+
       {cases.length > 1 && (
         <div className="mb-3 flex flex-wrap items-center gap-3">
           <span className="text-sm font-semibold">Selected examples</span>
