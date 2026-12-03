@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import { ChevronLeft, ChevronRight, Info, Sparkles, X } from "lucide-react";
 import { Badge, Card, Frame, PageHeader, Tabs, cx } from "@/components/ui";
 import summaryData from "@/data/showcase-summary.json";
@@ -104,7 +105,13 @@ function Detail({ c, onClose, onStep }: { c: Case; onClose: () => void; onStep: 
     window.addEventListener("keydown", k);
     return () => window.removeEventListener("keydown", k);
   }, [onClose, onStep]);
-  return (
+  useEffect(() => {
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = prev; };
+  }, []);
+  // Portal to <body>: an animated (transformed) ancestor would otherwise make "fixed" relative to the page.
+  return createPortal(
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-3 backdrop-blur-md md:p-8" role="dialog" aria-modal aria-label={`Case ${c.id}`} onClick={onClose}>
       <div className="rise relative max-h-full w-full max-w-[1100px] overflow-y-auto rounded-2xl border border-green/20 bg-raised p-5 shadow-[0_40px_120px_-20px_rgba(0,0,0,0.9)] md:p-7" onClick={(e) => e.stopPropagation()}>
         <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
@@ -129,14 +136,15 @@ function Detail({ c, onClose, onStep }: { c: Case; onClose: () => void; onStep: 
             <dl className="grid grid-cols-2 gap-x-4 gap-y-3 rounded-xl border border-hair bg-white/[0.02] p-4 text-sm">
               <div><dt className="text-muted">Patient</dt><dd className="font-mono">{c.patient}</dd></div>
               <div><dt className="text-muted">Test-split row</dt><dd className="font-mono">{c.test_row}</dd></div>
-              <div><dt className="text-muted">Preset · seed</dt><dd className="font-mono">{c.preset_id} · {c.seed}</dd></div>
+              <div className="col-span-2"><dt className="text-muted">Preset · seed</dt><dd className="font-mono">{c.preset_id} · {c.seed}</dd></div>
               <div><dt className="text-muted">SSIM to source</dt><dd className="font-mono">{c.ssim.toFixed(3)}</dd></div>
               <div className="col-span-2"><dt className="text-muted">Mean absolute change</dt><dd className="font-mono">{c.mean_abs_change.toFixed(4)} (intensity range 0–1)</dd></div>
             </dl>
           </div>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 
@@ -152,7 +160,7 @@ export default function ShowcasePage() {
         subtitle="Edits that every reader, including the three independent judges, reads as the requested scanner setting. These are the strongest results, not typical ones: the overall rates are beside them." />
 
       {summary.ready && summary.axes ? (
-        <div className="mb-8 grid gap-4 lg:grid-cols-[1fr_1fr_1.2fr]">
+        <div className="mb-8 grid gap-4 md:grid-cols-2 2xl:grid-cols-[1fr_1fr_1.2fr]">
           {(["field_strength", "manufacturer"] as const).filter((a) => summary.axes?.[a]).map((a) => {
             const s = summary.axes![a];
             return (
@@ -173,7 +181,7 @@ export default function ShowcasePage() {
               </Card>
             );
           })}
-          <Card>
+          <Card className="md:col-span-2 2xl:col-span-1">
             <div className="flex gap-3">
               <Info className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden />
               <div className="text-sm leading-relaxed">
@@ -183,6 +191,13 @@ export default function ShowcasePage() {
                   {Object.entries(summary.directions ?? {}).map(([d, v]) => `${d}: ${v.passing_rule} of ${v.n} pass`).join(" · ")}.
                   Intervals are 95% patient-clustered bootstrap intervals over {summary.patients} test patients.
                 </p>
+                {summary.axes.field_strength && summary.axes.manufacturer && (
+                  <p className="mt-2 text-muted">
+                    Median SSIM to the source is {summary.axes.field_strength.ssim_median.toFixed(2)} for field-strength edits and{" "}
+                    {summary.axes.manufacturer.ssim_median.toFixed(2)} for manufacturer edits: manufacturer edits change much more of the
+                    slice, and the original predictor accepts only {pct(summary.axes.manufacturer.original_cnn.rate)} of them. Treat them as weaker evidence.
+                  </p>
+                )}
               </div>
             </div>
           </Card>

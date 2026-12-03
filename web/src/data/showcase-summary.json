@@ -1,8 +1,8 @@
 {
  "ready": true,
  "set": "Duke Breast Cancer MRI, axial T1, patient-level test split",
- "slices": 192,
- "patients": 4,
+ "slices": 934,
+ "patients": 16,
  "model_version": "mrione-duke-axt1-128-ep110-ema@4a458821c9dc",
  "bootstrap": {
   "resamples": 10000,
@@ -10,103 +10,206 @@
  },
  "axes": {
   "field_strength": {
-   "n": 192,
-   "patients": 4,
+   "n": 934,
+   "patients": 16,
    "preset_id": "fs_t100_w5",
    "original_cnn": {
-    "rate": 0.9896,
-    "k": 190,
-    "n": 192,
+    "rate": 0.9957,
+    "k": 930,
+    "n": 934,
     "ci_slice": [
-     0.974,
-     1.0
+     0.9914,
+     0.9989
     ],
     "ci_patient": [
-     0.973,
+     0.9897,
      1.0
     ]
    },
    "independent_majority": {
-    "rate": 0.2292,
-    "k": 44,
-    "n": 192,
+    "rate": 0.3576,
+    "k": 334,
+    "n": 934,
     "ci_slice": [
-     0.1719,
-     0.2917
+     0.3266,
+     0.3887
     ],
     "ci_patient": [
-     0.0405,
-     0.5781
+     0.2138,
+     0.5222
     ]
    },
    "independent_all": {
-    "rate": 0.1042,
-    "k": 20,
-    "n": 192,
+    "rate": 0.2409,
+    "k": 225,
+    "n": 934,
     "ci_slice": [
-     0.0625,
-     0.151
+     0.2141,
+     0.2687
     ],
     "ci_patient": [
-     0.0,
-     0.2812
+     0.1245,
+     0.3846
     ]
    },
    "per_judge": {
     "heldout_resnet18_s0": {
-     "rate": 0.1927,
-     "k": 37,
-     "n": 192,
+     "rate": 0.4154,
+     "k": 388,
+     "n": 934,
      "ci_slice": [
-      0.1354,
-      0.25
+      0.3833,
+      0.4465
      ],
      "ci_patient": [
-      0.0541,
-      0.3906
+      0.2723,
+      0.5733
      ]
     },
     "heldout_resnet18_s1": {
-     "rate": 0.2344,
-     "k": 45,
-     "n": 192,
+     "rate": 0.363,
+     "k": 339,
+     "n": 934,
      "ci_slice": [
-      0.1771,
-      0.2969
+      0.3319,
+      0.3951
      ],
      "ci_patient": [
-      0.0385,
-      0.6094
+      0.2259,
+      0.5166
      ]
     },
     "heldout_resnet18_s2": {
-     "rate": 0.2552,
-     "k": 49,
-     "n": 192,
+     "rate": 0.3287,
+     "k": 307,
+     "n": 934,
      "ci_slice": [
-      0.1927,
-      0.3177
+      0.2987,
+      0.3597
      ],
      "ci_patient": [
-      0.0758,
-      0.5781
+      0.1929,
+      0.4806
      ]
     }
    },
-   "ssim_median": 0.7335,
-   "mean_abs_change_median": 0.0277
+   "ssim_median": 0.7242,
+   "mean_abs_change_median": 0.0309
+  },
+  "manufacturer": {
+   "n": 934,
+   "patients": 16,
+   "preset_id": "mfg_t300_w5",
+   "original_cnn": {
+    "rate": 0.2623,
+    "k": 245,
+    "n": 934,
+    "ci_slice": [
+     0.2345,
+     0.2912
+    ],
+    "ci_patient": [
+     0.1362,
+     0.4105
+    ]
+   },
+   "independent_majority": {
+    "rate": 0.2131,
+    "k": 199,
+    "n": 934,
+    "ci_slice": [
+     0.1863,
+     0.2398
+    ],
+    "ci_patient": [
+     0.1353,
+     0.3079
+    ]
+   },
+   "independent_all": {
+    "rate": 0.1285,
+    "k": 120,
+    "n": 934,
+    "ci_slice": [
+     0.1081,
+     0.1499
+    ],
+    "ci_patient": [
+     0.0717,
+     0.202
+    ]
+   },
+   "per_judge": {
+    "heldout_resnet18_s0": {
+     "rate": 0.2634,
+     "k": 246,
+     "n": 934,
+     "ci_slice": [
+      0.2355,
+      0.2923
+     ],
+     "ci_patient": [
+      0.1858,
+      0.3496
+     ]
+    },
+    "heldout_resnet18_s1": {
+     "rate": 0.2827,
+     "k": 264,
+     "n": 934,
+     "ci_slice": [
+      0.2537,
+      0.3116
+     ],
+     "ci_patient": [
+      0.1789,
+      0.4033
+     ]
+    },
+    "heldout_resnet18_s2": {
+     "rate": 0.1681,
+     "k": 157,
+     "n": 934,
+     "ci_slice": [
+      0.1445,
+      0.1927
+     ],
+     "ci_patient": [
+      0.1074,
+      0.2463
+     ]
+    }
+   },
+   "ssim_median": 0.5024,
+   "mean_abs_change_median": 0.0655
   }
  },
  "directions": {
   "1.5 T \u2192 3.0 T": {
-   "n": 58,
-   "passing_rule": 18
+   "n": 430,
+   "passing_rule": 85,
+   "passing_ssim_max": 0.765,
+   "ssim_median": 0.702
   },
   "3.0 T \u2192 1.5 T": {
-   "n": 134,
-   "passing_rule": 2
+   "n": 504,
+   "passing_rule": 117,
+   "passing_ssim_max": 0.833,
+   "ssim_median": 0.754
+  },
+  "GE \u2192 Siemens": {
+   "n": 587,
+   "passing_rule": 51,
+   "passing_ssim_max": 0.463,
+   "ssim_median": 0.443
+  },
+  "Siemens \u2192 GE": {
+   "n": 347,
+   "passing_rule": 5,
+   "passing_ssim_max": 0.606,
+   "ssim_median": 0.596
   }
  },
- "selection_rule": "All three independent judges and the original predictor call the edit the requested setting; at least two independent judges called the source its own setting; ranked by mean independent-judge gain, then SSIM; at most 2 slices per patient, up to 8 per direction.",
- "cases": 4
+ "selection_rule": "All three independent judges and the original predictor call the edit the requested setting; at least two independent judges called the source its own setting; ranked by SSIM to the source (most structure kept first), then mean independent-judge gain; at most 2 slices per patient, up to 8 per direction.",
+ "cases": 29
 }

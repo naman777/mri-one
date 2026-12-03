@@ -13,8 +13,8 @@ export function Hero() {
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(900px_600px_at_70%_45%,rgba(47,213,159,0.16),transparent_65%),radial-gradient(700px_500px_at_15%_90%,rgba(56,189,248,0.10),transparent_60%)]" />
       <div className="pointer-events-none absolute inset-0 opacity-[0.35] [background-image:linear-gradient(rgba(124,242,198,0.06)_1px,transparent_1px),linear-gradient(90deg,rgba(124,242,198,0.06)_1px,transparent_1px)] [background-size:56px_56px] [mask-image:radial-gradient(ellipse_at_65%_45%,black_10%,transparent_70%)]" />
 
-      <SliceStack className="absolute inset-0 lg:left-[34%]" onPhase={setEdited} />
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-paper/80 via-paper/20 to-transparent lg:from-paper/60 lg:via-transparent" />
+      <SliceStack className="absolute inset-0 opacity-40 sm:opacity-60 lg:left-[34%] lg:opacity-100" onPhase={setEdited} />
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-paper/80 via-paper/40 to-paper/10 lg:from-paper/60 lg:via-transparent lg:to-transparent" />
 
       <div className="relative z-10 mx-auto flex min-h-[100svh] max-w-[1280px] flex-col justify-center px-6 pb-24 pt-28 md:px-10">
         <div className="max-w-[620px]">

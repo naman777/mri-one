@@ -172,7 +172,8 @@ function Evidence() {
                 </div>
               </div>
               <div className="mt-7 flex items-center gap-2 border-t border-white/10 pt-5 text-sm text-white/65">
-                <CheckCircle2 className="h-4 w-4 text-accent" aria-hidden /> Median SSIM to the source {a.ssim_median.toFixed(2)}: structure is kept while the scanner style moves.
+                <CheckCircle2 className="h-4 w-4 shrink-0 text-accent" aria-hidden /> Median SSIM to the source {a.ssim_median.toFixed(2)}
+                {k === "field_strength" ? ": most structure is kept while the scanner style moves." : ": these edits change much more of the slice."}
               </div>
             </div>
           </Reveal>
@@ -180,9 +181,10 @@ function Evidence() {
       </div>
       <Reveal delay={200}>
         <p className="mt-8 max-w-3xl text-sm leading-relaxed text-muted">
-          The gap between the two readers is the honest result: the original predictor was trained on the same split as the editor
-          and can be satisfied by cues the independent judges do not accept. The best-cases page shows edits that convince all of them,
-          with this selection rule stated.
+          For field strength, the gap between the two readers is the honest result: the original predictor was trained on the same
+          split as the editor and can be satisfied by cues the independent judges do not accept. Manufacturer edits are weaker on
+          both readers and change more of the image. The best-cases page shows edits that convince every reader, with the selection
+          rule stated.
         </p>
       </Reveal>
     </section>

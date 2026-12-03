@@ -11,8 +11,9 @@ ResNet-18 judges call the edited slice the requested setting. 95% intervals: 10,
 slice-level and patient-clustered (patients resampled with replacement).
 
 Best-case rule (stated on the page): all three independent judges and the original predictor call the edit
-the requested setting; at least two independent judges called the source its own setting; ranked by mean
-independent-judge gain (after minus before), then SSIM; at most 2 slices per patient; up to 8 per direction.
+the requested setting; at least two independent judges called the source its own setting; ranked by SSIM to the
+source (most structure kept first), then mean independent-judge gain; at most 2 slices per patient; up to 8 per
+direction.
 """
 import json
 import sys
@@ -71,8 +72,9 @@ def main():
                    slices=int(df.row.nunique()), patients=int(df.patient_id.nunique()), model_version=engine.model_version(),
                    bootstrap=dict(resamples=B, seed=42), axes={}, directions={},
                    selection_rule=("All three independent judges and the original predictor call the edit the requested setting; "
-                                   "at least two independent judges called the source its own setting; ranked by mean "
-                                   "independent-judge gain, then SSIM; at most 2 slices per patient, up to 8 per direction."))
+                                   "at least two independent judges called the source its own setting; ranked by SSIM to the "
+                                   "source (most structure kept first), then mean independent-judge gain; at most 2 slices per "
+                                   "patient, up to 8 per direction."))
     for axis, g in df.groupby("axis"):
         grp = g.patient_id.values
         summary["axes"][axis] = dict(
@@ -84,10 +86,12 @@ def main():
             ssim_median=round(float(g.ssim.median()), 4), mean_abs_change_median=round(float(g.mean_abs_change.median()), 4))
     for d, g in df.groupby("direction"):
         rule = (g.ind_votes == 3) & g.cnn_ok & (g.ind_src_ok >= 2)
-        summary["directions"][d] = dict(n=len(g), passing_rule=int(rule.sum()))
+        summary["directions"][d] = dict(n=len(g), passing_rule=int(rule.sum()),
+                                        passing_ssim_max=round(float(g[rule].ssim.max()), 3) if rule.any() else None,
+                                        ssim_median=round(float(g.ssim.median()), 3))
 
     rule = (df.ind_votes == 3) & df.cnn_ok & (df.ind_src_ok >= 2)
-    pool = df[rule].sort_values(["ind_gain", "ssim"], ascending=False)
+    pool = df[rule].sort_values(["ssim", "ind_gain"], ascending=False)
     chosen = []
     for d, g in pool.groupby("direction", sort=False):
         per_pat = {}
@@ -104,7 +108,7 @@ def main():
         old.unlink()
     readers = {r["id"]: r for r in engine.READERS}
     cases = []
-    for rank, r in enumerate(sorted(chosen, key=lambda r: (r.axis, r.direction, -r.ind_gain))):
+    for rank, r in enumerate(sorted(chosen, key=lambda r: (r.axis, r.direction, -r.ssim))):
         i = int(r.row)
         src = np.load(config.RESEARCH_ROOT / test.iloc[i].image_path.replace("\\", "/")).astype(np.float32)
         ed = np.load(FULL / "edits" / f"{i:04d}_{r.axis}.npy").astype(np.float32)

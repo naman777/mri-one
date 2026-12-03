@@ -664,8 +664,11 @@ def retry_job(ws: str, job_id: str) -> dict:
         con.execute("INSERT INTO jobs VALUES (:id,:workspace,:plan_id,:dataset_id,:mode,:status,:model_version,:replay,"
                     ":retry_of,:backend,:cancel_requested,:worker_id,:heartbeat_at,:created_at,:started_at,:finished_at,"
                     ":error,:client)", new)
+        plan_reason = {r["item_id"]: r["reason"] for r in
+                       db.all_(con, "SELECT item_id, reason FROM plan_items WHERE plan_id=?", j["plan_id"])}
         rows = [dict(item_id=r["source_item_id"], metadata=r["source"], status="queued", synthetic=r["synthetic"],
-                     seed=r["seed"], reason=None) for r in failed]
+                     seed=r["seed"], reason=None if r["synthetic"] else plan_reason.get(r["source_item_id"]))
+                for r in failed]
         _insert_job_items(con, new["id"], rows, cfg["target"])
         return job_out(con, new)
 

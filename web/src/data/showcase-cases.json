@@ -1,23 +1,23 @@
 [
  {
-  "id": "fie0016",
+  "id": "FS-0299",
   "axis": "field_strength",
   "direction": "1.5 T \u2192 3.0 T",
   "label": "3.0 T requested",
-  "source": "GE \u00b7 1.5 T",
+  "source": "Siemens \u00b7 1.5 T",
   "target": "3.0 T",
-  "patient": "Breast_MRI_061",
-  "test_row": 16,
-  "seed": 58,
+  "patient": "Breast_MRI_210",
+  "test_row": 299,
+  "seed": 341,
   "preset_id": "fs_t100_w5",
-  "ssim": 0.689,
-  "mean_abs_change": 0.0407,
+  "ssim": 0.765,
+  "mean_abs_change": 0.0279,
   "readers": [
    {
     "id": "original_cnn",
     "name": "Original CNN",
     "independent": false,
-    "before": 0.0,
+    "before": 0.002,
     "after": 1.0
    },
    {
@@ -31,36 +31,85 @@
     "id": "heldout_resnet18_s1",
     "name": "Independent ResNet-18 (seed 1)",
     "independent": true,
-    "before": 0.001,
-    "after": 1.0
+    "before": 0.0,
+    "after": 0.999
    },
    {
     "id": "heldout_resnet18_s2",
     "name": "Independent ResNet-18 (seed 2)",
     "independent": true,
     "before": 0.0,
-    "after": 0.999
+    "after": 0.997
    }
   ],
   "images": {
-   "a": "/showcase/fie0016_a.png",
-   "b": "/showcase/fie0016_b.png",
-   "d": "/showcase/fie0016_d.png"
+   "a": "/showcase/FS-0299_a.png",
+   "b": "/showcase/FS-0299_b.png",
+   "d": "/showcase/FS-0299_d.png"
   }
  },
  {
-  "id": "fie0015",
+  "id": "FS-0321",
+  "axis": "field_strength",
+  "direction": "1.5 T \u2192 3.0 T",
+  "label": "3.0 T requested",
+  "source": "Siemens \u00b7 1.5 T",
+  "target": "3.0 T",
+  "patient": "Breast_MRI_210",
+  "test_row": 321,
+  "seed": 363,
+  "preset_id": "fs_t100_w5",
+  "ssim": 0.757,
+  "mean_abs_change": 0.0279,
+  "readers": [
+   {
+    "id": "original_cnn",
+    "name": "Original CNN",
+    "independent": false,
+    "before": 0.0,
+    "after": 1.0
+   },
+   {
+    "id": "heldout_resnet18_s0",
+    "name": "Independent ResNet-18 (seed 0)",
+    "independent": true,
+    "before": 0.109,
+    "after": 1.0
+   },
+   {
+    "id": "heldout_resnet18_s1",
+    "name": "Independent ResNet-18 (seed 1)",
+    "independent": true,
+    "before": 0.017,
+    "after": 0.992
+   },
+   {
+    "id": "heldout_resnet18_s2",
+    "name": "Independent ResNet-18 (seed 2)",
+    "independent": true,
+    "before": 0.382,
+    "after": 0.996
+   }
+  ],
+  "images": {
+   "a": "/showcase/FS-0321_a.png",
+   "b": "/showcase/FS-0321_b.png",
+   "d": "/showcase/FS-0321_d.png"
+  }
+ },
+ {
+  "id": "FS-0031",
   "axis": "field_strength",
   "direction": "1.5 T \u2192 3.0 T",
   "label": "3.0 T requested",
   "source": "GE \u00b7 1.5 T",
   "target": "3.0 T",
   "patient": "Breast_MRI_061",
-  "test_row": 15,
-  "seed": 57,
+  "test_row": 31,
+  "seed": 73,
   "preset_id": "fs_t100_w5",
-  "ssim": 0.685,
-  "mean_abs_change": 0.0453,
+  "ssim": 0.745,
+  "mean_abs_change": 0.034,
   "readers": [
    {
     "id": "original_cnn",
@@ -74,7 +123,350 @@
     "name": "Independent ResNet-18 (seed 0)",
     "independent": true,
     "before": 0.0,
-    "after": 0.988
+    "after": 0.669
+   },
+   {
+    "id": "heldout_resnet18_s1",
+    "name": "Independent ResNet-18 (seed 1)",
+    "independent": true,
+    "before": 0.002,
+    "after": 0.991
+   },
+   {
+    "id": "heldout_resnet18_s2",
+    "name": "Independent ResNet-18 (seed 2)",
+    "independent": true,
+    "before": 0.003,
+    "after": 0.984
+   }
+  ],
+  "images": {
+   "a": "/showcase/FS-0031_a.png",
+   "b": "/showcase/FS-0031_b.png",
+   "d": "/showcase/FS-0031_d.png"
+  }
+ },
+ {
+  "id": "FS-0560",
+  "axis": "field_strength",
+  "direction": "1.5 T \u2192 3.0 T",
+  "label": "3.0 T requested",
+  "source": "Siemens \u00b7 1.5 T",
+  "target": "3.0 T",
+  "patient": "Breast_MRI_431",
+  "test_row": 560,
+  "seed": 602,
+  "preset_id": "fs_t100_w5",
+  "ssim": 0.745,
+  "mean_abs_change": 0.0262,
+  "readers": [
+   {
+    "id": "original_cnn",
+    "name": "Original CNN",
+    "independent": false,
+    "before": 0.0,
+    "after": 1.0
+   },
+   {
+    "id": "heldout_resnet18_s0",
+    "name": "Independent ResNet-18 (seed 0)",
+    "independent": true,
+    "before": 0.003,
+    "after": 0.995
+   },
+   {
+    "id": "heldout_resnet18_s1",
+    "name": "Independent ResNet-18 (seed 1)",
+    "independent": true,
+    "before": 0.0,
+    "after": 0.713
+   },
+   {
+    "id": "heldout_resnet18_s2",
+    "name": "Independent ResNet-18 (seed 2)",
+    "independent": true,
+    "before": 0.0,
+    "after": 0.503
+   }
+  ],
+  "images": {
+   "a": "/showcase/FS-0560_a.png",
+   "b": "/showcase/FS-0560_b.png",
+   "d": "/showcase/FS-0560_d.png"
+  }
+ },
+ {
+  "id": "FS-0003",
+  "axis": "field_strength",
+  "direction": "1.5 T \u2192 3.0 T",
+  "label": "3.0 T requested",
+  "source": "GE \u00b7 1.5 T",
+  "target": "3.0 T",
+  "patient": "Breast_MRI_061",
+  "test_row": 3,
+  "seed": 45,
+  "preset_id": "fs_t100_w5",
+  "ssim": 0.74,
+  "mean_abs_change": 0.0352,
+  "readers": [
+   {
+    "id": "original_cnn",
+    "name": "Original CNN",
+    "independent": false,
+    "before": 0.0,
+    "after": 1.0
+   },
+   {
+    "id": "heldout_resnet18_s0",
+    "name": "Independent ResNet-18 (seed 0)",
+    "independent": true,
+    "before": 0.006,
+    "after": 0.996
+   },
+   {
+    "id": "heldout_resnet18_s1",
+    "name": "Independent ResNet-18 (seed 1)",
+    "independent": true,
+    "before": 0.004,
+    "after": 0.967
+   },
+   {
+    "id": "heldout_resnet18_s2",
+    "name": "Independent ResNet-18 (seed 2)",
+    "independent": true,
+    "before": 0.011,
+    "after": 1.0
+   }
+  ],
+  "images": {
+   "a": "/showcase/FS-0003_a.png",
+   "b": "/showcase/FS-0003_b.png",
+   "d": "/showcase/FS-0003_d.png"
+  }
+ },
+ {
+  "id": "FS-0239",
+  "axis": "field_strength",
+  "direction": "1.5 T \u2192 3.0 T",
+  "label": "3.0 T requested",
+  "source": "Siemens \u00b7 1.5 T",
+  "target": "3.0 T",
+  "patient": "Breast_MRI_169",
+  "test_row": 239,
+  "seed": 281,
+  "preset_id": "fs_t100_w5",
+  "ssim": 0.728,
+  "mean_abs_change": 0.0317,
+  "readers": [
+   {
+    "id": "original_cnn",
+    "name": "Original CNN",
+    "independent": false,
+    "before": 0.018,
+    "after": 1.0
+   },
+   {
+    "id": "heldout_resnet18_s0",
+    "name": "Independent ResNet-18 (seed 0)",
+    "independent": true,
+    "before": 0.007,
+    "after": 1.0
+   },
+   {
+    "id": "heldout_resnet18_s1",
+    "name": "Independent ResNet-18 (seed 1)",
+    "independent": true,
+    "before": 0.0,
+    "after": 0.957
+   },
+   {
+    "id": "heldout_resnet18_s2",
+    "name": "Independent ResNet-18 (seed 2)",
+    "independent": true,
+    "before": 0.0,
+    "after": 0.927
+   }
+  ],
+  "images": {
+   "a": "/showcase/FS-0239_a.png",
+   "b": "/showcase/FS-0239_b.png",
+   "d": "/showcase/FS-0239_d.png"
+  }
+ },
+ {
+  "id": "FS-0296",
+  "axis": "field_strength",
+  "direction": "1.5 T \u2192 3.0 T",
+  "label": "3.0 T requested",
+  "source": "Siemens \u00b7 1.5 T",
+  "target": "3.0 T",
+  "patient": "Breast_MRI_169",
+  "test_row": 296,
+  "seed": 338,
+  "preset_id": "fs_t100_w5",
+  "ssim": 0.727,
+  "mean_abs_change": 0.0338,
+  "readers": [
+   {
+    "id": "original_cnn",
+    "name": "Original CNN",
+    "independent": false,
+    "before": 0.036,
+    "after": 1.0
+   },
+   {
+    "id": "heldout_resnet18_s0",
+    "name": "Independent ResNet-18 (seed 0)",
+    "independent": true,
+    "before": 0.414,
+    "after": 0.999
+   },
+   {
+    "id": "heldout_resnet18_s1",
+    "name": "Independent ResNet-18 (seed 1)",
+    "independent": true,
+    "before": 0.374,
+    "after": 0.973
+   },
+   {
+    "id": "heldout_resnet18_s2",
+    "name": "Independent ResNet-18 (seed 2)",
+    "independent": true,
+    "before": 0.011,
+    "after": 0.993
+   }
+  ],
+  "images": {
+   "a": "/showcase/FS-0296_a.png",
+   "b": "/showcase/FS-0296_b.png",
+   "d": "/showcase/FS-0296_d.png"
+  }
+ },
+ {
+  "id": "FS-0637",
+  "axis": "field_strength",
+  "direction": "1.5 T \u2192 3.0 T",
+  "label": "3.0 T requested",
+  "source": "Siemens \u00b7 1.5 T",
+  "target": "3.0 T",
+  "patient": "Breast_MRI_671",
+  "test_row": 637,
+  "seed": 679,
+  "preset_id": "fs_t100_w5",
+  "ssim": 0.723,
+  "mean_abs_change": 0.0353,
+  "readers": [
+   {
+    "id": "original_cnn",
+    "name": "Original CNN",
+    "independent": false,
+    "before": 0.0,
+    "after": 1.0
+   },
+   {
+    "id": "heldout_resnet18_s0",
+    "name": "Independent ResNet-18 (seed 0)",
+    "independent": true,
+    "before": 0.087,
+    "after": 0.993
+   },
+   {
+    "id": "heldout_resnet18_s1",
+    "name": "Independent ResNet-18 (seed 1)",
+    "independent": true,
+    "before": 0.0,
+    "after": 0.522
+   },
+   {
+    "id": "heldout_resnet18_s2",
+    "name": "Independent ResNet-18 (seed 2)",
+    "independent": true,
+    "before": 0.044,
+    "after": 0.974
+   }
+  ],
+  "images": {
+   "a": "/showcase/FS-0637_a.png",
+   "b": "/showcase/FS-0637_b.png",
+   "d": "/showcase/FS-0637_d.png"
+  }
+ },
+ {
+  "id": "FS-0876",
+  "axis": "field_strength",
+  "direction": "3.0 T \u2192 1.5 T",
+  "label": "1.5 T requested",
+  "source": "GE \u00b7 3.0 T",
+  "target": "1.5 T",
+  "patient": "Breast_MRI_880",
+  "test_row": 876,
+  "seed": 918,
+  "preset_id": "fs_t100_w5",
+  "ssim": 0.833,
+  "mean_abs_change": 0.0225,
+  "readers": [
+   {
+    "id": "original_cnn",
+    "name": "Original CNN",
+    "independent": false,
+    "before": 0.0,
+    "after": 1.0
+   },
+   {
+    "id": "heldout_resnet18_s0",
+    "name": "Independent ResNet-18 (seed 0)",
+    "independent": true,
+    "before": 0.001,
+    "after": 0.929
+   },
+   {
+    "id": "heldout_resnet18_s1",
+    "name": "Independent ResNet-18 (seed 1)",
+    "independent": true,
+    "before": 0.002,
+    "after": 0.986
+   },
+   {
+    "id": "heldout_resnet18_s2",
+    "name": "Independent ResNet-18 (seed 2)",
+    "independent": true,
+    "before": 0.001,
+    "after": 0.834
+   }
+  ],
+  "images": {
+   "a": "/showcase/FS-0876_a.png",
+   "b": "/showcase/FS-0876_b.png",
+   "d": "/showcase/FS-0876_d.png"
+  }
+ },
+ {
+  "id": "FS-0887",
+  "axis": "field_strength",
+  "direction": "3.0 T \u2192 1.5 T",
+  "label": "1.5 T requested",
+  "source": "GE \u00b7 3.0 T",
+  "target": "1.5 T",
+  "patient": "Breast_MRI_880",
+  "test_row": 887,
+  "seed": 929,
+  "preset_id": "fs_t100_w5",
+  "ssim": 0.826,
+  "mean_abs_change": 0.0231,
+  "readers": [
+   {
+    "id": "original_cnn",
+    "name": "Original CNN",
+    "independent": false,
+    "before": 0.0,
+    "after": 1.0
+   },
+   {
+    "id": "heldout_resnet18_s0",
+    "name": "Independent ResNet-18 (seed 0)",
+    "independent": true,
+    "before": 0.0,
+    "after": 1.0
    },
    {
     "id": "heldout_resnet18_s1",
@@ -88,27 +480,223 @@
     "name": "Independent ResNet-18 (seed 2)",
     "independent": true,
     "before": 0.0,
-    "after": 0.993
+    "after": 1.0
    }
   ],
   "images": {
-   "a": "/showcase/fie0015_a.png",
-   "b": "/showcase/fie0015_b.png",
-   "d": "/showcase/fie0015_d.png"
+   "a": "/showcase/FS-0887_a.png",
+   "b": "/showcase/FS-0887_b.png",
+   "d": "/showcase/FS-0887_d.png"
   }
  },
  {
-  "id": "fie0154",
+  "id": "FS-0461",
   "axis": "field_strength",
   "direction": "3.0 T \u2192 1.5 T",
   "label": "1.5 T requested",
-  "source": "Siemens \u00b7 3.0 T",
+  "source": "GE \u00b7 3.0 T",
   "target": "1.5 T",
-  "patient": "Breast_MRI_140",
-  "test_row": 154,
-  "seed": 196,
+  "patient": "Breast_MRI_306",
+  "test_row": 461,
+  "seed": 503,
   "preset_id": "fs_t100_w5",
-  "ssim": 0.755,
+  "ssim": 0.821,
+  "mean_abs_change": 0.0192,
+  "readers": [
+   {
+    "id": "original_cnn",
+    "name": "Original CNN",
+    "independent": false,
+    "before": 0.0,
+    "after": 0.978
+   },
+   {
+    "id": "heldout_resnet18_s0",
+    "name": "Independent ResNet-18 (seed 0)",
+    "independent": true,
+    "before": 0.001,
+    "after": 0.994
+   },
+   {
+    "id": "heldout_resnet18_s1",
+    "name": "Independent ResNet-18 (seed 1)",
+    "independent": true,
+    "before": 0.003,
+    "after": 0.972
+   },
+   {
+    "id": "heldout_resnet18_s2",
+    "name": "Independent ResNet-18 (seed 2)",
+    "independent": true,
+    "before": 0.061,
+    "after": 1.0
+   }
+  ],
+  "images": {
+   "a": "/showcase/FS-0461_a.png",
+   "b": "/showcase/FS-0461_b.png",
+   "d": "/showcase/FS-0461_d.png"
+  }
+ },
+ {
+  "id": "FS-0734",
+  "axis": "field_strength",
+  "direction": "3.0 T \u2192 1.5 T",
+  "label": "1.5 T requested",
+  "source": "GE \u00b7 3.0 T",
+  "target": "1.5 T",
+  "patient": "Breast_MRI_732",
+  "test_row": 734,
+  "seed": 776,
+  "preset_id": "fs_t100_w5",
+  "ssim": 0.816,
+  "mean_abs_change": 0.0239,
+  "readers": [
+   {
+    "id": "original_cnn",
+    "name": "Original CNN",
+    "independent": false,
+    "before": 0.0,
+    "after": 1.0
+   },
+   {
+    "id": "heldout_resnet18_s0",
+    "name": "Independent ResNet-18 (seed 0)",
+    "independent": true,
+    "before": 0.0,
+    "after": 0.949
+   },
+   {
+    "id": "heldout_resnet18_s1",
+    "name": "Independent ResNet-18 (seed 1)",
+    "independent": true,
+    "before": 0.0,
+    "after": 1.0
+   },
+   {
+    "id": "heldout_resnet18_s2",
+    "name": "Independent ResNet-18 (seed 2)",
+    "independent": true,
+    "before": 0.0,
+    "after": 0.991
+   }
+  ],
+  "images": {
+   "a": "/showcase/FS-0734_a.png",
+   "b": "/showcase/FS-0734_b.png",
+   "d": "/showcase/FS-0734_d.png"
+  }
+ },
+ {
+  "id": "FS-0456",
+  "axis": "field_strength",
+  "direction": "3.0 T \u2192 1.5 T",
+  "label": "1.5 T requested",
+  "source": "GE \u00b7 3.0 T",
+  "target": "1.5 T",
+  "patient": "Breast_MRI_306",
+  "test_row": 456,
+  "seed": 498,
+  "preset_id": "fs_t100_w5",
+  "ssim": 0.812,
+  "mean_abs_change": 0.0256,
+  "readers": [
+   {
+    "id": "original_cnn",
+    "name": "Original CNN",
+    "independent": false,
+    "before": 0.0,
+    "after": 0.988
+   },
+   {
+    "id": "heldout_resnet18_s0",
+    "name": "Independent ResNet-18 (seed 0)",
+    "independent": true,
+    "before": 0.0,
+    "after": 0.971
+   },
+   {
+    "id": "heldout_resnet18_s1",
+    "name": "Independent ResNet-18 (seed 1)",
+    "independent": true,
+    "before": 0.009,
+    "after": 0.679
+   },
+   {
+    "id": "heldout_resnet18_s2",
+    "name": "Independent ResNet-18 (seed 2)",
+    "independent": true,
+    "before": 0.0,
+    "after": 0.609
+   }
+  ],
+  "images": {
+   "a": "/showcase/FS-0456_a.png",
+   "b": "/showcase/FS-0456_b.png",
+   "d": "/showcase/FS-0456_d.png"
+  }
+ },
+ {
+  "id": "FS-0688",
+  "axis": "field_strength",
+  "direction": "3.0 T \u2192 1.5 T",
+  "label": "1.5 T requested",
+  "source": "GE \u00b7 3.0 T",
+  "target": "1.5 T",
+  "patient": "Breast_MRI_732",
+  "test_row": 688,
+  "seed": 730,
+  "preset_id": "fs_t100_w5",
+  "ssim": 0.812,
+  "mean_abs_change": 0.0266,
+  "readers": [
+   {
+    "id": "original_cnn",
+    "name": "Original CNN",
+    "independent": false,
+    "before": 0.0,
+    "after": 1.0
+   },
+   {
+    "id": "heldout_resnet18_s0",
+    "name": "Independent ResNet-18 (seed 0)",
+    "independent": true,
+    "before": 0.0,
+    "after": 0.995
+   },
+   {
+    "id": "heldout_resnet18_s1",
+    "name": "Independent ResNet-18 (seed 1)",
+    "independent": true,
+    "before": 0.0,
+    "after": 0.919
+   },
+   {
+    "id": "heldout_resnet18_s2",
+    "name": "Independent ResNet-18 (seed 2)",
+    "independent": true,
+    "before": 0.0,
+    "after": 0.947
+   }
+  ],
+  "images": {
+   "a": "/showcase/FS-0688_a.png",
+   "b": "/showcase/FS-0688_b.png",
+   "d": "/showcase/FS-0688_d.png"
+  }
+ },
+ {
+  "id": "FS-0356",
+  "axis": "field_strength",
+  "direction": "3.0 T \u2192 1.5 T",
+  "label": "1.5 T requested",
+  "source": "GE \u00b7 3.0 T",
+  "target": "1.5 T",
+  "patient": "Breast_MRI_260",
+  "test_row": 356,
+  "seed": 398,
+  "preset_id": "fs_t100_w5",
+  "ssim": 0.803,
   "mean_abs_change": 0.0271,
   "readers": [
    {
@@ -122,43 +710,43 @@
     "id": "heldout_resnet18_s0",
     "name": "Independent ResNet-18 (seed 0)",
     "independent": true,
-    "before": 0.0,
-    "after": 0.935
+    "before": 0.109,
+    "after": 1.0
    },
    {
     "id": "heldout_resnet18_s1",
     "name": "Independent ResNet-18 (seed 1)",
     "independent": true,
-    "before": 0.0,
-    "after": 0.694
+    "before": 0.984,
+    "after": 1.0
    },
    {
     "id": "heldout_resnet18_s2",
     "name": "Independent ResNet-18 (seed 2)",
     "independent": true,
-    "before": 0.0,
-    "after": 0.859
+    "before": 0.25,
+    "after": 1.0
    }
   ],
   "images": {
-   "a": "/showcase/fie0154_a.png",
-   "b": "/showcase/fie0154_b.png",
-   "d": "/showcase/fie0154_d.png"
+   "a": "/showcase/FS-0356_a.png",
+   "b": "/showcase/FS-0356_b.png",
+   "d": "/showcase/FS-0356_d.png"
   }
  },
  {
-  "id": "fie0160",
+  "id": "FS-0351",
   "axis": "field_strength",
   "direction": "3.0 T \u2192 1.5 T",
   "label": "1.5 T requested",
-  "source": "Siemens \u00b7 3.0 T",
+  "source": "GE \u00b7 3.0 T",
   "target": "1.5 T",
-  "patient": "Breast_MRI_140",
-  "test_row": 160,
-  "seed": 202,
+  "patient": "Breast_MRI_260",
+  "test_row": 351,
+  "seed": 393,
   "preset_id": "fs_t100_w5",
-  "ssim": 0.784,
-  "mean_abs_change": 0.0245,
+  "ssim": 0.791,
+  "mean_abs_change": 0.0269,
   "readers": [
    {
     "id": "original_cnn",
@@ -171,28 +759,665 @@
     "id": "heldout_resnet18_s0",
     "name": "Independent ResNet-18 (seed 0)",
     "independent": true,
-    "before": 0.0,
-    "after": 0.633
+    "before": 0.002,
+    "after": 1.0
    },
    {
     "id": "heldout_resnet18_s1",
     "name": "Independent ResNet-18 (seed 1)",
     "independent": true,
+    "before": 0.012,
+    "after": 1.0
+   },
+   {
+    "id": "heldout_resnet18_s2",
+    "name": "Independent ResNet-18 (seed 2)",
+    "independent": true,
+    "before": 0.003,
+    "after": 1.0
+   }
+  ],
+  "images": {
+   "a": "/showcase/FS-0351_a.png",
+   "b": "/showcase/FS-0351_b.png",
+   "d": "/showcase/FS-0351_d.png"
+  }
+ },
+ {
+  "id": "MF-0859",
+  "axis": "manufacturer",
+  "direction": "GE \u2192 Siemens",
+  "label": "Siemens requested",
+  "source": "GE \u00b7 1.5 T",
+  "target": "Siemens",
+  "patient": "Breast_MRI_831",
+  "test_row": 859,
+  "seed": 901,
+  "preset_id": "mfg_t300_w5",
+  "ssim": 0.463,
+  "mean_abs_change": 0.0751,
+  "readers": [
+   {
+    "id": "original_cnn",
+    "name": "Original CNN",
+    "independent": false,
     "before": 0.0,
-    "after": 0.776
+    "after": 0.889
+   },
+   {
+    "id": "heldout_resnet18_s0",
+    "name": "Independent ResNet-18 (seed 0)",
+    "independent": true,
+    "before": 0.0,
+    "after": 0.997
+   },
+   {
+    "id": "heldout_resnet18_s1",
+    "name": "Independent ResNet-18 (seed 1)",
+    "independent": true,
+    "before": 0.001,
+    "after": 0.994
    },
    {
     "id": "heldout_resnet18_s2",
     "name": "Independent ResNet-18 (seed 2)",
     "independent": true,
     "before": 0.0,
-    "after": 0.694
+    "after": 0.703
    }
   ],
   "images": {
-   "a": "/showcase/fie0160_a.png",
-   "b": "/showcase/fie0160_b.png",
-   "d": "/showcase/fie0160_d.png"
+   "a": "/showcase/MF-0859_a.png",
+   "b": "/showcase/MF-0859_b.png",
+   "d": "/showcase/MF-0859_d.png"
+  }
+ },
+ {
+  "id": "MF-0101",
+  "axis": "manufacturer",
+  "direction": "GE \u2192 Siemens",
+  "label": "Siemens requested",
+  "source": "GE \u00b7 3.0 T",
+  "target": "Siemens",
+  "patient": "Breast_MRI_068",
+  "test_row": 101,
+  "seed": 143,
+  "preset_id": "mfg_t300_w5",
+  "ssim": 0.461,
+  "mean_abs_change": 0.0675,
+  "readers": [
+   {
+    "id": "original_cnn",
+    "name": "Original CNN",
+    "independent": false,
+    "before": 0.0,
+    "after": 0.535
+   },
+   {
+    "id": "heldout_resnet18_s0",
+    "name": "Independent ResNet-18 (seed 0)",
+    "independent": true,
+    "before": 0.026,
+    "after": 0.985
+   },
+   {
+    "id": "heldout_resnet18_s1",
+    "name": "Independent ResNet-18 (seed 1)",
+    "independent": true,
+    "before": 0.001,
+    "after": 0.986
+   },
+   {
+    "id": "heldout_resnet18_s2",
+    "name": "Independent ResNet-18 (seed 2)",
+    "independent": true,
+    "before": 0.0,
+    "after": 0.975
+   }
+  ],
+  "images": {
+   "a": "/showcase/MF-0101_a.png",
+   "b": "/showcase/MF-0101_b.png",
+   "d": "/showcase/MF-0101_d.png"
+  }
+ },
+ {
+  "id": "MF-0860",
+  "axis": "manufacturer",
+  "direction": "GE \u2192 Siemens",
+  "label": "Siemens requested",
+  "source": "GE \u00b7 1.5 T",
+  "target": "Siemens",
+  "patient": "Breast_MRI_831",
+  "test_row": 860,
+  "seed": 902,
+  "preset_id": "mfg_t300_w5",
+  "ssim": 0.452,
+  "mean_abs_change": 0.0709,
+  "readers": [
+   {
+    "id": "original_cnn",
+    "name": "Original CNN",
+    "independent": false,
+    "before": 0.0,
+    "after": 0.973
+   },
+   {
+    "id": "heldout_resnet18_s0",
+    "name": "Independent ResNet-18 (seed 0)",
+    "independent": true,
+    "before": 0.001,
+    "after": 0.998
+   },
+   {
+    "id": "heldout_resnet18_s1",
+    "name": "Independent ResNet-18 (seed 1)",
+    "independent": true,
+    "before": 0.003,
+    "after": 0.998
+   },
+   {
+    "id": "heldout_resnet18_s2",
+    "name": "Independent ResNet-18 (seed 2)",
+    "independent": true,
+    "before": 0.0,
+    "after": 0.983
+   }
+  ],
+  "images": {
+   "a": "/showcase/MF-0860_a.png",
+   "b": "/showcase/MF-0860_b.png",
+   "d": "/showcase/MF-0860_d.png"
+  }
+ },
+ {
+  "id": "MF-0738",
+  "axis": "manufacturer",
+  "direction": "GE \u2192 Siemens",
+  "label": "Siemens requested",
+  "source": "GE \u00b7 3.0 T",
+  "target": "Siemens",
+  "patient": "Breast_MRI_732",
+  "test_row": 738,
+  "seed": 780,
+  "preset_id": "mfg_t300_w5",
+  "ssim": 0.447,
+  "mean_abs_change": 0.0674,
+  "readers": [
+   {
+    "id": "original_cnn",
+    "name": "Original CNN",
+    "independent": false,
+    "before": 0.0,
+    "after": 0.998
+   },
+   {
+    "id": "heldout_resnet18_s0",
+    "name": "Independent ResNet-18 (seed 0)",
+    "independent": true,
+    "before": 0.0,
+    "after": 1.0
+   },
+   {
+    "id": "heldout_resnet18_s1",
+    "name": "Independent ResNet-18 (seed 1)",
+    "independent": true,
+    "before": 0.0,
+    "after": 0.997
+   },
+   {
+    "id": "heldout_resnet18_s2",
+    "name": "Independent ResNet-18 (seed 2)",
+    "independent": true,
+    "before": 0.0,
+    "after": 0.906
+   }
+  ],
+  "images": {
+   "a": "/showcase/MF-0738_a.png",
+   "b": "/showcase/MF-0738_b.png",
+   "d": "/showcase/MF-0738_d.png"
+  }
+ },
+ {
+  "id": "MF-0100",
+  "axis": "manufacturer",
+  "direction": "GE \u2192 Siemens",
+  "label": "Siemens requested",
+  "source": "GE \u00b7 3.0 T",
+  "target": "Siemens",
+  "patient": "Breast_MRI_068",
+  "test_row": 100,
+  "seed": 142,
+  "preset_id": "mfg_t300_w5",
+  "ssim": 0.437,
+  "mean_abs_change": 0.069,
+  "readers": [
+   {
+    "id": "original_cnn",
+    "name": "Original CNN",
+    "independent": false,
+    "before": 0.0,
+    "after": 0.998
+   },
+   {
+    "id": "heldout_resnet18_s0",
+    "name": "Independent ResNet-18 (seed 0)",
+    "independent": true,
+    "before": 0.006,
+    "after": 0.997
+   },
+   {
+    "id": "heldout_resnet18_s1",
+    "name": "Independent ResNet-18 (seed 1)",
+    "independent": true,
+    "before": 0.001,
+    "after": 0.849
+   },
+   {
+    "id": "heldout_resnet18_s2",
+    "name": "Independent ResNet-18 (seed 2)",
+    "independent": true,
+    "before": 0.0,
+    "after": 0.567
+   }
+  ],
+  "images": {
+   "a": "/showcase/MF-0100_a.png",
+   "b": "/showcase/MF-0100_b.png",
+   "d": "/showcase/MF-0100_d.png"
+  }
+ },
+ {
+  "id": "MF-0437",
+  "axis": "manufacturer",
+  "direction": "GE \u2192 Siemens",
+  "label": "Siemens requested",
+  "source": "GE \u00b7 3.0 T",
+  "target": "Siemens",
+  "patient": "Breast_MRI_281",
+  "test_row": 437,
+  "seed": 479,
+  "preset_id": "mfg_t300_w5",
+  "ssim": 0.435,
+  "mean_abs_change": 0.0767,
+  "readers": [
+   {
+    "id": "original_cnn",
+    "name": "Original CNN",
+    "independent": false,
+    "before": 0.0,
+    "after": 0.65
+   },
+   {
+    "id": "heldout_resnet18_s0",
+    "name": "Independent ResNet-18 (seed 0)",
+    "independent": true,
+    "before": 0.385,
+    "after": 0.986
+   },
+   {
+    "id": "heldout_resnet18_s1",
+    "name": "Independent ResNet-18 (seed 1)",
+    "independent": true,
+    "before": 0.079,
+    "after": 0.999
+   },
+   {
+    "id": "heldout_resnet18_s2",
+    "name": "Independent ResNet-18 (seed 2)",
+    "independent": true,
+    "before": 0.008,
+    "after": 0.9
+   }
+  ],
+  "images": {
+   "a": "/showcase/MF-0437_a.png",
+   "b": "/showcase/MF-0437_b.png",
+   "d": "/showcase/MF-0437_d.png"
+  }
+ },
+ {
+  "id": "MF-0428",
+  "axis": "manufacturer",
+  "direction": "GE \u2192 Siemens",
+  "label": "Siemens requested",
+  "source": "GE \u00b7 3.0 T",
+  "target": "Siemens",
+  "patient": "Breast_MRI_281",
+  "test_row": 428,
+  "seed": 470,
+  "preset_id": "mfg_t300_w5",
+  "ssim": 0.434,
+  "mean_abs_change": 0.0714,
+  "readers": [
+   {
+    "id": "original_cnn",
+    "name": "Original CNN",
+    "independent": false,
+    "before": 0.0,
+    "after": 0.997
+   },
+   {
+    "id": "heldout_resnet18_s0",
+    "name": "Independent ResNet-18 (seed 0)",
+    "independent": true,
+    "before": 0.0,
+    "after": 0.999
+   },
+   {
+    "id": "heldout_resnet18_s1",
+    "name": "Independent ResNet-18 (seed 1)",
+    "independent": true,
+    "before": 0.001,
+    "after": 0.872
+   },
+   {
+    "id": "heldout_resnet18_s2",
+    "name": "Independent ResNet-18 (seed 2)",
+    "independent": true,
+    "before": 0.0,
+    "after": 0.997
+   }
+  ],
+  "images": {
+   "a": "/showcase/MF-0428_a.png",
+   "b": "/showcase/MF-0428_b.png",
+   "d": "/showcase/MF-0428_d.png"
+  }
+ },
+ {
+  "id": "MF-0892",
+  "axis": "manufacturer",
+  "direction": "GE \u2192 Siemens",
+  "label": "Siemens requested",
+  "source": "GE \u00b7 3.0 T",
+  "target": "Siemens",
+  "patient": "Breast_MRI_880",
+  "test_row": 892,
+  "seed": 934,
+  "preset_id": "mfg_t300_w5",
+  "ssim": 0.425,
+  "mean_abs_change": 0.0761,
+  "readers": [
+   {
+    "id": "original_cnn",
+    "name": "Original CNN",
+    "independent": false,
+    "before": 0.0,
+    "after": 0.998
+   },
+   {
+    "id": "heldout_resnet18_s0",
+    "name": "Independent ResNet-18 (seed 0)",
+    "independent": true,
+    "before": 0.0,
+    "after": 0.998
+   },
+   {
+    "id": "heldout_resnet18_s1",
+    "name": "Independent ResNet-18 (seed 1)",
+    "independent": true,
+    "before": 0.0,
+    "after": 0.99
+   },
+   {
+    "id": "heldout_resnet18_s2",
+    "name": "Independent ResNet-18 (seed 2)",
+    "independent": true,
+    "before": 0.0,
+    "after": 0.863
+   }
+  ],
+  "images": {
+   "a": "/showcase/MF-0892_a.png",
+   "b": "/showcase/MF-0892_b.png",
+   "d": "/showcase/MF-0892_d.png"
+  }
+ },
+ {
+  "id": "MF-0223",
+  "axis": "manufacturer",
+  "direction": "Siemens \u2192 GE",
+  "label": "GE requested",
+  "source": "Siemens \u00b7 3.0 T",
+  "target": "GE",
+  "patient": "Breast_MRI_166",
+  "test_row": 223,
+  "seed": 265,
+  "preset_id": "mfg_t300_w5",
+  "ssim": 0.606,
+  "mean_abs_change": 0.0562,
+  "readers": [
+   {
+    "id": "original_cnn",
+    "name": "Original CNN",
+    "independent": false,
+    "before": 0.0,
+    "after": 0.863
+   },
+   {
+    "id": "heldout_resnet18_s0",
+    "name": "Independent ResNet-18 (seed 0)",
+    "independent": true,
+    "before": 0.0,
+    "after": 0.843
+   },
+   {
+    "id": "heldout_resnet18_s1",
+    "name": "Independent ResNet-18 (seed 1)",
+    "independent": true,
+    "before": 0.0,
+    "after": 0.994
+   },
+   {
+    "id": "heldout_resnet18_s2",
+    "name": "Independent ResNet-18 (seed 2)",
+    "independent": true,
+    "before": 0.0,
+    "after": 0.675
+   }
+  ],
+  "images": {
+   "a": "/showcase/MF-0223_a.png",
+   "b": "/showcase/MF-0223_b.png",
+   "d": "/showcase/MF-0223_d.png"
+  }
+ },
+ {
+  "id": "MF-0182",
+  "axis": "manufacturer",
+  "direction": "Siemens \u2192 GE",
+  "label": "GE requested",
+  "source": "Siemens \u00b7 3.0 T",
+  "target": "GE",
+  "patient": "Breast_MRI_140",
+  "test_row": 182,
+  "seed": 224,
+  "preset_id": "mfg_t300_w5",
+  "ssim": 0.554,
+  "mean_abs_change": 0.0495,
+  "readers": [
+   {
+    "id": "original_cnn",
+    "name": "Original CNN",
+    "independent": false,
+    "before": 0.0,
+    "after": 0.735
+   },
+   {
+    "id": "heldout_resnet18_s0",
+    "name": "Independent ResNet-18 (seed 0)",
+    "independent": true,
+    "before": 0.0,
+    "after": 0.965
+   },
+   {
+    "id": "heldout_resnet18_s1",
+    "name": "Independent ResNet-18 (seed 1)",
+    "independent": true,
+    "before": 0.0,
+    "after": 0.53
+   },
+   {
+    "id": "heldout_resnet18_s2",
+    "name": "Independent ResNet-18 (seed 2)",
+    "independent": true,
+    "before": 0.001,
+    "after": 0.824
+   }
+  ],
+  "images": {
+   "a": "/showcase/MF-0182_a.png",
+   "b": "/showcase/MF-0182_b.png",
+   "d": "/showcase/MF-0182_d.png"
+  }
+ },
+ {
+  "id": "MF-0161",
+  "axis": "manufacturer",
+  "direction": "Siemens \u2192 GE",
+  "label": "GE requested",
+  "source": "Siemens \u00b7 3.0 T",
+  "target": "GE",
+  "patient": "Breast_MRI_140",
+  "test_row": 161,
+  "seed": 203,
+  "preset_id": "mfg_t300_w5",
+  "ssim": 0.541,
+  "mean_abs_change": 0.0483,
+  "readers": [
+   {
+    "id": "original_cnn",
+    "name": "Original CNN",
+    "independent": false,
+    "before": 0.0,
+    "after": 0.641
+   },
+   {
+    "id": "heldout_resnet18_s0",
+    "name": "Independent ResNet-18 (seed 0)",
+    "independent": true,
+    "before": 0.0,
+    "after": 0.969
+   },
+   {
+    "id": "heldout_resnet18_s1",
+    "name": "Independent ResNet-18 (seed 1)",
+    "independent": true,
+    "before": 0.0,
+    "after": 0.96
+   },
+   {
+    "id": "heldout_resnet18_s2",
+    "name": "Independent ResNet-18 (seed 2)",
+    "independent": true,
+    "before": 0.0,
+    "after": 0.981
+   }
+  ],
+  "images": {
+   "a": "/showcase/MF-0161_a.png",
+   "b": "/showcase/MF-0161_b.png",
+   "d": "/showcase/MF-0161_d.png"
+  }
+ },
+ {
+  "id": "MF-0198",
+  "axis": "manufacturer",
+  "direction": "Siemens \u2192 GE",
+  "label": "GE requested",
+  "source": "Siemens \u00b7 3.0 T",
+  "target": "GE",
+  "patient": "Breast_MRI_166",
+  "test_row": 198,
+  "seed": 240,
+  "preset_id": "mfg_t300_w5",
+  "ssim": 0.475,
+  "mean_abs_change": 0.0473,
+  "readers": [
+   {
+    "id": "original_cnn",
+    "name": "Original CNN",
+    "independent": false,
+    "before": 0.0,
+    "after": 0.559
+   },
+   {
+    "id": "heldout_resnet18_s0",
+    "name": "Independent ResNet-18 (seed 0)",
+    "independent": true,
+    "before": 0.0,
+    "after": 0.659
+   },
+   {
+    "id": "heldout_resnet18_s1",
+    "name": "Independent ResNet-18 (seed 1)",
+    "independent": true,
+    "before": 0.0,
+    "after": 0.93
+   },
+   {
+    "id": "heldout_resnet18_s2",
+    "name": "Independent ResNet-18 (seed 2)",
+    "independent": true,
+    "before": 0.0,
+    "after": 0.99
+   }
+  ],
+  "images": {
+   "a": "/showcase/MF-0198_a.png",
+   "b": "/showcase/MF-0198_b.png",
+   "d": "/showcase/MF-0198_d.png"
+  }
+ },
+ {
+  "id": "MF-0558",
+  "axis": "manufacturer",
+  "direction": "Siemens \u2192 GE",
+  "label": "GE requested",
+  "source": "Siemens \u00b7 1.5 T",
+  "target": "GE",
+  "patient": "Breast_MRI_431",
+  "test_row": 558,
+  "seed": 600,
+  "preset_id": "mfg_t300_w5",
+  "ssim": 0.415,
+  "mean_abs_change": 0.0671,
+  "readers": [
+   {
+    "id": "original_cnn",
+    "name": "Original CNN",
+    "independent": false,
+    "before": 0.0,
+    "after": 0.788
+   },
+   {
+    "id": "heldout_resnet18_s0",
+    "name": "Independent ResNet-18 (seed 0)",
+    "independent": true,
+    "before": 0.0,
+    "after": 0.994
+   },
+   {
+    "id": "heldout_resnet18_s1",
+    "name": "Independent ResNet-18 (seed 1)",
+    "independent": true,
+    "before": 0.0,
+    "after": 1.0
+   },
+   {
+    "id": "heldout_resnet18_s2",
+    "name": "Independent ResNet-18 (seed 2)",
+    "independent": true,
+    "before": 0.0,
+    "after": 1.0
+   }
+  ],
+  "images": {
+   "a": "/showcase/MF-0558_a.png",
+   "b": "/showcase/MF-0558_b.png",
+   "d": "/showcase/MF-0558_d.png"
   }
  }
 ]
