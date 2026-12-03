@@ -33,7 +33,7 @@ FastAPI ─► SQLite (storage/mrione.db) + workspace files ◄─ worker (pytho
 - [x] Saved Duke cohort seed + replay precompute (`server/scripts/seed_sample.py`, resumable)
 - [x] Web app (Next.js): landing page `/` (Three.js slice stack), studio under `app/(studio)/`: /datasets,
       /datasets/new, /datasets/{id}, /datasets/{id}/recipe, /jobs, /jobs/{id}, /jobs/{id}/review, /integrations,
-      /showcase (best cases), /showcase/detection. Dark theme.
+      /showcase (best cases), /showcase/detection. Light clinical theme (see below).
 - [x] Python client + CLI (`client/`), notebook (`notebooks/`), Slicer module (`integrations/slicer/`)
 - [x] Modal GPU worker (`modal/gpu_editor.py`, T4, bearer secret, CPU fallback)
 - [x] Deploy (`deploy/`): systemd user units, Caddy site `mri-one.caddy`, https://mri-one.namankundra.com
@@ -51,6 +51,10 @@ FastAPI ─► SQLite (storage/mrione.db) + workspace files ◄─ worker (pytho
 - [x] Edit-strength explorer on the landing page (`#strength`): `server/scripts/build_strength_sweep.py` +
       `modal/sweep_editor.py` edit the paper's 100-slice set at t = 25…500 (w = 5) on both axes; rates with
       patient-clustered CIs and SSIM medians in `web/src/data/strength-sweep.json`, example frames in `web/public/sweep/`.
+- [x] Light clinical theme (user request, replaces the dark/green theme): tokens in `web/src/app/globals.css`
+      (white and cool-grey surfaces, navy ink, one clinical blue #1d63c4, WCAG AA text). Navy panels use the `.on-dark`
+      class, which re-points the same tokens for light text. Images stay on black; the 3D hero sits in a navy viewport.
+      Chart series: original CNN #2a6fdb, independent judges #0e8a5b (dataviz validator passes on white).
 
 ## Tested (2026-12-03)
 

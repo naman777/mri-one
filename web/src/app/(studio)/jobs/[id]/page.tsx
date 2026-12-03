@@ -81,7 +81,7 @@ export default function JobPage() {
             {active && !j.cancel_requested && <Button kind="secondary" onClick={() => act("cancel")} loading={busy === "cancel"} icon={<Square className="h-4 w-4" />}>Request cancellation</Button>}
             {!active && failedOrCancelled > 0 && <Button kind="mint" onClick={() => act("retry")} loading={busy === "retry"} icon={<RotateCcw className="h-4 w-4" />}>Retry {failedOrCancelled} failed or cancelled</Button>}
           </div>
-          {j.error && <p className="mt-3 text-sm text-[#ffcfc4]">{j.error}</p>}
+          {j.error && <p className="mt-3 text-sm text-danger">{j.error}</p>}
         </Card>
         <Card title="Job events">
           <ul className="space-y-3 text-sm">

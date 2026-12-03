@@ -82,7 +82,7 @@ export function Sidebar() {
   const nav = (
     <>
       <Link href="/" className="flex items-center gap-3 px-2">
-        <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#123d30] to-[#06140f] text-bright ring-1 ring-green/30 shadow-[0_0_24px_-4px_rgba(47,213,159,0.55)]">
+        <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#1d63c4] to-[#0f3666] text-white ">
           <Layers className="h-5 w-5" aria-hidden />
         </span>
         <span>
@@ -96,7 +96,7 @@ export function Sidebar() {
           return (
             <Link key={href} href={href} aria-current={active ? "page" : undefined}
               className={cx("flex items-center gap-3 rounded-lg px-3 py-2.5 text-[15px] font-medium transition",
-                active ? "bg-mint text-accent ring-1 ring-inset ring-green/25 shadow-[0_0_24px_-10px_rgba(47,213,159,0.6)]" : "text-muted hover:bg-white/[0.04] hover:text-ink")}>
+                active ? "bg-mint text-accent ring-1 ring-inset ring-green/25 " : "text-muted hover:bg-raised hover:text-ink")}>
               <Icon className="h-[18px] w-[18px]" aria-hidden /> {label}
             </Link>
           );
@@ -114,10 +114,10 @@ export function Sidebar() {
     <>
       <div className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-hair bg-sidebar px-4 md:hidden">
         <Link href="/" className="flex items-center gap-2 font-bold">
-          <span className="flex h-8 w-8 items-center justify-center rounded-md bg-mint text-bright ring-1 ring-green/30"><Layers className="h-4 w-4" aria-hidden /></span>
+          <span className="flex h-8 w-8 items-center justify-center rounded-md bg-gradient-to-br from-[#1d63c4] to-[#0f3666] text-white"><Layers className="h-4 w-4" aria-hidden /></span>
           MRI-one
         </Link>
-        <button onClick={() => setOpen(!open)} aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} className="rounded p-2 hover:bg-white/5">
+        <button onClick={() => setOpen(!open)} aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} className="rounded p-2 hover:bg-raised">
           {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
         </button>
       </div>

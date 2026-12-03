@@ -20,9 +20,9 @@ const pct = (x: number) => `${(x * 100).toFixed(0)}%`;
 function Nav() {
   return (
     <header className="fixed inset-x-0 top-0 z-40">
-      <div className="mx-auto mt-4 flex max-w-[1280px] items-center justify-between rounded-2xl border border-white/[0.06] bg-paper/55 px-4 py-3 backdrop-blur-xl md:mx-6 lg:mx-auto lg:px-6">
+      <div className="mx-auto mt-4 flex max-w-[1280px] items-center justify-between rounded-2xl border border-hair bg-white/85 shadow-sm px-4 py-3 backdrop-blur-xl md:mx-6 lg:mx-auto lg:px-6">
         <Link href="/" className="flex items-center gap-2.5">
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#123d30] to-[#06140f] text-bright ring-1 ring-green/30 shadow-[0_0_24px_-4px_rgba(47,213,159,0.55)]">
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#1d63c4] to-[#0f3666] text-white ">
             <Layers className="h-[18px] w-[18px]" aria-hidden />
           </span>
           <span className="font-[family-name:var(--font-display)] text-lg font-bold tracking-tight">MRI-one</span>
@@ -66,7 +66,7 @@ function Problem() {
         {points.map((p, i) => (
           <Reveal key={p.title} delay={i * 120}>
             <div className="card group h-full rounded-2xl border border-hair p-7 transition duration-500 hover:-translate-y-1 hover:border-green/30">
-              <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-mint text-accent ring-1 ring-green/25 transition group-hover:shadow-[0_0_30px_-4px_rgba(47,213,159,0.6)]">
+              <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-mint text-accent ring-1 ring-green/25 transition group-hover:">
                 <p.icon className="h-5 w-5" aria-hidden />
               </span>
               <h3 className="mt-6 text-xl font-bold">{p.title}</h3>
@@ -86,7 +86,7 @@ function CompareCard({ c }: { c: Case }) {
       <img src={c.images.a} alt="Source slice" className="absolute inset-0 h-full w-full object-cover" />
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={c.images.b} alt="MRI-one edit of the same slice" className="wipe-b absolute inset-0 h-full w-full object-cover" />
-      <div className="wipe-line absolute inset-y-0 w-px bg-bright shadow-[0_0_16px_2px_rgba(111,240,185,0.8)]" />
+      <div className="wipe-line absolute inset-y-0 w-px bg-bright " />
       <div className="absolute inset-x-0 bottom-0 flex justify-between bg-gradient-to-t from-black/90 to-transparent px-4 pb-3 pt-10 font-mono text-[11px] text-white/85">
         <span>source</span><span className="text-accent">{c.label}</span>
       </div>
@@ -103,7 +103,7 @@ function How() {
   ];
   const c = (cases as unknown as Case[]).find((x) => x.axis === "field_strength") ?? (cases as unknown as Case[])[0];
   return (
-    <section id="how" className="relative border-y border-hair/60 bg-[linear-gradient(180deg,rgba(10,17,20,0.6),rgba(4,8,10,0))]">
+    <section id="how" className="relative border-y border-hair/60 bg-white">
       <div className="mx-auto grid max-w-[1280px] gap-16 px-6 py-28 md:px-10 md:py-36 lg:grid-cols-[1.1fr_1fr] lg:items-center">
         <div>
           <SectionHead eyebrow="How it works" title="From a folder of scans to a dataset you can cite.">
@@ -128,8 +128,7 @@ function How() {
         {c && (
           <Reveal delay={150}>
             <div className="relative mx-auto max-w-[520px]">
-              <div className="absolute -inset-10 rounded-full bg-[radial-gradient(circle,rgba(47,213,159,0.25),transparent_65%)] blur-2xl" />
-              <div className="relative rounded-[28px] border border-green/20 bg-deep/80 p-4 shadow-[0_40px_80px_-30px_rgba(0,0,0,0.9)]">
+                            <div className="on-dark relative rounded-[28px] border border-hair bg-deep p-4 shadow-[0_30px_60px_-30px_rgba(15,54,102,0.45)]">
                 <CompareCard c={c} />
                 <div className="mt-4 flex items-center justify-between px-1 text-sm">
                   <span className="text-muted">A best case from the Duke test split</span>
@@ -160,7 +159,7 @@ function Live() {
 
 function Strength() {
   return (
-    <section id="strength" className="relative scroll-mt-24 border-t border-hair/60 bg-[linear-gradient(180deg,rgba(10,17,20,0.6),rgba(4,8,10,0))]">
+    <section id="strength" className="relative scroll-mt-24 border-t border-hair/60 bg-white">
       <div className="mx-auto max-w-[1280px] px-6 py-28 md:px-10 md:py-36">
         <SectionHead eyebrow="The trade-off" title={<>How hard to push.<br /><span className="text-muted">More noise moves the scanner style and the anatomy.</span></>}>
           The noise level t decides how much of the slice the model may redraw. Slide it and watch the example change, while the
@@ -190,7 +189,7 @@ function Evidence() {
       <div className="mt-16 grid gap-5 lg:grid-cols-2">
         {rows.map(([k, name, a], i) => (
           <Reveal key={k} delay={i * 140}>
-            <div className="card-glow relative overflow-hidden rounded-3xl border border-green/20 p-8">
+            <div className="on-dark relative overflow-hidden rounded-3xl bg-dark p-8">
               <div className="eyebrow text-accent">{name} edits · n = {a.n}</div>
               <div className="mt-7 grid grid-cols-2 gap-6">
                 <div>
@@ -232,7 +231,7 @@ function Impact() {
   ];
   return (
     <section id="impact" className="relative overflow-hidden border-t border-hair/60">
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(800px_400px_at_50%_0%,rgba(47,213,159,0.10),transparent_70%)]" />
+      
       <div className="relative mx-auto max-w-[1280px] px-6 py-28 md:px-10 md:py-36">
         <SectionHead eyebrow="Impact" title="Built for the questions a hospital asks before it trusts a model.">
           From the web app, the Python client, the CLI, a notebook or a 3D Slicer panel: the same plan, job and record.
@@ -249,7 +248,7 @@ function Impact() {
           ))}
         </div>
         <Reveal delay={150}>
-          <div className="mt-20 overflow-hidden rounded-3xl border border-green/20 card-glow p-10 md:p-14">
+          <div className="mt-20 overflow-hidden on-dark rounded-3xl bg-dark p-10 md:p-14">
             <div className="flex flex-col gap-8 md:flex-row md:items-center md:justify-between">
               <div className="max-w-xl">
                 <h3 className="font-[family-name:var(--font-display)] text-3xl font-bold tracking-tight md:text-4xl">Try it on the saved Duke cohort.</h3>
@@ -257,7 +256,7 @@ function Impact() {
               </div>
               <div className="flex flex-wrap gap-3">
                 <Link href="/datasets" className="btn-primary inline-flex min-h-[48px] items-center gap-2 rounded-xl px-6 font-semibold">Open the lab <ArrowRight className="h-4 w-4" aria-hidden /></Link>
-                <Link href="/integrations" className="inline-flex min-h-[48px] items-center rounded-xl border border-white/15 px-6 font-semibold text-white/90 hover:border-white/30">Python &amp; API</Link>
+                <Link href="/integrations" className="inline-flex min-h-[48px] items-center rounded-xl border border-white/30 px-6 font-semibold text-white hover:bg-white/10">Python &amp; API</Link>
               </div>
             </div>
           </div>

@@ -53,12 +53,12 @@ export function Card({ title, subtitle, actions, children, className, pad = true
   title?: ReactNode; subtitle?: ReactNode; actions?: ReactNode; children?: ReactNode; className?: string; pad?: boolean; dark?: boolean;
 }) {
   return (
-    <section className={cx("rounded-xl border", dark ? "card-glow border-green/20 text-white" : "card border-hair", className)}>
+    <section className={cx("rounded-xl border", dark ? "on-dark border-dark bg-dark" : "card border-hair", className)}>
       {(title || actions) && (
         <div className={cx("flex items-start justify-between gap-3", pad ? "px-5 pt-5" : "px-5 py-4")}>
           <div>
             {title && <h2 className="text-xl font-bold">{title}</h2>}
-            {subtitle && <p className={cx("mt-1 text-sm", dark ? "text-white/75" : "text-muted")}>{subtitle}</p>}
+            {subtitle && <p className={cx("mt-1 text-sm", "text-muted")}>{subtitle}</p>}
           </div>
           {actions}
         </div>
@@ -73,7 +73,7 @@ const BTN: Record<BtnKind, string> = {
   primary: "btn-primary border border-transparent",
   secondary: "bg-raised/80 text-ink border border-hair hover:border-green/40 hover:bg-raised",
   mint: "bg-mint text-accent border border-green/25 hover:border-green/50 hover:bg-mint/80",
-  ghost: "text-ink hover:bg-white/5 border border-transparent",
+  ghost: "text-ink hover:bg-raised border border-transparent",
   danger: "bg-transparent text-danger border border-danger/40 hover:bg-danger-bg",
 };
 
@@ -104,8 +104,8 @@ const TONE: Record<Tone, string> = {
   ok: "bg-mint text-accent ring-1 ring-inset ring-green/25",
   pending: "bg-pending-bg text-pending ring-1 ring-inset ring-pending/25",
   danger: "bg-danger-bg text-danger ring-1 ring-inset ring-danger/25",
-  neutral: "bg-white/[0.04] text-muted ring-1 ring-inset ring-hair",
-  dark: "bg-deep text-accent ring-1 ring-inset ring-green/25",
+  neutral: "bg-raised text-muted ring-1 ring-inset ring-hair",
+  dark: "bg-mint text-accent ring-1 ring-inset ring-green/25",
   info: "bg-info-bg text-info ring-1 ring-inset ring-info/25",
 };
 
@@ -144,7 +144,7 @@ export function StatRow({ children }: { children: ReactNode }) {
 }
 
 export function Notice({ tone = "ok", title, children, icon }: { tone?: "ok" | "pending" | "danger" | "info"; title?: ReactNode; children?: ReactNode; icon?: ReactNode }) {
-  const cls = { ok: "bg-mint/70 text-accent ring-1 ring-inset ring-green/20", pending: "bg-pending-bg text-pending", danger: "bg-danger-bg text-danger", info: "bg-info-bg text-info" }[tone];
+  const cls = { ok: "bg-success-bg text-success ring-1 ring-inset ring-success/20", pending: "bg-pending-bg text-pending", danger: "bg-danger-bg text-danger", info: "bg-info-bg text-info" }[tone];
   const Icon = tone === "danger" || tone === "pending" ? AlertTriangle : tone === "ok" ? CheckCircle2 : Info;
   return (
     <div className={cx("flex gap-3 rounded-xl px-4 py-3 text-sm", cls)} role={tone === "danger" ? "alert" : undefined}>
@@ -181,7 +181,7 @@ export function Loading({ label = "Loading" }: { label?: string }) {
 export function Empty({ icon, title, children, action }: { icon?: ReactNode; title: string; children?: ReactNode; action?: ReactNode }) {
   return (
     <div className="flex flex-col items-center gap-2 px-6 py-12 text-center">
-      {icon && <div className="mb-2 rounded-xl bg-mint p-3 text-accent ring-1 ring-green/25 shadow-[0_0_30px_-6px_rgba(47,213,159,0.5)]">{icon}</div>}
+      {icon && <div className="mb-2 rounded-xl bg-mint p-3 text-accent ring-1 ring-green/25">{icon}</div>}
       <div className="font-semibold">{title}</div>
       {children && <div className="max-w-md text-sm text-muted">{children}</div>}
       {action && <div className="mt-3">{action}</div>}
@@ -202,7 +202,7 @@ export function Tabs<T extends string>({ value, onChange, options, dark }: { val
             "rounded-md border px-3 py-1.5 text-sm font-semibold transition",
             dark
               ? value === o.value ? "border-white/25 bg-white/15 text-white" : "border-transparent text-white/85 hover:text-white"
-              : value === o.value ? "border-green/35 bg-mint text-accent" : "border-transparent text-muted hover:bg-white/5 hover:text-ink",
+              : value === o.value ? "border-green/35 bg-mint text-accent" : "border-transparent text-muted hover:bg-raised hover:text-ink",
           )}
         >
           {o.label}
@@ -233,7 +233,7 @@ export function Table({ children }: { children: ReactNode }) {
 }
 
 export function Th({ children, className }: { children?: ReactNode; className?: string }) {
-  return <th className={cx("th border-b border-hair bg-white/[0.02] px-4 py-3 text-left", className)}>{children}</th>;
+  return <th className={cx("th border-b border-hair bg-field px-4 py-3 text-left", className)}>{children}</th>;
 }
 
 export function Td({ children, className }: { children?: ReactNode; className?: string }) {
@@ -243,8 +243,8 @@ export function Td({ children, className }: { children?: ReactNode; className?: 
 export function Progress({ value, live, dark }: { value: number; live?: boolean; dark?: boolean }) {
   const pct = Math.max(0, Math.min(100, value));
   return (
-    <div className={cx("h-2 w-full overflow-hidden rounded-full", dark ? "bg-white/15" : "bg-white/[0.06]")} role="progressbar" aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100}>
-      <div className={cx("h-full rounded-full transition-all", dark ? "bg-bright" : "bg-gradient-to-r from-green to-bright shadow-[0_0_12px_rgba(111,240,185,0.6)]", live && "progress-live")} style={{ width: `${pct}%` }} />
+    <div className={cx("h-2 w-full overflow-hidden rounded-full", dark ? "bg-white/15" : "bg-ink/[0.08]")} role="progressbar" aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100}>
+      <div className={cx("h-full rounded-full transition-all", dark ? "bg-soft" : "bg-bright", live && "progress-live")} style={{ width: `${pct}%` }} />
     </div>
   );
 }

@@ -44,7 +44,7 @@ function DatasetMenu({ d, onChanged }: { d: Dataset; onChanged: () => void }) {
         <MoreHorizontal className="h-4 w-4" />
       </button>
       {open && (
-        <div className="absolute right-0 z-10 mt-1 w-72 rounded-lg border border-hair bg-raised p-2 shadow-2xl shadow-black/50">
+        <div className="absolute right-0 z-10 mt-1 w-72 rounded-lg border border-hair bg-raised p-2 shadow-xl shadow-[#0b2240]/15">
           {mode === null && (
             <>
               <button onClick={() => setMode("rename")} className="flex w-full items-center gap-2 rounded px-2 py-2 text-left text-sm hover:bg-mint/60"><Pencil className="h-4 w-4" /> Rename</button>
@@ -90,7 +90,7 @@ export default function DatasetsPage() {
         actions={<LinkButton href="/datasets/new" icon={<Plus className="h-4 w-4" />}>New dataset</LinkButton>}
       />
       {hero && (
-        <section className="mb-8 grid items-center gap-6 rounded-lg bg-dark p-6 text-white md:grid-cols-[1fr_minmax(0,520px)] md:p-8">
+        <section className="mb-8 grid items-center gap-6 on-dark rounded-lg bg-dark p-6 text-white md:grid-cols-[1fr_minmax(0,520px)] md:p-8">
           <div>
             <div className="eyebrow text-bright">{hero.job.replay ? "Saved Duke example · replay" : "Latest example"}</div>
             <h2 className="mt-3 text-3xl font-bold leading-tight md:text-[34px]">Same slice.<br />Different scanner setting.</h2>

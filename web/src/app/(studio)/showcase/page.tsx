@@ -53,10 +53,10 @@ function ReaderBars({ readers }: { readers: Reader[] }) {
           </div>
           <div className="mt-1.5 grid grid-cols-[52px_1fr_44px] items-center gap-2 font-mono text-[11px] text-muted">
             <span>before</span>
-            <div className="h-1.5 overflow-hidden rounded-full bg-white/[0.06]"><div className="h-full rounded-full bg-white/35" style={{ width: `${r.before * 100}%` }} /></div>
+            <div className="h-1.5 overflow-hidden rounded-full bg-ink/[0.08]"><div className="h-full rounded-full bg-muted/60" style={{ width: `${r.before * 100}%` }} /></div>
             <span className="text-right">{r.before.toFixed(2)}</span>
             <span>after</span>
-            <div className="h-1.5 overflow-hidden rounded-full bg-white/[0.06]"><div className="h-full rounded-full bg-gradient-to-r from-green to-bright shadow-[0_0_10px_rgba(111,240,185,0.6)]" style={{ width: `${r.after * 100}%` }} /></div>
+            <div className="h-1.5 overflow-hidden rounded-full bg-ink/[0.08]"><div className="h-full rounded-full bg-bright " style={{ width: `${r.after * 100}%` }} /></div>
             <span className="text-right text-accent">{r.after.toFixed(2)}</span>
           </div>
         </div>
@@ -84,8 +84,8 @@ function Detail({ c, onClose, onStep }: { c: Case; onClose: () => void; onStep: 
   }, []);
   // Portal to <body>: an animated (transformed) ancestor would otherwise make "fixed" relative to the page.
   return createPortal(
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-3 backdrop-blur-md md:p-8" role="dialog" aria-modal aria-label={`Case ${c.id}`} onClick={onClose}>
-      <div className="rise relative max-h-full w-full max-w-[1100px] overflow-y-auto rounded-2xl border border-green/20 bg-raised p-5 shadow-[0_40px_120px_-20px_rgba(0,0,0,0.9)] md:p-7" onClick={(e) => e.stopPropagation()}>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0b2240]/60 p-3 backdrop-blur-sm md:p-8" role="dialog" aria-modal aria-label={`Case ${c.id}`} onClick={onClose}>
+      <div className="rise relative max-h-full w-full max-w-[1100px] overflow-y-auto rounded-2xl border border-hair bg-white p-5 shadow-[0_40px_100px_-30px_rgba(11,34,64,0.55)] md:p-7" onClick={(e) => e.stopPropagation()}>
         <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
           <div>
             <div className="eyebrow text-accent">{c.axis === "field_strength" ? "Field strength" : "Manufacturer"} · {c.direction}</div>
@@ -108,7 +108,7 @@ function Detail({ c, onClose, onStep }: { c: Case; onClose: () => void; onStep: 
             <Link href={`/?case=${c.id}#live`} className="btn-primary flex min-h-[42px] items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold">
               <Sparkles className="h-4 w-4" aria-hidden /> Run this edit live
             </Link>
-            <dl className="grid grid-cols-2 gap-x-4 gap-y-3 rounded-xl border border-hair bg-white/[0.02] p-4 text-sm">
+            <dl className="grid grid-cols-2 gap-x-4 gap-y-3 rounded-xl border border-hair bg-field p-4 text-sm">
               <div><dt className="text-muted">Patient</dt><dd className="font-mono">{c.patient}</dd></div>
               <div><dt className="text-muted">Test-split row</dt><dd className="font-mono">{c.test_row}</dd></div>
               <div className="col-span-2"><dt className="text-muted">Preset · seed</dt><dd className="font-mono">{c.preset_id} · {c.seed}</dd></div>
@@ -144,13 +144,13 @@ export default function ShowcasePage() {
                 <div className="mt-4 grid grid-cols-2 gap-4">
                   <div>
                     <div className="text-3xl font-bold">{pct(s.original_cnn.rate)}</div>
-                    <div className="mt-1 text-xs text-white/65">original predictor</div>
-                    <div className="font-mono text-[11px] text-white/45">CI {pct(s.original_cnn.ci_patient[0])}–{pct(s.original_cnn.ci_patient[1])}</div>
+                    <div className="mt-1 text-xs text-muted">original predictor</div>
+                    <div className="font-mono text-[11px] text-muted/80">CI {pct(s.original_cnn.ci_patient[0])}–{pct(s.original_cnn.ci_patient[1])}</div>
                   </div>
                   <div>
                     <div className="text-3xl font-bold text-gradient">{pct(s.independent_majority.rate)}</div>
-                    <div className="mt-1 text-xs text-white/65">independent judges, 2 of 3</div>
-                    <div className="font-mono text-[11px] text-white/45">CI {pct(s.independent_majority.ci_patient[0])}–{pct(s.independent_majority.ci_patient[1])}</div>
+                    <div className="mt-1 text-xs text-muted">independent judges, 2 of 3</div>
+                    <div className="font-mono text-[11px] text-muted/80">CI {pct(s.independent_majority.ci_patient[0])}–{pct(s.independent_majority.ci_patient[1])}</div>
                   </div>
                 </div>
               </Card>
@@ -190,7 +190,7 @@ export default function ShowcasePage() {
           const ind = c.readers.filter((r) => r.independent);
           return (
             <button key={c.id} onClick={() => setOpen(idx)}
-              className="group card relative overflow-hidden rounded-2xl border border-hair p-2 text-left transition duration-300 hover:-translate-y-1 hover:border-green/40 hover:shadow-[0_20px_50px_-20px_rgba(47,213,159,0.45)]">
+              className="group card relative overflow-hidden rounded-2xl border border-hair p-2 text-left transition duration-300 hover:-translate-y-1 hover:border-green/40 hover:shadow-[0_18px_40px_-22px_rgba(15,54,102,0.35)]">
               <div className="relative aspect-square overflow-hidden rounded-xl bg-black">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={c.images.a} alt="" className="absolute inset-0 h-full w-full transition duration-700 group-hover:scale-[1.03]" loading="lazy" />
@@ -206,7 +206,7 @@ export default function ShowcasePage() {
                 </div>
                 <div className="mt-2 flex gap-1" aria-label="Independent judges after the edit">
                   {ind.map((r) => (
-                    <span key={r.id} className={cx("h-1.5 flex-1 rounded-full", r.after >= .5 ? "bg-bright shadow-[0_0_8px_rgba(111,240,185,0.7)]" : "bg-white/10")} />
+                    <span key={r.id} className={cx("h-1.5 flex-1 rounded-full", r.after >= .5 ? "bg-bright" : "bg-ink/10")} />
                   ))}
                 </div>
                 <div className="mt-1.5 font-mono text-[10px] text-muted">{c.patient} · seed {c.seed}</div>

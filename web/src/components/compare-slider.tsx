@@ -58,13 +58,13 @@ export function CompareSlider({
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={source} alt="Source slice" draggable={false} className="absolute inset-0 h-full w-full object-cover" />
         </div>
-        <div className="pointer-events-none absolute inset-y-0 w-px bg-bright shadow-[0_0_14px_2px_rgba(111,240,185,0.75)]" style={{ left: `${pos}%` }}>
-          <div className="absolute left-1/2 top-1/2 flex h-8 w-8 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-bright/70 bg-black/70 font-mono text-[11px] text-bright backdrop-blur">
+        <div className="pointer-events-none absolute inset-y-0 w-px bg-white/90" style={{ left: `${pos}%` }}>
+          <div className="absolute left-1/2 top-1/2 flex h-8 w-8 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-white/70 bg-black/60 font-mono text-[11px] text-white backdrop-blur">
             ⟷
           </div>
         </div>
         <span className="pointer-events-none absolute left-2 top-2 rounded bg-black/60 px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-white/85">source</span>
-        <span className="pointer-events-none absolute right-2 top-2 rounded bg-black/60 px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-accent">{rightLabel}</span>
+        <span className="pointer-events-none absolute right-2 top-2 rounded bg-black/60 px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-soft">{rightLabel}</span>
       </div>
       {showControls && layers.length > 1 && (
         <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -85,7 +85,7 @@ export function CompareSlider({
           {layer === "ssim" && (
             <span className="flex items-center gap-1.5 text-[11px] text-muted">
               kept <i className="h-2.5 w-16 rounded-sm bg-[linear-gradient(90deg,#050d0d,#1a473d,#f29e26,#fff7d9)]" /> changed
-              <span className="text-white/40">(1 − local SSIM)</span>
+              <span className="text-muted">(1 − local SSIM)</span>
             </span>
           )}
         </div>

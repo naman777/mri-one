@@ -13,8 +13,8 @@ type Sweep = {
 };
 
 const S = sweepData as unknown as Sweep;
-const CNN = "#3d8fe6";
-const IND = "#14a876";
+const CNN = "#2a6fdb";
+const IND = "#0e8a5b";
 const AXES: [string, string][] = [["field_strength", "Field strength"], ["manufacturer", "Manufacturer"]];
 const pct = (x: number) => `${Math.round(x * 100)}%`;
 
@@ -51,7 +51,7 @@ function ChartSvg({ pts, sel, onSel, kind, opT, W }: { pts: Point[]; sel: number
         { name: "Original predictor", color: CNN, v: pts.map((p) => p.original_cnn.rate), lo: pts.map((p) => p.original_cnn.ci_patient[0]), hi: pts.map((p) => p.original_cnn.ci_patient[1]) },
         { name: "Independent judges, 2 of 3", color: IND, v: pts.map((p) => p.independent_majority.rate), lo: pts.map((p) => p.independent_majority.ci_patient[0]), hi: pts.map((p) => p.independent_majority.ci_patient[1]) },
       ]
-    : [{ name: "SSIM to source (median)", color: "#c9d6d0", v: pts.map((p) => p.ssim_median), lo: pts.map((p) => p.ssim_q25), hi: pts.map((p) => p.ssim_q75) }];
+    : [{ name: "SSIM to source (median)", color: "#5b6b80", v: pts.map((p) => p.ssim_median), lo: pts.map((p) => p.ssim_q25), hi: pts.map((p) => p.ssim_q75) }];
   const nearest = (clientX: number, el: SVGSVGElement) => {
     const r = el.getBoundingClientRect();
     const t = (((clientX - r.left) / r.width) * W - PL) / (W - PL - PR) * tMax;
@@ -73,31 +73,31 @@ function ChartSvg({ pts, sel, onSel, kind, opT, W }: { pts: Point[]; sel: number
       onPointerDown={(e) => { down.current = true; onSel(nearest(e.clientX, e.currentTarget)); }}>
       {[0, .5, 1].map((v) => (
         <g key={v}>
-          <line x1={PL} x2={W - PR} y1={y(v)} y2={y(v)} stroke="rgba(255,255,255,0.07)" />
-          <text x={PL - 6} y={y(v) + 3.5} textAnchor="end" className="fill-[#8fa49c] font-mono text-[10px]">{kind === "rates" ? pct(v) : v.toFixed(1)}</text>
+          <line x1={PL} x2={W - PR} y1={y(v)} y2={y(v)} stroke="rgba(19,35,58,0.08)" />
+          <text x={PL - 6} y={y(v) + 3.5} textAnchor="end" className="fill-[#536276] font-mono text-[10px]">{kind === "rates" ? pct(v) : v.toFixed(1)}</text>
         </g>
       ))}
       {pts.filter((q, i) => i === 0 || x(q.t) - x(pts[i - 1].t) >= 20 || q.t === p.t).map((q) => (
-        <text key={q.t} x={x(q.t)} y={H - 8} textAnchor="middle" className={`font-mono text-[10px] ${q.t === p.t ? "fill-[#e7f1ec]" : "fill-[#8fa49c]"}`}>{q.t}</text>
+        <text key={q.t} x={x(q.t)} y={H - 8} textAnchor="middle" className={`font-mono text-[10px] ${q.t === p.t ? "fill-[#13233a]" : "fill-[#536276]"}`}>{q.t}</text>
       ))}
-      <line x1={x(opT)} x2={x(opT)} y1={PT} y2={H - PB} stroke="rgba(255,255,255,0.18)" strokeDasharray="3 3" />
+      <line x1={x(opT)} x2={x(opT)} y1={PT} y2={H - PB} stroke="rgba(19,35,58,0.35)" strokeDasharray="3 3" />
       {series.map((s) => <path key={s.name + "b"} d={band(s.lo, s.hi)} fill={s.color} opacity={0.14} />)}
       {series.map((s) => <path key={s.name} d={line(s.v)} fill="none" stroke={s.color} strokeWidth={2} strokeLinejoin="round" />)}
-      <line x1={x(p.t)} x2={x(p.t)} y1={PT} y2={H - PB} stroke="#6ff0b9" strokeWidth={1} opacity={0.7} />
-      {h && hov !== sel && <line x1={x(h.t)} x2={x(h.t)} y1={PT} y2={H - PB} stroke="rgba(255,255,255,0.35)" strokeDasharray="2 3" />}
+      <line x1={x(p.t)} x2={x(p.t)} y1={PT} y2={H - PB} stroke="#13233a" strokeWidth={1} opacity={0.5} />
+      {h && hov !== sel && <line x1={x(h.t)} x2={x(h.t)} y1={PT} y2={H - PB} stroke="rgba(19,35,58,0.3)" strokeDasharray="2 3" />}
       {h && (
         <g pointerEvents="none">
-          <rect x={Math.min(x(h.t) + 8, W - PR - 150)} y={PT} width={150} height={14 + 14 * series.length} rx={6} fill="#0a1114" stroke="rgba(255,255,255,0.15)" />
-          <text x={Math.min(x(h.t) + 8, W - PR - 150) + 8} y={PT + 14} className="fill-[#e7f1ec] font-mono text-[10px]">t = {h.t}{hov !== sel ? " · click to select" : ""}</text>
+          <rect x={Math.min(x(h.t) + 8, W - PR - 150)} y={PT} width={150} height={14 + 14 * series.length} rx={6} fill="#ffffff" stroke="#d9e0e8" />
+          <text x={Math.min(x(h.t) + 8, W - PR - 150) + 8} y={PT + 14} className="fill-[#13233a] font-mono text-[10px]">t = {h.t}{hov !== sel ? " · click to select" : ""}</text>
           {series.map((s, k) => (
-            <text key={s.name + "tt"} x={Math.min(x(h.t) + 8, W - PR - 150) + 8} y={PT + 28 + 14 * k} className="fill-[#c9d6d0] font-mono text-[10px]">
+            <text key={s.name + "tt"} x={Math.min(x(h.t) + 8, W - PR - 150) + 8} y={PT + 28 + 14 * k} className="fill-[#536276] font-mono text-[10px]">
               <tspan fill={s.color}>■ </tspan>{fmt(s.v[hov!])}
             </text>
           ))}
         </g>
       )}
       {series.map((s) => (
-        <circle key={s.name + "m"} cx={x(p.t)} cy={y(s.v[sel])} r={4.5} fill={s.color} stroke="#0a1114" strokeWidth={2} />
+        <circle key={s.name + "m"} cx={x(p.t)} cy={y(s.v[sel])} r={4.5} fill={s.color} stroke="#ffffff" strokeWidth={2} />
       ))}
     </svg>
   );
@@ -125,7 +125,7 @@ export function StrengthExplorer() {
         ))}
       </div>
       <div className="grid gap-6 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
-        <div className="card-glow rounded-3xl border border-green/20 p-4 md:p-5">
+        <div className="card-glow rounded-3xl border border-hair p-4 md:p-5">
           {ex && exF && (
             <>
               <CompareSlider source={ex.source} edit={exF.b} diff={exF.d} editLabel={`edit · t = ${p.t}`} />
@@ -146,7 +146,7 @@ export function StrengthExplorer() {
               <span className="font-mono text-[11px] text-muted">dashed line = the setting we use (t = {S.operating[axis]})</span>
             </span>
             <input type="range" min={0} max={pts.length - 1} value={sel} onChange={(e) => setSel(Number(e.target.value))}
-              className="mt-2 w-full accent-[#2fd59f]" aria-valuetext={`t = ${p.t}`} />
+              className="mt-2 w-full accent-[#1d63c4]" aria-valuetext={`t = ${p.t}`} />
           </label>
 
           <div className="mt-5">

@@ -55,7 +55,7 @@ export default function DetectionDemo() {
                 <MriImage src={`/api/v1/jobs/${data.job.id}/items/${data.item.id}/artifacts/edited_png`} label={`Synthetic · ${fmtTarget(data.item.requested_target)} requested`} />
               </>
             ) : (
-              <><div className="aspect-square rounded bg-white/5" /><div className="aspect-square rounded bg-white/5" /></>
+              <><div className="aspect-square rounded bg-white/10" /><div className="aspect-square rounded bg-white/10" /></>
             )}
           </div>
           <div className="space-y-3">

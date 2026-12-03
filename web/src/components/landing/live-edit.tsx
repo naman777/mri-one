@@ -107,7 +107,7 @@ export function LiveEdit() {
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
       {/* viewer */}
-      <div className="card-glow relative rounded-3xl border border-green/20 p-4 md:p-5">
+      <div className="card-glow relative rounded-3xl border border-hair p-4 md:p-5">
         {status === "done" && result ? (
           <CompareSlider source={result.images.source} edit={result.images.edited} diff={result.images.diff} ssim={result.images.ssim}
             editLabel={`edit · ${target}`} initial={50} />
@@ -118,17 +118,17 @@ export function LiveEdit() {
             {status === "running" && (
               <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/55 backdrop-blur-[2px]">
                 <div className="scan-beam absolute inset-x-0 h-24 bg-gradient-to-b from-transparent via-green/25 to-transparent" />
-                <div className="relative font-mono text-sm text-bright">{wait < 6 ? "Sending the slice to the GPU…" : "Starting a GPU container (the first run can take ~40 s)…"}</div>
+                <div className="relative font-mono text-sm text-soft">{wait < 6 ? "Sending the slice to the GPU…" : "Starting a GPU container (the first run can take ~40 s)…"}</div>
                 <div className="relative mt-2 font-mono text-3xl font-bold text-white tabular-nums">{wait.toFixed(1)} s</div>
               </div>
             )}
             {f && status === "playing" && (
               <>
                 {f.phase === "denoise" && <div className="scan-beam pointer-events-none absolute inset-x-0 h-16 bg-gradient-to-b from-transparent via-green/20 to-transparent" />}
-                <div className="absolute left-3 top-3 rounded-md bg-black/70 px-2 py-1 font-mono text-xs text-bright backdrop-blur">{phaseText(f, target)}</div>
+                <div className="absolute left-3 top-3 rounded-md bg-black/70 px-2 py-1 font-mono text-xs text-soft backdrop-blur">{phaseText(f, target)}</div>
               </>
             )}
-            <div className="absolute inset-x-0 bottom-0 h-1 bg-white/10"><div className="h-full bg-gradient-to-r from-green to-bright transition-[width] duration-100" style={{ width: `${progress * 100}%` }} /></div>
+            <div className="absolute inset-x-0 bottom-0 h-1 bg-white/10"><div className="h-full bg-soft transition-[width] duration-100" style={{ width: `${progress * 100}%` }} /></div>
           </div>
         )}
         <div className="mt-4 flex flex-wrap items-center gap-2">
@@ -152,7 +152,7 @@ export function LiveEdit() {
             <input type="range" min={0} max={seq.length - 1} value={fi}
               onChange={(e) => { window.clearTimeout(timer.current); setStatus("playing"); setFi(Number(e.target.value)); }}
               onPointerUp={() => { if (fi >= seq.length - 1) setStatus("done"); }}
-              className="w-full accent-[#2fd59f]" />
+              className="w-full accent-[#1d63c4]" />
             <span className="mt-1 flex justify-between font-mono text-[10px] uppercase tracking-wider text-muted">
               <span>source</span><span>noise to t = {result.timestep}</span><span>edit</span>
             </span>
@@ -176,7 +176,7 @@ export function LiveEdit() {
           <div className="mt-3 grid grid-cols-8 gap-1.5">
             {CASES.filter((x) => x.direction === dir).map((x) => (
               <button key={x.id} type="button" onClick={() => choose(x.id)} aria-pressed={x.id === c.id} aria-label={`Case ${x.id}`}
-                className={`relative aspect-square overflow-hidden rounded-md ring-1 transition ${x.id === c.id ? "ring-2 ring-bright" : "ring-white/10 opacity-70 hover:opacity-100"}`}>
+                className={`relative aspect-square overflow-hidden rounded-md ring-1 transition ${x.id === c.id ? "ring-2 ring-bright" : "ring-hair opacity-75 hover:opacity-100"}`}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={x.images.a} alt="" className="h-full w-full object-cover" loading="lazy" />
               </button>
@@ -206,12 +206,12 @@ export function LiveEdit() {
                 <div key={r.reader_id} className="grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1 text-sm">
                   <span className="truncate">{r.reader_name}{!r.independent && <span className="text-muted"> · tuned with editor</span>}</span>
                   <span className={`font-mono text-xs ${r.agrees ? "text-accent" : "text-danger"}`}>{r.source_score.toFixed(2)} → {r.edited_score.toFixed(2)}</span>
-                  <div className="col-span-2 h-1.5 overflow-hidden rounded-full bg-white/[0.06]">
-                    <div className={`h-full rounded-full ${r.agrees ? "bg-gradient-to-r from-green to-bright" : "bg-danger/70"}`} style={{ width: `${r.edited_score * 100}%` }} />
+                  <div className="col-span-2 h-1.5 overflow-hidden rounded-full bg-ink/[0.08]">
+                    <div className={`h-full rounded-full ${r.agrees ? "bg-bright" : "bg-danger/70"}`} style={{ width: `${r.edited_score * 100}%` }} />
                   </div>
                 </div>
               ))}
-              <div className="flex flex-wrap gap-x-4 gap-y-1 border-t border-white/10 pt-3 font-mono text-[11px] text-muted">
+              <div className="flex flex-wrap gap-x-4 gap-y-1 border-t border-hair pt-3 font-mono text-[11px] text-muted">
                 <span>SSIM {result.metrics.ssim.toFixed(3)}</span>
                 <span>seed {result.seed}</span>
                 <span>t = {result.timestep}, w = {result.guidance}</span>

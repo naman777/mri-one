@@ -1,28 +1,56 @@
 @import "tailwindcss";
 
-/* MRI-one dark theme: near-black field, emerald/teal light. Token names are kept from the first theme so
-   components read the same; "dark"/"deep" are now the tinted highlight panels, "accent" is the text accent. */
+/* MRI-one light clinical theme: white and cool-grey surfaces, deep navy text, one clinical blue for actions
+   and highlights (in the family of hospital and imaging-vendor palettes: blue on white, WCAG AA text).
+   Token names are kept from the first theme so components read the same: "mint" is the pale blue tint,
+   "green" the mid blue used for tinted borders, "dark"/"deep" the navy panels. Image viewers stay black. */
 :root {
-  --paper: #04080a;
-  --surface: #0a1114;
-  --raised: #0f181b;
-  --field: #060c0e;
-  --ink: #e7f1ec;
-  --muted: #8fa49c;
-  --hair: #1a2a2a;
-  --mint: #0c2620;
-  --bright: #6ff0b9;
-  --accent: #7cf2c6;
-  --green: #2fd59f;
-  --dark: #0a1d18;
-  --deep: #061410;
-  --pending: #f3c46a;
-  --pending-bg: #2a200c;
-  --danger: #ff8f80;
-  --danger-bg: #2c1210;
-  --info: #93c9ff;
-  --info-bg: #0e1c2c;
-  --sidebar: #050a0c;
+  --paper: #f4f6f9;
+  --surface: #ffffff;
+  --raised: #f1f4f8;
+  --field: #f7f9fc;
+  --ink: #13233a;
+  --muted: #536276;
+  --hair: #d9e0e8;
+  --mint: #e8f0fb;
+  --bright: #1d63c4;
+  --accent: #0f4e9a;
+  --green: #3b78cf;
+  --dark: #0f3666;
+  --deep: #0b2240;
+  --soft: #a9c8f2;
+  --pending: #8a5300;
+  --pending-bg: #fdf2dc;
+  --danger: #b42318;
+  --danger-bg: #fdecea;
+  --info: #175cd3;
+  --info-bg: #e9f1fd;
+  --success: #17703f;
+  --success-bg: #e6f4ec;
+  --sidebar: #ffffff;
+}
+
+/* Navy panels: the same tokens, re-pointed for light-on-dark text. */
+.on-dark {
+  --ink: #ffffff;
+  --muted: #b9c7d9;
+  --hair: rgba(255, 255, 255, 0.16);
+  --mint: rgba(255, 255, 255, 0.09);
+  --bright: #9cc2f5;
+  --accent: #a9c8f2;
+  --green: #8db6ee;
+  --raised: rgba(255, 255, 255, 0.06);
+  --field: rgba(255, 255, 255, 0.04);
+  --pending: #f5c96b;
+  --pending-bg: rgba(245, 201, 107, 0.14);
+  --danger: #ffb1a6;
+  --danger-bg: rgba(255, 120, 100, 0.14);
+  color: var(--ink);
+}
+.on-dark .text-gradient {
+  background: linear-gradient(100deg, #ffffff 10%, #a9c8f2 90%);
+  -webkit-background-clip: text;
+  background-clip: text;
 }
 
 @theme inline {
@@ -46,13 +74,16 @@
   --color-info: var(--info);
   --color-info-bg: var(--info-bg);
   --color-sidebar: var(--sidebar);
+  --color-soft: var(--soft);
+  --color-success: var(--success);
+  --color-success-bg: var(--success-bg);
   --font-sans: var(--font-inter), "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
-  --font-display: var(--font-grotesk), var(--font-inter), system-ui, sans-serif;
+  --font-display: var(--font-inter), "Segoe UI", system-ui, sans-serif;
   --font-mono: var(--font-jbmono), ui-monospace, "Cascadia Mono", Consolas, monospace;
 }
 
 html {
-  color-scheme: dark;
+  color-scheme: light;
 }
 
 html,
@@ -66,31 +97,16 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Studio backdrop: two soft glows and a faint grid, fixed behind the content. */
+/* Studio backdrop: plain cool grey with a faint blue wash at the top. */
 .studio-bg {
-  background:
-    radial-gradient(900px 520px at 85% -10%, rgba(47, 213, 159, 0.10), transparent 60%),
-    radial-gradient(700px 480px at 10% 110%, rgba(56, 189, 248, 0.07), transparent 60%),
-    var(--paper);
-}
-.studio-bg::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  background-image:
-    linear-gradient(rgba(124, 242, 198, 0.035) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(124, 242, 198, 0.035) 1px, transparent 1px);
-  background-size: 48px 48px;
-  mask-image: radial-gradient(ellipse at 60% 30%, black 20%, transparent 75%);
-  z-index: 0;
+  background: linear-gradient(180deg, #eaf0f8 0, var(--paper) 320px);
 }
 
 h1,
 h2,
 h3 {
   font-family: var(--font-display);
-  letter-spacing: -0.025em;
+  letter-spacing: -0.02em;
 }
 
 .eyebrow {
@@ -114,7 +130,7 @@ h3 {
 }
 
 ::selection {
-  background: rgba(111, 240, 185, 0.3);
+  background: rgba(29, 99, 196, 0.18);
 }
 
 .mri {
@@ -122,31 +138,34 @@ h3 {
   background: #000;
 }
 
-/* Glass card with a thin light edge at the top. */
+/* Card: white panel, hairline border, soft shadow. */
 .card {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0.01)) , rgba(10, 17, 20, 0.82);
-  backdrop-filter: blur(10px);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 20px 50px -30px rgba(0, 0, 0, 0.8);
+  background: var(--surface);
+  box-shadow: 0 1px 2px rgba(16, 35, 64, 0.05), 0 4px 16px -8px rgba(16, 35, 64, 0.10);
 }
 .card-glow {
-  background:
-    radial-gradient(600px 240px at 0% 0%, rgba(47, 213, 159, 0.18), transparent 70%),
-    linear-gradient(160deg, #0b231c, #06120e 70%);
-  box-shadow: inset 0 1px 0 rgba(124, 242, 198, 0.12), 0 30px 60px -30px rgba(47, 213, 159, 0.25);
+  background: linear-gradient(180deg, #ffffff, #f6f9fd);
+  box-shadow: 0 1px 2px rgba(16, 35, 64, 0.06), 0 18px 40px -24px rgba(15, 54, 102, 0.28);
 }
 
 .btn-primary {
-  background: linear-gradient(180deg, #4be3b0, #23b884);
-  color: #03130d;
-  box-shadow: 0 0 0 1px rgba(124, 242, 198, 0.35), 0 8px 24px -8px rgba(47, 213, 159, 0.55);
+  background: #1d63c4;
+  color: #ffffff;
+  box-shadow: 0 1px 2px rgba(16, 35, 64, 0.2);
 }
 .btn-primary:hover {
-  background: linear-gradient(180deg, #6ff0c4, #2fd59f);
-  box-shadow: 0 0 0 1px rgba(124, 242, 198, 0.5), 0 10px 30px -8px rgba(47, 213, 159, 0.75);
+  background: #1752a6;
+}
+.on-dark .btn-primary {
+  background: #ffffff;
+  color: #0f3666;
+}
+.on-dark .btn-primary:hover {
+  background: #e8f0fb;
 }
 
 .text-gradient {
-  background: linear-gradient(100deg, #e7f1ec 10%, #7cf2c6 55%, #5fd4ff 95%);
+  background: linear-gradient(100deg, #0f3666 0%, #1d63c4 80%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -158,7 +177,7 @@ h3 {
 }
 
 .progress-live {
-  background-image: repeating-linear-gradient(-45deg, rgba(0, 0, 0, 0.22) 0 7px, transparent 7px 14px);
+  background-image: repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.28) 0 7px, transparent 7px 14px);
   animation: stripe 1s linear infinite;
 }
 
@@ -171,8 +190,8 @@ h3 {
 }
 
 @keyframes pulse-dot {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(111, 240, 185, 0.6); }
-  50% { box-shadow: 0 0 0 6px rgba(111, 240, 185, 0); }
+  0%, 100% { box-shadow: 0 0 0 0 rgba(29, 99, 196, 0.45); }
+  50% { box-shadow: 0 0 0 6px rgba(29, 99, 196, 0); }
 }
 .live-dot {
   animation: pulse-dot 2s ease-in-out infinite;

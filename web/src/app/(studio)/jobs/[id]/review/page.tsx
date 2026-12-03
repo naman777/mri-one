@@ -16,7 +16,7 @@ function Viewer({ job, item }: { job: Job; item: JobItem }) {
   const left = `Original · ${fmtSource(item.source)}`;
   const right = `Synthetic · ${fmtTarget(item.requested_target)} requested`;
   return (
-    <div className="overflow-hidden rounded-lg bg-deep text-white">
+    <div className="overflow-hidden on-dark rounded-lg bg-deep text-white">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 px-4 py-2.5">
         <span className="text-sm">{item.filename} · {item.source.patient_key ?? "no patient code"}{item.replay ? " · saved replay" : ""}</span>
         <Tabs dark value={view} onChange={setView} options={[{ value: "side", label: "Side by side" }, { value: "wipe", label: "Wipe" }, { value: "diff", label: "Difference" }]} />
@@ -43,7 +43,7 @@ function Viewer({ job, item }: { job: Job; item: JobItem }) {
           </div>
           <label className="mx-auto mt-3 flex max-w-[420px] items-center gap-3 text-xs">
             <span className="shrink-0">Original</span>
-            <input type="range" min={0} max={100} value={wipe} onChange={(e) => setWipe(Number(e.target.value))} className="w-full accent-[#6ff0b9]" aria-label="Wipe position" />
+            <input type="range" min={0} max={100} value={wipe} onChange={(e) => setWipe(Number(e.target.value))} className="w-full accent-[#1d63c4]" aria-label="Wipe position" />
             <span className="shrink-0">Edited</span>
           </label>
         </div>
@@ -96,7 +96,7 @@ function ExportPanel({ job }: { job: Job }) {
     <Card title="Export dataset" subtitle="A ZIP with lossless arrays, optional PNG previews, items.csv linking each copy to its source, and manifest.json with the plan, model, preset and seeds.">
       {exp?.status === "ready" ? (
         <div className="space-y-2">
-          <a href={`/api/v1/exports/${exp.id}/download`} className="inline-flex min-h-[39px] items-center gap-2 rounded-md bg-dark px-4 text-sm font-semibold text-white hover:bg-deep"><Download className="h-4 w-4" /> Download ZIP · {fmtBytes(exp.byte_count)}</a>
+          <a href={`/api/v1/exports/${exp.id}/download`} className="inline-flex min-h-[39px] items-center gap-2 rounded-md bg-bright px-4 text-sm font-semibold text-white hover:bg-[#1752a6]"><Download className="h-4 w-4" /> Download ZIP · {fmtBytes(exp.byte_count)}</a>
           <p className="break-all font-mono text-xs text-muted">SHA-256 {exp.sha256}</p>
           <button onClick={() => setExp(null)} className="text-sm text-muted underline">Build another export</button>
         </div>
@@ -104,7 +104,7 @@ function ExportPanel({ job }: { job: Job }) {
         <Loading label="Building the export" />
       ) : (
         <div className="space-y-3 text-sm">
-          <label className="flex items-center gap-2"><input type="checkbox" checked={previews} onChange={(e) => setPreviews(e.target.checked)} className="accent-[#6ff0b9]" /> Include PNG previews and difference maps</label>
+          <label className="flex items-center gap-2"><input type="checkbox" checked={previews} onChange={(e) => setPreviews(e.target.checked)} className="accent-[#1d63c4]" /> Include PNG previews and difference maps</label>
           {partial && (
             <Notice tone="pending" title={`This job ended as ${job.status}`}>
               <label className="mt-1 flex items-center gap-2"><input type="checkbox" checked={allowPartial} onChange={(e) => setAllowPartial(e.target.checked)} /> Export the {job.counts.edited + job.counts.passed_through} usable outputs; failed items are listed in items.csv</label>
