@@ -111,7 +111,6 @@ function CaseView({ c }: { c: Case }) {
             <div className="eyebrow mb-1 text-white/60">Edit checks</div>
             <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 text-xs [&_dd]:break-words">
               <dt className="text-white/60">Image similarity</dt><dd>SSIM {c.ssim.toFixed(2)}</dd>
-              <dt className="text-white/60">Reads as 3.0 T</dt><dd>{c.judges_confirm_3t} of 3 independent judges</dd>
               <dt className="text-white/60">Editor</dt><dd className="font-mono">{demo.editor.model.split("@")[0]}</dd>
               <dt className="text-white/60">Preset · seed</dt><dd className="font-mono">{c.preset} · {c.seed}</dd>
               <dt className="text-white/60">Detector</dt><dd className="font-mono">{demo.detector.id}</dd>

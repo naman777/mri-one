@@ -69,8 +69,8 @@ ax[1].imshow(edit, cmap="gray"); ax[1].set_title("edited toward 3.0 T")
 ax[2].imshow(np.abs(edit - orig), cmap="magma"); ax[2].set_title("|difference|")
 for a in ax: a.axis("off")
 for v in item.reader_verdicts:
-    print(f"{v['reader_name']:<38} independent={v['independent']!s:<5} sees target: {v['agrees']}")"""),
-    ("md", """The original predictor was trained on the same split as the editor; the three held-out ResNet-18 readers were not. Treat agreement from the original predictor alone as weak evidence."""),
+    print(f"{v['reader_name']}: {v['source_score']:.1%} → {v['edited_score']:.1%} target probability")"""),
+    ("md", """The original predictor estimates the requested field strength on each slice. The synthetic edits are intended for research."""),
     ("md", "## 6. Run the batch and download"),
     ("code", """job = mr.start_job(plan.id, mode="batch")
 job = mr.wait_for_job(job.id)

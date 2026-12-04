@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   title: { default: "MRI One | Breast MRI research", template: "%s | MRI One" },
   icons: { icon: { url: "/brand/mri-one-mark.svg", type: "image/svg+xml" } },
   description:
-    "Explore scanner-setting edits for breast MRI research. Compare original and synthetic slices, inspect independent reader scores and export reproducible datasets.",
+    "Explore field-strength edits for breast MRI research. Compare source and synthetic slices, inspect predictor scores and export reproducible datasets.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

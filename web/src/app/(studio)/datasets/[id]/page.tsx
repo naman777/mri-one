@@ -57,12 +57,12 @@ export default function InventoryPage() {
 
   const { dataset: d, items, validation: v } = data;
   const current = d.validation_current && v;
-  const byField = [1.5, 3.0].map((f) => {
-    const groups = v?.groups.filter((g) => g.field_strength_t === f) ?? [];
-    return { field: f, patients: groups.reduce((a, g) => a + g.patient_count, 0), slices: groups.reduce((a, g) => a + g.slice_count, 0) };
+  const byField = [1.5, 3.0].map((field) => {
+    const slices = items.filter((item) => item.eligibility === "eligible" && item.metadata.field_strength_t === field);
+    return { field, patients: new Set(slices.map((item) => item.metadata.patient_key).filter(Boolean)).size, slices: slices.length };
   });
   const maxPatients = Math.max(1, ...byField.map((b) => b.patients));
-  const smallest = v?.groups.length ? Math.min(...v.groups.map((g) => g.slice_count)) : 0;
+  const smallest = Math.min(...byField.filter((g) => g.slices > 0).map((g) => g.slices));
   const shown = filter === "all" ? items : items.filter((i) => i.eligibility === filter);
   const issues = v ? Object.entries(v.eligibility_counts).filter(([k]) => k !== "eligible") : [];
 
@@ -71,7 +71,7 @@ export default function InventoryPage() {
       <PageHeader
         eyebrow="Dataset inventory"
         title={d.name}
-        subtitle="See how many patients and slices you have in each scanner group, and which files can be edited."
+        subtitle="See how many patients and slices you have in each field strength, and which files can be edited."
         actions={<>
           <LinkButton kind="secondary" href={`/datasets/new?dataset=${d.id}`} icon={<Upload className="h-4 w-4" />}>Add files</LinkButton>
           <Button kind="secondary" onClick={validate} loading={busy} icon={<RefreshCw className="h-4 w-4" />}>{v ? "Validate again" : "Validate"}</Button>
@@ -81,7 +81,7 @@ export default function InventoryPage() {
       />
       <div className="space-y-5">
         <ErrorNotice error={actionError} />
-        {!v && items.length > 0 && <Notice tone="pending" title="Not validated yet">Validate to count patients per scanner group and flag files that cannot be edited.</Notice>}
+        {!v && items.length > 0 && <Notice tone="pending" title="Not validated yet">Validate to count patients per field strength and flag files that cannot be edited.</Notice>}
         {v && !d.validation_current && <Notice tone="pending" title="Files changed since the last check">Validate again before building a recipe. A plan always uses one validated revision.</Notice>}
         {items.length === 0 && <Notice tone="info" title="This dataset is empty">Add DICOM files, or PNG slices with a CSV.</Notice>}
 
@@ -94,19 +94,18 @@ export default function InventoryPage() {
 
         {v && (
           <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_420px]">
-            <Card pad={false} title="Scanner inventory" subtitle="Eligible slices grouped by field strength and manufacturer. Patients are counted separately from slices."
+            <Card pad={false} title="Field-strength inventory" subtitle="Eligible slices and unique patients at each field strength."
               actions={d.sample ? <Badge tone="ok">Saved sample</Badge> : undefined}>
               <Table>
-                <thead><tr><Th>Field</Th><Th>Manufacturer</Th><Th>Patients</Th><Th>Slices</Th><Th>Status</Th></tr></thead>
+                <thead><tr><Th>Field</Th><Th>Patients</Th><Th>Slices</Th><Th>Status</Th></tr></thead>
                 <tbody>
-                  {v.groups.length === 0 && <tr><Td className="text-muted">No eligible slices yet.</Td></tr>}
-                  {v.groups.map((g) => (
-                    <tr key={`${g.manufacturer}${g.field_strength_t}`}>
-                      <Td className="font-bold">{g.field_strength_t.toFixed(1)} T</Td>
-                      <Td>{g.manufacturer}</Td>
-                      <Td>{g.patient_count}</Td>
-                      <Td>{g.slice_count}</Td>
-                      <Td>{v.groups.length > 1 && g.slice_count === smallest ? <Badge tone="pending">Smallest group</Badge> : <Badge tone="ok">{d.sample ? "In saved cohort" : "Eligible"}</Badge>}</Td>
+                  {byField.every((g) => !g.slices) && <tr><Td className="text-muted">No eligible slices yet.</Td></tr>}
+                  {byField.filter((g) => g.slices > 0).map((g) => (
+                    <tr key={g.field}>
+                      <Td className="font-bold">{g.field.toFixed(1)} T</Td>
+                      <Td>{g.patients}</Td>
+                      <Td>{g.slices}</Td>
+                      <Td>{v.groups.length > 1 && g.slices === smallest ? <Badge tone="pending">Smallest group</Badge> : <Badge tone="ok">{d.sample ? "In saved cohort" : "Eligible"}</Badge>}</Td>
                     </tr>
                   ))}
                 </tbody>
@@ -148,7 +147,7 @@ export default function InventoryPage() {
             {v.missing_patient_keys > 0 && ` ${v.missing_patient_keys} file(s) have no patient code.`}</Notice>
         ))}
 
-        <Card pad={false} title="Files" subtitle="Filter by eligibility. Click a thumbnail to see what the scanner readers make of the source slice.">
+        <Card pad={false} title="Files" subtitle="Filter by eligibility. Click a thumbnail to see the original predictor’s field-strength score.">
           <div className="border-b border-hair px-5 pb-3">
             <Tabs label="Filter by file status" value={filter} onChange={setFilter} options={FILTERS.filter((f) => f === "all" || counts[f]).map((f) => ({ value: f, label: `${LABEL[f]} (${counts[f] ?? 0})` }))} />
           </div>
@@ -165,7 +164,7 @@ export default function InventoryPage() {
                   </Td>
                   <Td><div className="max-w-[220px] truncate font-medium">{it.filename}</div><div className="text-xs text-muted">{it.sha256.slice(0, 10)}</div></Td>
                   <Td>{it.metadata.patient_key ?? <span className="text-muted">no code</span>}<div className="text-xs capitalize text-muted">{it.metadata.split ?? "unspecified"}</div></Td>
-                  <Td>{[it.metadata.manufacturer, it.metadata.field_strength_t != null ? `${it.metadata.field_strength_t} T` : null].filter(Boolean).join(" · ") || <span className="text-muted">unknown</span>}
+                  <Td>{[it.metadata.field_strength_t != null ? `${it.metadata.field_strength_t} T` : null].filter(Boolean).join(" · ") || <span className="text-muted">unknown</span>}
                     <div className="text-xs text-muted">{it.metadata.sequence ?? "sequence unknown"}</div></Td>
                   <Td>{it.metadata.echo_time_ms != null ? `${it.metadata.echo_time_ms} ms` : <span className="text-muted">—</span>}</Td>
                   <Td><StatusBadge status={it.eligibility} />{it.reason_codes.length > 0 && <div className="mt-1 max-w-[240px] text-xs text-muted">{it.reason_codes.map(reasonText).join("; ")}</div>}</Td>
@@ -182,7 +181,7 @@ export default function InventoryPage() {
   );
 }
 
-type ReaderRead = { reader_id: string; reader_name: string; independent: boolean; manufacturer: string; field_strength_t: number; p_siemens: number; p_3t: number };
+type ReaderRead = { reader_id: string; reader_name: string; field_strength_t: number; p_3t: number };
 
 function SlicePreview({ datasetId, item, onClose }: { datasetId: string; item: Item; onClose: () => void }) {
   const { data, error, loading } = useLoad(() => api<{ readers: ReaderRead[] }>(`/datasets/${datasetId}/items/${item.id}/readers`), [item.id]);
@@ -197,22 +196,22 @@ function SlicePreview({ datasetId, item, onClose }: { datasetId: string; item: I
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={`/api/v1/datasets/${datasetId}/items/${item.id}/image?size=384`} alt="Source slice" className="mri aspect-square w-full rounded" />
           <div>
-            <div className="th mb-2 flex items-center gap-1"><Eye className="h-3.5 w-3.5" /> Scanner readers on the source</div>
+            <div className="th mb-2 flex items-center gap-1"><Eye className="h-3.5 w-3.5" /> Field-strength prediction on the source</div>
             {loading ? <Loading label="Reading" /> : error ? <ErrorNotice error={error} /> : (
               <table className="w-full text-sm">
-                <thead><tr className="text-left text-xs text-muted"><th className="py-1">Reader</th><th>Reads</th><th>P(Siemens)</th><th>P(3 T)</th></tr></thead>
+                <thead><tr className="text-left text-xs text-muted"><th className="py-1">Predictor</th><th>Field strength</th><th>P(3 T)</th></tr></thead>
                 <tbody>
                   {data?.readers.map((r) => (
                     <tr key={r.reader_id} className="border-t border-hair/70">
                       <td className="py-1.5">{r.reader_name}</td>
-                      <td>{r.manufacturer} · {r.field_strength_t.toFixed(1)} T</td>
-                      <td>{r.p_siemens.toFixed(2)}</td><td>{r.p_3t.toFixed(2)}</td>
+                      <td>{r.field_strength_t.toFixed(1)} T</td>
+                      <td>{r.p_3t.toFixed(2)}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             )}
-            <p className="mt-3 text-xs text-muted">Header: {item.metadata.manufacturer ?? "?"} · {item.metadata.field_strength_t ?? "?"} T · EchoTime {item.metadata.echo_time_ms ?? "?"} ms. Readers were trained on the Duke collection; on other sites their reads are unverified.</p>
+            <p className="mt-3 text-xs text-muted">Source metadata · {item.metadata.field_strength_t ?? "?"} T · EchoTime {item.metadata.echo_time_ms ?? "?"} ms. The predictor was trained on the Duke collection.</p>
             {item.notes.length > 0 && <ul className="mt-2 list-disc pl-5 text-xs text-muted">{item.notes.map((n, i) => <li key={i}>{n}</li>)}</ul>}
           </div>
         </div>

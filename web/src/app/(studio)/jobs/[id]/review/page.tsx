@@ -124,12 +124,13 @@ export default function ReviewPage() {
   if (!data) return <Frame crumbs={[{ label: "Jobs", href: "/jobs" }, { label: "Review results" }]}><Loading /></Frame>;
   const { job, items, plan } = data;
   const item = edited[Math.min(idx, Math.max(0, edited.length - 1))];
-  const agreeRate = edited.length ? edited.filter((i) => i.metrics && i.metrics.independent_readers_agreeing * 2 > i.metrics.independent_readers_total).length : 0;
+  const scored = edited.filter((i) => i.reader_verdicts.length > 0);
+  const hits = scored.filter((i) => i.reader_verdicts[0].agrees).length;
 
   return (
     <Frame crumbs={[{ label: "Jobs", href: "/jobs" }, { label: job.id, href: `/jobs/${job.id}` }, { label: "Review results" }]}>
       <PageHeader title="Review results"
-        subtitle="Inspect the edits, compare scanner-reader verdicts, and see what the run record contains." />
+        subtitle="Inspect the edits, check the original predictor scores, and see what the run record contains." />
       {ACTIVE.includes(job.status) && <div className="mb-4"><Notice tone="info" title="This job is still running">Results appear as items finish. <a className="underline" href={`/jobs/${job.id}`}>Track progress</a>.</Notice></div>}
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <Tabs label="Job review view" value={tab} onChange={setTab} options={[{ value: "compare", label: "Compare" }, { value: "files", label: `Files (${items.length})` }, { value: "record", label: "Run record" }]} />
@@ -156,12 +157,11 @@ export default function ReviewPage() {
               )}
             </div>
             <div className="space-y-5">
-              <Card title="Scanner checks" subtitle="Models can disagree on the same edited slice.">
+              <Card title="Field-strength prediction">
                 <ReaderTable verdicts={item.reader_verdicts} target={item.requested_target} />
-                <p className="mt-3 text-xs text-muted">The scanner verdicts describe the requested setting. Cancer accuracy and lesion preservation need separate tests.</p>
               </Card>
               <Card title="Across this run">
-                <p className="text-sm"><b>{agreeRate}</b> of {edited.length} edited slices were read as the requested setting by most independent readers.</p>
+                <p className="text-sm"><b>{hits}</b> of {scored.length} scored edits reached the requested field strength according to the original predictor.</p>
                 <p className="mt-1 text-xs text-muted">A small run says little; the paper reports rates with patient-level intervals on the Duke test split.</p>
               </Card>
               {job.mode === "batch" ? <ExportPanel job={job} /> : (

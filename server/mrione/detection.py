@@ -66,7 +66,7 @@ def upload(data: bytes, filename: str, manufacturer: str | None, echo_time_ms: f
 
 
 def ensure_ready() -> None:
-    files = (config.EDITOR_CKPT, config.ECHO_STATS, config.DETECTOR_DIR / "detector_seed0.pt",
+    files = (config.DETECTION_EDITOR_CKPT, config.ECHO_STATS, config.DETECTOR_DIR / "detector_seed0.pt",
              config.DETECTOR_DIR / "detector_seed0.json")
     if not all(path.is_file() for path in files):
         raise ApiError(503, "models_unavailable", "The live detection models are unavailable on this server.")
@@ -105,15 +105,15 @@ async def stream(scan: Scan):
             with demo.edit_slot():
                 emit(dict(type="stage", stage="original"))
                 emit(dict(type="original", result=read_slice(scan.image)))
-                preset = engine.PRESETS[PRESET_ID]
+                preset = engine.DETECTION_PRESET
                 emit(dict(type="stage", stage="editing", timestep=preset["timestep"], guidance=preset["guidance"],
                           seed=scan.seed, source=scan.source))
-                (edited,) = engine.edit_batch([scan.image], [scan.source], TARGET, PRESET_ID, [scan.seed], progress=progress)
+                (edited,) = engine.edit_batch([scan.image], [scan.source], TARGET, PRESET_ID, [scan.seed], progress=progress, detection=True)
                 emit(dict(type="stage", stage="edited"))
                 result = read_slice(edited)
                 metrics = engine.metrics(scan.image, edited)
                 emit(dict(type="completed", result=result, ssim=metrics["ssim"], detector=tumour_detector.DETECTOR_ID,
-                          editor=engine.model_version()))
+                          editor=engine.model_version(detection=True)))
         except RunCancelled:
             pass
         except Exception as exc:

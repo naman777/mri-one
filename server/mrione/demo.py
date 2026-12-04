@@ -32,9 +32,10 @@ RECENT: deque[float] = deque()
 
 @lru_cache(maxsize=1)
 def bundle() -> tuple[dict, dict]:
-    meta = {c["id"]: c for c in json.loads((BUNDLE / "cases.json").read_text(encoding="utf-8"))}
+    meta = {c["id"]: c for c in json.loads((BUNDLE / "cases.json").read_text(encoding="utf-8"))
+            if c["preset_id"] in engine.PRESETS and set(c["target"]) == {"field_strength_t"}}
     with np.load(BUNDLE / "sources.npz", allow_pickle=False) as z:
-        arrays = {k: z[k].astype(np.float32) for k in z.files}
+        arrays = {k: z[k].astype(np.float32) for k in meta}
     return meta, arrays
 
 
@@ -96,7 +97,8 @@ def run(case_id: str, seed: int | None) -> dict:
         raise ApiError(404, "not_found", "No demo slice with that id.")
     c = meta[case_id]
     seed = c["seed"] if seed is None else int(seed)
-    path = CACHE / f"{case_id}_{seed}.json"
+    revision = engine.model_version().rsplit("@", 1)[-1]
+    path = CACHE / f"{case_id}_{c['preset_id']}_{revision}_{seed}.json"
     if path.exists():
         out = json.loads(path.read_text(encoding="utf-8"))
         return dict(out, cached=True)
@@ -104,7 +106,7 @@ def run(case_id: str, seed: int | None) -> dict:
         src = arrays[case_id]
         preset = engine.PRESETS[c["preset_id"]]
         t0 = time.time()
-        backend = "local_gpu" if str(engine.editor().device).startswith("cuda") else "cpu"
+        backend = "cpu"
         if config.MODAL_URL and config.MODAL_SECRET:
             try:
                 edited, trace = _modal(src, c["source"], c["target"], c["preset_id"], seed)
@@ -113,6 +115,8 @@ def run(case_id: str, seed: int | None) -> dict:
                 edited, trace = engine.edit_trace(src, c["source"], c["target"], c["preset_id"], seed)
         else:
             edited, trace = engine.edit_trace(src, c["source"], c["target"], c["preset_id"], seed)
+        if backend != "modal_gpu" and engine.editor().device.type == "cuda":
+            backend = "local_gpu"
         elapsed = round(time.time() - t0, 1)
         verdicts = engine.verdicts(src, edited, c["target"])
         out = dict(

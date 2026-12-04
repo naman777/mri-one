@@ -306,7 +306,6 @@
         "c0": 0.60546875,
         "c1": 0.68359375
       },
-      "judges_confirm_3t": 2,
       "images": {
         "a": "/detection/DET-01_a.png",
         "b": "/detection/DET-01_b.png",
@@ -338,7 +337,6 @@
         "c0": 0.76875,
         "c1": 0.85
       },
-      "judges_confirm_3t": 3,
       "images": {
         "a": "/detection/DET-02_a.png",
         "b": "/detection/DET-02_b.png",
@@ -370,7 +368,6 @@
         "c0": 0.609375,
         "c1": 0.68046875
       },
-      "judges_confirm_3t": 0,
       "images": {
         "a": "/detection/DET-03_a.png",
         "b": "/detection/DET-03_b.png",

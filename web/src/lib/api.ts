@@ -54,7 +54,7 @@ export type Validation = {
   splits: Record<string, { patient_count: number; slice_count: number }>;
 };
 
-export type Target = { field_strength_t: number } | { manufacturer: string };
+export type Target = { field_strength_t: number };
 
 export type Plan = {
   id: string;
@@ -96,7 +96,6 @@ export type Job = {
 export type Verdict = {
   reader_id: string;
   reader_name: string;
-  independent: boolean;
   source_score: number;
   edited_score: number;
   agrees: boolean;
@@ -114,7 +113,7 @@ export type JobItem = {
   reader_verdicts: Verdict[];
   artefacts: string[];
   reason: string | null;
-  metrics: { ssim: number; mean_abs_change: number; independent_readers_agreeing: number; independent_readers_total: number } | null;
+  metrics: { ssim: number; mean_abs_change: number } | null;
   replay: boolean;
   elapsed_s: number | null;
 };
@@ -225,13 +224,12 @@ export const ACTIVE = ["queued", "running", "cancelling"];
 
 export function fmtTarget(t?: Target | null): string {
   if (!t) return "";
-  if ("manufacturer" in t) return t.manufacturer;
   return `${Number(t.field_strength_t).toFixed(1)} T`;
 }
 
 export function fmtSource(m?: Meta): string {
   if (!m) return "";
-  const parts = [m.manufacturer, m.field_strength_t != null ? `${Number(m.field_strength_t).toFixed(1)} T` : undefined];
+  const parts = [m.field_strength_t != null ? `${Number(m.field_strength_t).toFixed(1)} T` : undefined];
   return parts.filter(Boolean).join(" · ");
 }
 

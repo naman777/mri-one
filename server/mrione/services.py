@@ -28,39 +28,32 @@ def _page(rows: list[dict], cursor: str | None, limit: int | None, fmt) -> dict:
 
 
 def target_code(target: dict) -> str:
-    if "manufacturer" in target:
-        return target["manufacturer"].lower()
     return f"{float(target['field_strength_t']):.1f}t".replace(".", "p")
 
 
 def describe_target(target: dict) -> str:
-    if "manufacturer" in target:
-        return target["manufacturer"]
     return f"{float(target['field_strength_t']):.1f} T"
 
 
 def normalise_target(target) -> dict:
-    if not isinstance(target, dict) or len(target) != 1:
-        raise ApiError(422, "validation_error", "Choose exactly one target setting: field_strength_t or manufacturer.")
-    if "field_strength_t" in target:
-        try:
-            v = float(target["field_strength_t"])
-        except (TypeError, ValueError):
-            v = -1
-        if v not in engine.FIELD_STRENGTHS:
-            raise ApiError(422, "validation_error", "field_strength_t must be 1.5 or 3.0.")
-        return {"field_strength_t": v}
-    if "manufacturer" in target:
-        if target["manufacturer"] not in engine.MANUFACTURERS:
-            raise ApiError(422, "validation_error", "manufacturer must be GE or Siemens.")
-        return {"manufacturer": target["manufacturer"]}
-    raise ApiError(422, "validation_error", "Target must set field_strength_t or manufacturer.")
+    if not isinstance(target, dict) or set(target) != {"field_strength_t"}:
+        raise ApiError(422, "validation_error", "Choose a field-strength target of 1.5 T or 3.0 T.")
+    try:
+        value = float(target["field_strength_t"])
+    except (ValueError, TypeError):
+        value = 0
+    if value not in engine.FIELD_STRENGTHS:
+        raise ApiError(422, "validation_error", "field_strength_t must be 1.5 or 3.0.")
+    return {"field_strength_t": value}
 
 
 def matches_target(meta: dict, target: dict) -> bool:
-    if "manufacturer" in target:
-        return meta.get("manufacturer") == target["manufacturer"]
-    return float(meta.get("field_strength_t", -1)) == float(target["field_strength_t"])
+    return float(meta.get("field_strength_t", -1)) == target["field_strength_t"]
+
+
+def check_active_recipe(plan: dict) -> None:
+    if plan["model_version"] != engine.model_version() or plan["configuration"]["preset_id"] not in engine.PRESETS:
+        raise ApiError(409, "stale_plan", "Build a new plan to run the current field-strength editor.")
 
 
 def clean_metadata(raw: dict | None) -> dict:
@@ -371,10 +364,9 @@ def create_plan(ws: str, dataset_id: str, body: dict) -> dict:
     if recipe not in ("augment", "harmonise"):
         raise ApiError(422, "validation_error", "recipe must be augment (add edited copies) or harmonise (use one target setting).")
     target = normalise_target(body.get("target"))
-    axis = "manufacturer" if "manufacturer" in target else "field_strength_t"
-    preset_id = body.get("preset_id") or engine.DEFAULT_PRESET[axis]
-    if preset_id not in engine.PRESETS or engine.PRESETS[preset_id]["axis"] != axis:
-        raise ApiError(422, "validation_error", f"preset_id must be one of the {axis} presets: {engine.DEFAULT_PRESET[axis]}.")
+    preset_id = body.get("preset_id") or engine.DEFAULT_PRESET
+    if preset_id not in engine.PRESETS:
+        raise ApiError(422, "validation_error", f"Use the field-strength preset {engine.DEFAULT_PRESET}.")
     seed = int(body.get("seed", 42))
     if seed < 0:
         raise ApiError(422, "validation_error", "seed must be 0 or more.")
@@ -429,7 +421,7 @@ def create_plan(ws: str, dataset_id: str, body: dict) -> dict:
 
 def get_plan(con, ws: str, plan_id: str) -> dict:
     p = db.one(con, "SELECT * FROM plans WHERE id=?", plan_id)
-    if not p:
+    if not p or set(p["configuration"]["target"]) != {"field_strength_t"}:
         raise ApiError(404, "not_found", "Plan not found.")
     get_dataset(con, ws, p["dataset_id"])
     return p
@@ -483,8 +475,8 @@ def _ts(s: str) -> datetime:
 
 def get_job(con, ws: str, job_id: str) -> dict:
     j = db.one(con, "SELECT * FROM jobs WHERE id=? AND workspace=?", job_id, ws)
-    if not j:
-        raise ApiError(404, "not_found", "Job not found in this workspace.")
+    if not j or not db.one(con, "SELECT id FROM plans WHERE id=? AND json_type(configuration, '$.target.field_strength_t') IS NOT NULL", j["plan_id"]):
+        raise ApiError(404, "not_found", "Field-strength job not found in this workspace.")
     return j
 
 
@@ -507,6 +499,7 @@ def create_job(ws: str, body: dict, source: str = "api") -> dict:
         raise ApiError(422, "validation_error", "mode must be preview or batch.")
     with db.tx() as con:
         p = get_plan(con, ws, body.get("plan_id") or "")
+        check_active_recipe(p)
         d = get_dataset(con, ws, p["dataset_id"])
         if d["revision"] != p["dataset_revision"]:
             raise ApiError(409, "stale_plan", "The dataset changed after this plan was saved. Validate again and create a new plan.",
@@ -569,7 +562,9 @@ def _insert_job_items(con, job_id: str, rows: list[dict], target: dict) -> None:
 
 
 def list_jobs(ws: str, cursor=None, limit=None, dataset_id=None, status=None) -> dict:
-    sql, args = "SELECT * FROM jobs WHERE workspace=?", [ws]
+    sql = ("SELECT * FROM jobs WHERE workspace=? AND plan_id IN "
+           "(SELECT id FROM plans WHERE json_type(configuration, '$.target.field_strength_t') IS NOT NULL)")
+    args = [ws]
     if dataset_id:
         sql, args = sql + " AND dataset_id=?", args + [dataset_id]
     if status:
@@ -587,7 +582,8 @@ def read_job(ws: str, job_id: str) -> dict:
 def job_item_out(r: dict) -> dict:
     return dict(id=r["id"], source_item_id=r["source_item_id"], filename=r.get("filename"), status=r["status"],
                 synthetic=bool(r["synthetic"]), seed=r["seed"], source=r["source"], requested_target=r["requested_target"],
-                reader_verdicts=r["reader_verdicts"], artefacts=r["artefacts"], reason=r["reason"], metrics=r["metrics"],
+                reader_verdicts=engine.original_verdicts(r["reader_verdicts"]), artefacts=r["artefacts"], reason=r["reason"],
+                metrics={k: r["metrics"][k] for k in ("ssim", "mean_abs_change")} if r["metrics"] else None,
                 replay=bool(r["replay"]), elapsed_s=r["elapsed_s"])
 
 
@@ -652,6 +648,7 @@ def retry_job(ws: str, job_id: str) -> dict:
         if active >= config.MAX_ACTIVE_JOBS:
             raise ApiError(429, "queue_full", "Too many jobs are queued or running. Wait or cancel one.")
         p = db.one(con, "SELECT * FROM plans WHERE id=?", j["plan_id"])
+        check_active_recipe(p)
         cfg = p["configuration"]
         edits = [r for r in failed if r["synthetic"]]
         replayable = [r for r in edits if replay.has(r["sha256"], cfg["target"], cfg["preset_id"], r["seed"])]
@@ -690,14 +687,14 @@ def capabilities() -> dict:
         preset_ids=list(engine.PRESETS), presets={k: dict(v) for k, v in engine.PRESETS.items()},
         input_formats=["dicom", "png", "npy"], sequences=["ax t1 (axial T1, pre-contrast)"],
         manufacturers=list(engine.MANUFACTURERS), field_strengths_t=list(engine.FIELD_STRENGTHS),
-        editable_axes=["field_strength_t", "manufacturer"], recipes=["augment", "harmonise"],
-        readers=engine.READERS, preprocessing_version=engine.PREPROCESSING_VERSION,
+        editable_axes=["field_strength_t"], recipes=["augment", "harmonise"],
+        readers=[engine.PREDICTOR], preprocessing_version=engine.PREPROCESSING_VERSION,
         echo_time_ms_training_range=[engine.echo_stats()["min"], engine.echo_stats()["max"]],
         limits=dict(max_upload_mb=config.MAX_UPLOAD_BYTES // (1024 * 1024), max_items_per_dataset=config.MAX_ITEMS_PER_DATASET,
                     max_datasets=config.MAX_DATASETS, max_active_jobs=config.MAX_ACTIVE_JOBS,
                     max_live_edits_per_job=config.MAX_EDITS_GPU if _modal_ready() else config.MAX_EDITS_CPU,
                     gpu_worker=_modal_ready(), public_retention_days=config.RETENTION_DAYS),
-        scope=("Pre-contrast axial T1 breast MRI slices from GE and Siemens at 1.5 T or 3.0 T. One scanner axis per run; "
+        scope=("Pre-contrast axial T1 breast MRI slices from GE and Siemens at 1.5 T or 3.0 T. Field strength is the editable setting; "
                "EchoTime stays at its source value. Outputs are synthetic research images, not for diagnosis."))
 
 

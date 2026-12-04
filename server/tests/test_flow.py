@@ -19,7 +19,7 @@ os.environ["MRIONE_MAX_EDITS_CPU"] = "3"
 
 from fastapi.testclient import TestClient  # noqa: E402
 
-from mrione import api, config, db, imaging, worker  # noqa: E402
+from mrione import api, config, db, engine, imaging, worker  # noqa: E402
 
 H = {"Authorization": "Bearer test-token"}
 RUN_EDITS = os.environ.get("MRIONE_TEST_EDIT", "1") == "1"
@@ -87,6 +87,7 @@ def test_full_flow(client, monkeypatch):
     if not RUN_EDITS:
         # The companion research checkout supplies preprocessing and model code.
         monkeypatch.setattr(imaging, "_preprocess", lambda pixels: pixels)
+        monkeypatch.setattr(engine, "echo_stats", lambda: {"min": 2.0, "max": 20.0})
 
     r = client.post("/v1/datasets", json={"name": "Test set"}, headers={**H, "Idempotency-Key": "k1"})
     assert r.status_code == 201
@@ -124,6 +125,13 @@ def test_full_flow(client, monkeypatch):
     assert ec["duplicate"] == 1 and ec["metadata_missing"] == 1 and ec["split_conflict"] == 2 and ec["unsupported"] == 1
     assert v["eligible_count"] == 3 and v["dataset_revision"] == 8
 
+    retired = client.post(f"/v1/datasets/{ds['id']}/plans", headers=H,
+                          json={"validation_id": v["id"], "recipe": "augment", "target": {"manufacturer": "GE"}})
+    assert retired.status_code == 422
+    caps = client.get("/v1/capabilities", headers=H).json()
+    assert caps["editable_axes"] == ["field_strength_t"] and caps["preset_ids"] == ["fs_t100_w3"]
+    assert [reader["id"] for reader in caps["readers"]] == ["original_cnn"]
+
     plan = client.post(f"/v1/datasets/{ds['id']}/plans", headers=H,
                        json={"validation_id": v["id"], "recipe": "augment", "target": {"field_strength_t": 3.0}}).json()
     assert plan["counts"].get("edit") == 1 and plan["counts"].get("keep_original") == 2, plan
@@ -150,7 +158,7 @@ def test_full_flow(client, monkeypatch):
     assert job["status"] == "succeeded" and job["counts"]["edited"] == 1 and job["counts"]["passed_through"] == 2, job
     items = client.get(f"/v1/jobs/{job['id']}/items", headers=H).json()["items"]
     edited = [i for i in items if i["status"] == "edited"][0]
-    assert len(edited["reader_verdicts"]) == 4 and edited["metrics"]["ssim"] > 0
+    assert len(edited["reader_verdicts"]) == 1 and edited["metrics"]["ssim"] > 0
     for kind in ("original_png", "edited_png", "difference_png"):
         assert client.get(f"/v1/jobs/{job['id']}/items/{edited['id']}/artifacts/{kind}", headers=H).content[:4] == b"\x89PNG"
     arr = np.load(io.BytesIO(client.get(f"/v1/jobs/{job['id']}/items/{edited['id']}/artifacts/edited_npy", headers=H).content))
@@ -248,20 +256,21 @@ def test_edit_cap_keeps_originals_and_batch_reuses_preview(client):
 def test_trace_matches_batch_and_demo_endpoint(client):
     from mrione import demo, engine
     meta, arrays = demo.bundle()
-    c = meta["FS-0299"]
-    img = arrays["FS-0299"]
+    case_id = next(iter(meta))
+    c, img = meta[case_id], arrays[case_id]
     a = engine.edit_batch([img], [c["source"]], c["target"], c["preset_id"], [c["seed"]])[0]
     b, tr = engine.edit_trace(img, c["source"], c["target"], c["preset_id"], c["seed"])
     assert np.abs(a - b).max() == 0  # tracing draws no extra random numbers
     assert len(tr["forward"]) == 8 and tr["t"][0] == 100 and tr["t"][-1] == 0
-    r = client.post("/v1/demo/edits", headers=H, json={"case_id": "FS-0299", "seed": 7})
+    r = client.post("/v1/demo/edits", headers=H, json={"case_id": case_id, "seed": 7})
     assert r.status_code == 200, r.text
     body = r.json()
-    assert body["cached"] is False and len(body["reverse"]) == len(tr["t"]) and body["readers"]
-    again = client.post("/v1/demo/edits", headers=H, json={"case_id": "FS-0299", "seed": 7}).json()
+    assert body["cached"] is False and len(body["reverse"]) == len(tr["t"]) and len(body["readers"]) == 1
+    assert body["readers"][0]["reader_id"] == "original_cnn" and body["guidance"] == 3.0
+    again = client.post("/v1/demo/edits", headers=H, json={"case_id": case_id, "seed": 7}).json()
     assert again["cached"] is True and again["metrics"] == body["metrics"]
     assert client.post("/v1/demo/edits", headers=H, json={"case_id": "nope"}).status_code == 404
-    assert client.post("/v1/demo/edits", json={"case_id": "FS-0299"}).status_code == 401
+    assert client.post("/v1/demo/edits", json={"case_id": case_id}).status_code == 401
 
 
 def test_live_detection_stream(client, monkeypatch):
@@ -275,10 +284,10 @@ def test_live_detection_stream(client, monkeypatch):
         detector_inputs.append(image)
         return next(scores), 0.8, imaging.to_png(image)
 
-    def edit(images, sources, target, preset, seeds, *, progress):
+    def edit(images, sources, target, preset, seeds, *, progress, detection):
         assert len(detector_inputs) == 1 and detector_inputs[0] is images[0] is source.image
         assert sources == [source.source] and target == {"field_strength_t": 3.0}
-        assert preset == "fs_t100_w5" and seeds == [source.seed]
+        assert detection and preset == "fs_t100_w5" and seeds == [source.seed]
         progress(100, np.zeros((128, 128), dtype=np.uint8))
         progress(0, np.ones((128, 128), dtype=np.uint8))
         return [1 - images[0]]

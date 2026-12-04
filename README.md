@@ -2,15 +2,16 @@
 
 MRI-one prepares breast MRI research datasets for training and scanner comparisons. A researcher adds
 de-identified axial T1 slices with their scanner details, MRI-one checks them, and a plan either
-**augments** the training split (keep every original, add edited copies toward another field strength or
-manufacturer) or **harmonises** a set toward one scanner setting. Every edited copy comes with reader verdicts
+**augments** the training split (keep every original, add edited copies toward another field strength)
+or **harmonises** a set toward 1.5 T or 3.0 T. Every edited copy comes with original predictor scores
 and a run record, and the result downloads as a ZIP.
 
 Outputs are synthetic research images, not acquired scans, and not for diagnosis.
 
 The editor is the conditional diffusion model from the Thapar Institute capstone (CPG-328) in
 `../counterfactual-mri-generation`: SDEdit-style partial noising and denoising with classifier-free guidance,
-epoch-110 EMA weights, 128×128 slices. EchoTime is a fixed conditioning input and stays at each source value.
+epoch-10 weights on 128×128 slices at t=100, w=3. Vendor and echo time are fixed source conditions.
+The separate tumour detection demo uses the frozen epoch-110 EMA editor at t=100, w=5 from its own study.
 
 ## Parts
 

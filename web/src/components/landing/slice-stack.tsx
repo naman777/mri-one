@@ -5,7 +5,7 @@ import * as THREE from "three";
 
 /*
  * Landing hero: real Duke axial T1 slices stacked in 3D. A scanner ring sweeps along the stack; each slice it
- * passes turns from the source scan into MRI-one's edit of that slice (requested 3.0 T), then the ring returns
+ * passes turns from the source scan into MRI-one's edit of that slice (requested 1.5 T), then the ring returns
  * and the stack turns back. Images are the service's own saved outputs (public/landing/sNNa.png = source,
  * sNNb.png = edit). The pointer tilts the stack.
  */

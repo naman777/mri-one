@@ -21,7 +21,7 @@ from fastapi import Request
 
 REPO = Path(__file__).resolve().parents[1]
 RESEARCH = Path(os.environ.get("MRIONE_RESEARCH_ROOT", REPO.parent / "counterfactual-mri-generation"))
-CKPT_REL = "checkpoints/diffusion/ax_t1_128_v4/b1_20261016_01/selected_epoch_0110.pt"
+CKPT_REL = "checkpoints/diffusion/ax_t1_128/latest.pt"
 ECHO_REL = "data/processed/ax_t1_128/label_maps/echo_time_stats.json"
 
 image = (

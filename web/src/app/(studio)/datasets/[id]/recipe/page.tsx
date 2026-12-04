@@ -23,7 +23,6 @@ export default function RecipePage() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
   const [recipe, setRecipe] = useState<"augment" | "harmonise">("augment");
-  const [axis, setAxis] = useState<"field_strength_t" | "manufacturer">("field_strength_t");
   const [value, setValue] = useState<string>("3.0");
   const [cap, setCap] = useState<string>("");
   const [seed, setSeed] = useState("42");
@@ -36,7 +35,7 @@ export default function RecipePage() {
   const [itemFilter, setItemFilter] = useState<string>("edit");
 
   const { data: d, error } = useLoad(() => api<Dataset>(`/datasets/${id}`), [id]);
-  const target: Target = axis === "field_strength_t" ? { field_strength_t: Number(value) } : { manufacturer: value };
+  const target: Target = { field_strength_t: Number(value) };
   const configKey = JSON.stringify([recipe, target, cap, seed]);
   const outdated = plan && plan.id && JSON.stringify([plan.configuration.recipe, plan.configuration.target, plan.configuration.max_edits == null ? "" : String(plan.configuration.max_edits), String(plan.configuration.seed)]) !== configKey;
 
@@ -91,7 +90,7 @@ export default function RecipePage() {
 
   const editCandidates = planItems.filter((p) => p.action === "edit" || p.reason === "edit_cap");
   const shownItems = itemFilter === "all" ? planItems : planItems.filter((p) => p.action === itemFilter);
-  const summaryTitle = recipe === "augment" ? `Add ${axis === "field_strength_t" ? `${Number(value).toFixed(1)} T` : value}–style images` : `One target: ${axis === "field_strength_t" ? `${Number(value).toFixed(1)} T` : value}`;
+  const summaryTitle = recipe === "augment" ? `Add ${Number(value).toFixed(1)} T edits` : `Target field strength · ${Number(value).toFixed(1)} T`;
   const keepLabel = recipe === "augment" ? "keep_original" : "pass_through";
   const errCode = (err as ApiError | null)?.code;
 
@@ -112,13 +111,9 @@ export default function RecipePage() {
               <RecipeOption active={recipe === "harmonise"} onClick={() => setRecipe("harmonise")} icon={<Equal className="h-5 w-5" />} title="Use one target setting" text="Create a separate dataset at the chosen setting. Scans already at the target are carried across; every copy links to its source." />
             </div>
             <div className="mt-5 grid gap-4 sm:grid-cols-2">
-              <label className="block"><span className="mb-1.5 block text-sm font-semibold">Setting</span>
-                <select className={inputCls} value={axis} onChange={(e) => { const a = e.target.value as typeof axis; setAxis(a); setValue(a === "field_strength_t" ? "3.0" : "Siemens"); }}>
-                  <option value="field_strength_t">Field strength</option><option value="manufacturer">Manufacturer</option>
-                </select></label>
-              <label className="block"><span className="mb-1.5 block text-sm font-semibold">Requested target</span>
+              <label className="block"><span className="mb-1.5 block text-sm font-semibold">Target field strength</span>
                 <select className={inputCls} value={value} onChange={(e) => setValue(e.target.value)}>
-                  {axis === "field_strength_t" ? <><option value="3.0">3.0 T</option><option value="1.5">1.5 T</option></> : <><option>Siemens</option><option>GE</option></>}
+                  <option value="3.0">3.0 T</option><option value="1.5">1.5 T</option>
                 </select></label>
               <label className="block"><span className="mb-1.5 block text-sm font-semibold">Edit limit (optional)</span>
                 <input className={inputCls} inputMode="numeric" placeholder="No limit" value={cap} onChange={(e) => setCap(e.target.value.replace(/\D/g, ""))} />
@@ -128,9 +123,9 @@ export default function RecipePage() {
                 <span className="mt-1 block text-xs text-muted">Each slice uses seed + its position in the dataset.</span></label>
             </div>
             <ul className="mt-5 space-y-2 text-sm">
-              <li className="flex gap-2"><Check className="h-4 w-4 shrink-0 text-signal" /> Change one setting per run. Keep the original EchoTime.</li>
+              <li className="flex gap-2"><Check className="h-4 w-4 shrink-0 text-signal" /> Keep the original echo time.</li>
               <li className="flex gap-2"><Check className="h-4 w-4 shrink-0 text-signal" /> Keep each source and edited copy in the same patient split{recipe === "augment" ? "; validation and test scans are not edited" : ""}.</li>
-              <li className="flex gap-2"><Check className="h-4 w-4 shrink-0 text-signal" /> {axis === "field_strength_t" ? "Field-strength preset: 100 noise steps, guidance 5." : "Manufacturer preset: 300 noise steps, guidance 5 (slower, larger change)."}</li>
+              <li className="flex gap-2"><Check className="h-4 w-4 shrink-0 text-signal" /> Field-strength preset · starting timestep 100, guidance 3.</li>
             </ul>
             <div className="mt-5 flex flex-wrap items-center gap-3">
               <Button onClick={savePlan} loading={busy === "plan"} disabled={!d.validation_current} icon={<ClipboardList className="h-4 w-4" />}>{plan ? "Save updated plan" : "Review plan"}</Button>
@@ -183,7 +178,7 @@ export default function RecipePage() {
             ) : <p className="mt-4 rounded bg-white/10 p-3 text-sm">Save the plan to see how many slices will be edited, kept and excluded.</p>}
           </Card>
 
-          <Card title="Preview one slice" subtitle="Runs the same editor on one eligible slice. Saved cohort slices replay saved outputs; uploaded slices run live on the server CPU (on the 2-CPU server, about 1 minute per slice for field strength and about 3 minutes for manufacturer; a batch reuses the previewed slice).">
+          <Card title="Preview one slice" subtitle="Edits one eligible slice. A matching saved result is reused when available. The batch can reuse its preview.">
             {!plan || outdated ? <p className="text-sm text-muted">Save the plan first.</p> : !plan.counts.edit && !editCandidates.length ? (
               <Notice tone="pending" title="Nothing to edit">Every eligible slice already matches the target or is held out.</Notice>
             ) : (

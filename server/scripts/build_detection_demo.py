@@ -94,15 +94,12 @@ def main() -> None:
         (OUT_IMG / f"{cid}_s.png").write_bytes(imaging.ssim_png(src, ed))
         (OUT_IMG / f"{cid}_ha.png").write_bytes(heat_png(gradcam(model, src, dev)))
         (OUT_IMG / f"{cid}_hb.png").write_bytes(heat_png(gradcam(model, ed, dev)))
-        verdicts = {v["reader_id"]: v for v in engine.verdicts(src, ed, {"field_strength_t": 3.0})}
-        judges_ok = sum(1 for v in verdicts.values() if v["reader_id"].startswith("heldout") and v["edited_score"] >= 0.5)
         out_cases.append(dict(
             id=cid, patient=r.patient_id, split=r.split, scanner="Siemens", source_field="1.5 T", target_field="3.0 T",
             preset="fs_t100_w5", seed=42 + int(r.row), ssim=round(float(r.ssim_target), 3),
             scores=dict(original=float(r.p_original), target=float(r.p_target),
                         replay=float(r.p_replay), histmatch=float(r.p_histmatch)),
             box=dict(r0=r.box128_r0 / 128, r1=r.box128_r1 / 128, c0=r.box128_c0 / 128, c1=r.box128_c1 / 128),
-            judges_confirm_3t=judges_ok,
             images={x: f"/detection/{cid}_{x}.png" for x in ("a", "b", "d", "s", "ha", "hb")}))
 
     data = dict(
@@ -110,7 +107,7 @@ def main() -> None:
                       train_patients=det_meta["train_patients"], train_slices=det_meta["train_slices"],
                       train_tumour_slices=det_meta["train_tumour_slices"], val_auc=det_meta["best_val_auc"],
                       threshold=det_meta["threshold"], threshold_rule=det_meta["threshold_rule"]),
-        editor=dict(model=engine.model_version(), preset="fs_t100_w5"),
+        editor=dict(model=engine.model_version(detection=True), preset="fs_t100_w5"),
         summary=summary, cases=out_cases)
     OUT_JSON.write_text(json.dumps(data, indent=2))
     print(f"wrote {len(out_cases)} cases -> {OUT_JSON}")

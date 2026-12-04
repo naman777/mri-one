@@ -1,802 +1,114 @@
 {
- "model_version": "mrione-duke-axt1-128-ep110-ema@4a458821c9dc",
- "guidance": 5.0,
- "ts": [
-  25,
-  50,
-  100,
-  150,
-  200,
-  300,
-  400,
-  500
- ],
- "operating": {
-  "field_strength": 100,
-  "manufacturer": 300
- },
- "bootstrap": {
-  "resamples": 10000,
-  "seed": 42
- },
- "set": "100 test slices chosen by the paper's evaluation rule (select_diverse_examples, seed 42; at most 10 per patient, all 16 test patients), seed 42 + index",
- "slices": 100,
- "patients": 16,
- "axes": {
-  "field_strength": [
-   {
-    "t": 25,
-    "n": 100,
-    "ssim_median": 0.8803,
-    "ssim_q25": 0.8624,
-    "ssim_q75": 0.8999,
-    "mean_abs_change_median": 0.0159,
-    "original_cnn": {
-     "rate": 0.89,
-     "k": 89,
-     "n": 100,
-     "ci_slice": [
-      0.82,
-      0.95
-     ],
-     "ci_patient": [
-      0.734,
-      0.9902
-     ]
+  "count": 25,
+  "caseId": "FS-P093",
+  "direction": "3.0 T → 1.5 T",
+  "seed": 135,
+  "source": "/sweep/FS-P093_a.png",
+  "frames": [
+    {
+      "t": 50,
+      "w": 1,
+      "ssim": 0.8485386848091337,
+      "mad": 0.01957004837691784,
+      "gain": 0.24808960726306722,
+      "hits": 6,
+      "seconds": 2.1682171058654784,
+      "example": {
+        "ssim": 0.8457,
+        "probability": 1.1536734746186994e-05,
+        "edit": "/sweep/FS-P093_t50_w1_b.png",
+        "diff": "/sweep/FS-P093_t50_w1_d.png"
+      }
     },
-    "independent_majority": {
-     "rate": 0.02,
-     "k": 2,
-     "n": 100,
-     "ci_slice": [
-      0.0,
-      0.05
-     ],
-     "ci_patient": [
-      0.0,
-      0.0533
-     ]
-    }
-   },
-   {
-    "t": 50,
-    "n": 100,
-    "ssim_median": 0.8136,
-    "ssim_q25": 0.7951,
-    "ssim_q75": 0.8458,
-    "mean_abs_change_median": 0.0217,
-    "original_cnn": {
-     "rate": 1.0,
-     "k": 100,
-     "n": 100,
-     "ci_slice": [
-      1.0,
-      1.0
-     ],
-     "ci_patient": [
-      1.0,
-      1.0
-     ]
+    {
+      "t": 50,
+      "w": 3,
+      "ssim": 0.8373900675740952,
+      "mad": 0.019950639009475708,
+      "gain": 0.6381887195540542,
+      "hits": 16,
+      "seconds": 3.5257668399810793,
+      "example": {
+        "ssim": 0.8396,
+        "probability": 0.40440553426742554,
+        "edit": "/sweep/FS-P093_t50_w3_b.png",
+        "diff": "/sweep/FS-P093_t50_w3_d.png"
+      }
     },
-    "independent_majority": {
-     "rate": 0.06,
-     "k": 6,
-     "n": 100,
-     "ci_slice": [
-      0.02,
-      0.11
-     ],
-     "ci_patient": [
-      0.0,
-      0.1455
-     ]
-    }
-   },
-   {
-    "t": 100,
-    "n": 100,
-    "ssim_median": 0.7294,
-    "ssim_q25": 0.7028,
-    "ssim_q75": 0.7702,
-    "mean_abs_change_median": 0.0301,
-    "original_cnn": {
-     "rate": 1.0,
-     "k": 100,
-     "n": 100,
-     "ci_slice": [
-      1.0,
-      1.0
-     ],
-     "ci_patient": [
-      1.0,
-      1.0
-     ]
+    {
+      "t": 50,
+      "w": 5,
+      "ssim": 0.8161732879138135,
+      "mad": 0.020910266116261483,
+      "gain": 0.7979349071909013,
+      "hits": 20,
+      "seconds": 3.5935863399505616,
+      "example": {
+        "ssim": 0.8275,
+        "probability": 0.999830961227417,
+        "edit": "/sweep/FS-P093_t50_w5_b.png",
+        "diff": "/sweep/FS-P093_t50_w5_d.png"
+      }
     },
-    "independent_majority": {
-     "rate": 0.37,
-     "k": 37,
-     "n": 100,
-     "ci_slice": [
-      0.28,
-      0.47
-     ],
-     "ci_patient": [
-      0.2264,
-      0.5321
-     ]
-    }
-   },
-   {
-    "t": 150,
-    "n": 100,
-    "ssim_median": 0.6694,
-    "ssim_q25": 0.639,
-    "ssim_q75": 0.709,
-    "mean_abs_change_median": 0.0357,
-    "original_cnn": {
-     "rate": 1.0,
-     "k": 100,
-     "n": 100,
-     "ci_slice": [
-      1.0,
-      1.0
-     ],
-     "ci_patient": [
-      1.0,
-      1.0
-     ]
+    {
+      "t": 100,
+      "w": 3,
+      "ssim": 0.7647741390740748,
+      "mad": 0.026211680248379707,
+      "gain": 0.7373875721175495,
+      "hits": 18,
+      "seconds": 6.977840585708618,
+      "example": {
+        "ssim": 0.7914942702896332,
+        "probability": 0.9996716976165771,
+        "edit": "/sweep/FS-P093_t100_w3_b.png",
+        "diff": "/sweep/FS-P093_t100_w3_d.png"
+      }
     },
-    "independent_majority": {
-     "rate": 0.67,
-     "k": 67,
-     "n": 100,
-     "ci_slice": [
-      0.57,
-      0.76
-     ],
-     "ci_patient": [
-      0.52,
-      0.7981
-     ]
-    }
-   },
-   {
-    "t": 200,
-    "n": 100,
-    "ssim_median": 0.6218,
-    "ssim_q25": 0.5917,
-    "ssim_q75": 0.668,
-    "mean_abs_change_median": 0.0418,
-    "original_cnn": {
-     "rate": 1.0,
-     "k": 100,
-     "n": 100,
-     "ci_slice": [
-      1.0,
-      1.0
-     ],
-     "ci_patient": [
-      1.0,
-      1.0
-     ]
+    {
+      "t": 100,
+      "w": 5,
+      "ssim": 0.7371748810804876,
+      "mad": 0.027736205756664276,
+      "gain": 0.9549773593809726,
+      "hits": 24,
+      "seconds": 6.933135986328125,
+      "example": {
+        "ssim": 0.7777,
+        "probability": 0.9999995231628418,
+        "edit": "/sweep/FS-P093_t100_w5_b.png",
+        "diff": "/sweep/FS-P093_t100_w5_d.png"
+      }
     },
-    "independent_majority": {
-     "rate": 0.81,
-     "k": 81,
-     "n": 100,
-     "ci_slice": [
-      0.73,
-      0.88
-     ],
-     "ci_patient": [
-      0.6596,
-      0.9307
-     ]
-    }
-   },
-   {
-    "t": 300,
-    "n": 100,
-    "ssim_median": 0.5413,
-    "ssim_q25": 0.507,
-    "ssim_q75": 0.5858,
-    "mean_abs_change_median": 0.0542,
-    "original_cnn": {
-     "rate": 1.0,
-     "k": 100,
-     "n": 100,
-     "ci_slice": [
-      1.0,
-      1.0
-     ],
-     "ci_patient": [
-      1.0,
-      1.0
-     ]
+    {
+      "t": 200,
+      "w": 5,
+      "ssim": 0.6449628743723186,
+      "mad": 0.03770133957266807,
+      "gain": 0.9893779928054931,
+      "hits": 25,
+      "seconds": 14.450581216812134,
+      "example": {
+        "ssim": 0.6992,
+        "probability": 0.9999991655349731,
+        "edit": "/sweep/FS-P093_t200_w5_b.png",
+        "diff": "/sweep/FS-P093_t200_w5_d.png"
+      }
     },
-    "independent_majority": {
-     "rate": 0.94,
-     "k": 94,
-     "n": 100,
-     "ci_slice": [
-      0.89,
-      0.98
-     ],
-     "ci_patient": [
-      0.8588,
-      1.0
-     ]
+    {
+      "t": 300,
+      "w": 5,
+      "ssim": 0.5793524283361335,
+      "mad": 0.04704285606741905,
+      "gain": 0.9558092052307251,
+      "hits": 24,
+      "seconds": 20.68319344520569,
+      "example": {
+        "ssim": 0.6189,
+        "probability": 0.999997615814209,
+        "edit": "/sweep/FS-P093_t300_w5_b.png",
+        "diff": "/sweep/FS-P093_t300_w5_d.png"
+      }
     }
-   },
-   {
-    "t": 400,
-    "n": 100,
-    "ssim_median": 0.4758,
-    "ssim_q25": 0.4272,
-    "ssim_q75": 0.5208,
-    "mean_abs_change_median": 0.067,
-    "original_cnn": {
-     "rate": 1.0,
-     "k": 100,
-     "n": 100,
-     "ci_slice": [
-      1.0,
-      1.0
-     ],
-     "ci_patient": [
-      1.0,
-      1.0
-     ]
-    },
-    "independent_majority": {
-     "rate": 0.94,
-     "k": 94,
-     "n": 100,
-     "ci_slice": [
-      0.89,
-      0.98
-     ],
-     "ci_patient": [
-      0.8571,
-      1.0
-     ]
-    }
-   },
-   {
-    "t": 500,
-    "n": 100,
-    "ssim_median": 0.4169,
-    "ssim_q25": 0.3421,
-    "ssim_q75": 0.4714,
-    "mean_abs_change_median": 0.0824,
-    "original_cnn": {
-     "rate": 1.0,
-     "k": 100,
-     "n": 100,
-     "ci_slice": [
-      1.0,
-      1.0
-     ],
-     "ci_patient": [
-      1.0,
-      1.0
-     ]
-    },
-    "independent_majority": {
-     "rate": 0.99,
-     "k": 99,
-     "n": 100,
-     "ci_slice": [
-      0.97,
-      1.0
-     ],
-     "ci_patient": [
-      0.9655,
-      1.0
-     ]
-    }
-   }
-  ],
-  "manufacturer": [
-   {
-    "t": 25,
-    "n": 100,
-    "ssim_median": 0.8768,
-    "ssim_q25": 0.8609,
-    "ssim_q75": 0.8981,
-    "mean_abs_change_median": 0.0167,
-    "original_cnn": {
-     "rate": 0.0,
-     "k": 0,
-     "n": 100,
-     "ci_slice": [
-      0.0,
-      0.0
-     ],
-     "ci_patient": [
-      0.0,
-      0.0
-     ]
-    },
-    "independent_majority": {
-     "rate": 0.02,
-     "k": 2,
-     "n": 100,
-     "ci_slice": [
-      0.0,
-      0.05
-     ],
-     "ci_patient": [
-      0.0,
-      0.0459
-     ]
-    }
-   },
-   {
-    "t": 50,
-    "n": 100,
-    "ssim_median": 0.8006,
-    "ssim_q25": 0.78,
-    "ssim_q75": 0.8406,
-    "mean_abs_change_median": 0.0236,
-    "original_cnn": {
-     "rate": 0.0,
-     "k": 0,
-     "n": 100,
-     "ci_slice": [
-      0.0,
-      0.0
-     ],
-     "ci_patient": [
-      0.0,
-      0.0
-     ]
-    },
-    "independent_majority": {
-     "rate": 0.04,
-     "k": 4,
-     "n": 100,
-     "ci_slice": [
-      0.01,
-      0.08
-     ],
-     "ci_patient": [
-      0.0,
-      0.0865
-     ]
-    }
-   },
-   {
-    "t": 100,
-    "n": 100,
-    "ssim_median": 0.7048,
-    "ssim_q25": 0.6715,
-    "ssim_q75": 0.7647,
-    "mean_abs_change_median": 0.0335,
-    "original_cnn": {
-     "rate": 0.0,
-     "k": 0,
-     "n": 100,
-     "ci_slice": [
-      0.0,
-      0.0
-     ],
-     "ci_patient": [
-      0.0,
-      0.0
-     ]
-    },
-    "independent_majority": {
-     "rate": 0.05,
-     "k": 5,
-     "n": 100,
-     "ci_slice": [
-      0.01,
-      0.1
-     ],
-     "ci_patient": [
-      0.0,
-      0.1143
-     ]
-    }
-   },
-   {
-    "t": 150,
-    "n": 100,
-    "ssim_median": 0.6376,
-    "ssim_q25": 0.6042,
-    "ssim_q75": 0.7127,
-    "mean_abs_change_median": 0.0415,
-    "original_cnn": {
-     "rate": 0.05,
-     "k": 5,
-     "n": 100,
-     "ci_slice": [
-      0.01,
-      0.1
-     ],
-     "ci_patient": [
-      0.0,
-      0.1562
-     ]
-    },
-    "independent_majority": {
-     "rate": 0.03,
-     "k": 3,
-     "n": 100,
-     "ci_slice": [
-      0.0,
-      0.07
-     ],
-     "ci_patient": [
-      0.0,
-      0.0784
-     ]
-    }
-   },
-   {
-    "t": 200,
-    "n": 100,
-    "ssim_median": 0.586,
-    "ssim_q25": 0.5444,
-    "ssim_q75": 0.6743,
-    "mean_abs_change_median": 0.0488,
-    "original_cnn": {
-     "rate": 0.11,
-     "k": 11,
-     "n": 100,
-     "ci_slice": [
-      0.05,
-      0.17
-     ],
-     "ci_patient": [
-      0.0171,
-      0.2381
-     ]
-    },
-    "independent_majority": {
-     "rate": 0.04,
-     "k": 4,
-     "n": 100,
-     "ci_slice": [
-      0.01,
-      0.08
-     ],
-     "ci_patient": [
-      0.0093,
-      0.0805
-     ]
-    }
-   },
-   {
-    "t": 300,
-    "n": 100,
-    "ssim_median": 0.4812,
-    "ssim_q25": 0.4249,
-    "ssim_q75": 0.5968,
-    "mean_abs_change_median": 0.0643,
-    "original_cnn": {
-     "rate": 0.26,
-     "k": 26,
-     "n": 100,
-     "ci_slice": [
-      0.18,
-      0.35
-     ],
-     "ci_patient": [
-      0.1124,
-      0.4457
-     ]
-    },
-    "independent_majority": {
-     "rate": 0.19,
-     "k": 19,
-     "n": 100,
-     "ci_slice": [
-      0.12,
-      0.27
-     ],
-     "ci_patient": [
-      0.1121,
-      0.2826
-     ]
-    }
-   },
-   {
-    "t": 400,
-    "n": 100,
-    "ssim_median": 0.3286,
-    "ssim_q25": 0.2701,
-    "ssim_q75": 0.4025,
-    "mean_abs_change_median": 0.0932,
-    "original_cnn": {
-     "rate": 0.7,
-     "k": 70,
-     "n": 100,
-     "ci_slice": [
-      0.61,
-      0.79
-     ],
-     "ci_patient": [
-      0.6,
-      0.7959
-     ]
-    },
-    "independent_majority": {
-     "rate": 0.5,
-     "k": 50,
-     "n": 100,
-     "ci_slice": [
-      0.4,
-      0.6
-     ],
-     "ci_patient": [
-      0.404,
-      0.6
-     ]
-    }
-   },
-   {
-    "t": 500,
-    "n": 100,
-    "ssim_median": 0.2146,
-    "ssim_q25": 0.1787,
-    "ssim_q75": 0.2515,
-    "mean_abs_change_median": 0.1287,
-    "original_cnn": {
-     "rate": 1.0,
-     "k": 100,
-     "n": 100,
-     "ci_slice": [
-      1.0,
-      1.0
-     ],
-     "ci_patient": [
-      1.0,
-      1.0
-     ]
-    },
-    "independent_majority": {
-     "rate": 0.83,
-     "k": 83,
-     "n": 100,
-     "ci_slice": [
-      0.75,
-      0.9
-     ],
-     "ci_patient": [
-      0.7412,
-      0.9091
-     ]
-    }
-   }
   ]
- },
- "examples": {
-  "field_strength": {
-   "case_id": "FS-0299",
-   "direction": "1.5 T \u2192 3.0 T",
-   "seed": 341,
-   "source": "/showcase/FS-0299_a.png",
-   "frames": [
-    {
-     "t": 25,
-     "ssim": 0.8809,
-     "mean_abs_change": 0.0153,
-     "original_cnn": 1.0,
-     "independent": [
-      0.0,
-      0.0,
-      0.001
-     ],
-     "b": "/sweep/FS-0299_t25_b.png",
-     "d": "/sweep/FS-0299_t25_d.png"
-    },
-    {
-     "t": 50,
-     "ssim": 0.8262,
-     "mean_abs_change": 0.0207,
-     "original_cnn": 1.0,
-     "independent": [
-      0.009,
-      0.018,
-      0.109
-     ],
-     "b": "/sweep/FS-0299_t50_b.png",
-     "d": "/sweep/FS-0299_t50_d.png"
-    },
-    {
-     "t": 100,
-     "ssim": 0.7648,
-     "mean_abs_change": 0.0279,
-     "original_cnn": 1.0,
-     "independent": [
-      0.998,
-      0.999,
-      0.997
-     ],
-     "b": "/sweep/FS-0299_t100_b.png",
-     "d": "/sweep/FS-0299_t100_d.png"
-    },
-    {
-     "t": 150,
-     "ssim": 0.7189,
-     "mean_abs_change": 0.035,
-     "original_cnn": 1.0,
-     "independent": [
-      1.0,
-      1.0,
-      1.0
-     ],
-     "b": "/sweep/FS-0299_t150_b.png",
-     "d": "/sweep/FS-0299_t150_d.png"
-    },
-    {
-     "t": 200,
-     "ssim": 0.6587,
-     "mean_abs_change": 0.0429,
-     "original_cnn": 1.0,
-     "independent": [
-      1.0,
-      1.0,
-      1.0
-     ],
-     "b": "/sweep/FS-0299_t200_b.png",
-     "d": "/sweep/FS-0299_t200_d.png"
-    },
-    {
-     "t": 300,
-     "ssim": 0.5777,
-     "mean_abs_change": 0.0561,
-     "original_cnn": 1.0,
-     "independent": [
-      1.0,
-      1.0,
-      1.0
-     ],
-     "b": "/sweep/FS-0299_t300_b.png",
-     "d": "/sweep/FS-0299_t300_d.png"
-    },
-    {
-     "t": 400,
-     "ssim": 0.5034,
-     "mean_abs_change": 0.0708,
-     "original_cnn": 1.0,
-     "independent": [
-      1.0,
-      1.0,
-      1.0
-     ],
-     "b": "/sweep/FS-0299_t400_b.png",
-     "d": "/sweep/FS-0299_t400_d.png"
-    },
-    {
-     "t": 500,
-     "ssim": 0.4628,
-     "mean_abs_change": 0.0821,
-     "original_cnn": 1.0,
-     "independent": [
-      1.0,
-      1.0,
-      1.0
-     ],
-     "b": "/sweep/FS-0299_t500_b.png",
-     "d": "/sweep/FS-0299_t500_d.png"
-    }
-   ]
-  },
-  "manufacturer": {
-   "case_id": "MF-0859",
-   "direction": "GE \u2192 Siemens",
-   "seed": 901,
-   "source": "/showcase/MF-0859_a.png",
-   "frames": [
-    {
-     "t": 25,
-     "ssim": 0.8876,
-     "mean_abs_change": 0.0164,
-     "original_cnn": 0.0,
-     "independent": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "b": "/sweep/MF-0859_t25_b.png",
-     "d": "/sweep/MF-0859_t25_d.png"
-    },
-    {
-     "t": 50,
-     "ssim": 0.8114,
-     "mean_abs_change": 0.024,
-     "original_cnn": 0.0,
-     "independent": [
-      0.0,
-      0.002,
-      0.0
-     ],
-     "b": "/sweep/MF-0859_t50_b.png",
-     "d": "/sweep/MF-0859_t50_d.png"
-    },
-    {
-     "t": 100,
-     "ssim": 0.6991,
-     "mean_abs_change": 0.0361,
-     "original_cnn": 0.0,
-     "independent": [
-      0.024,
-      0.101,
-      0.263
-     ],
-     "b": "/sweep/MF-0859_t100_b.png",
-     "d": "/sweep/MF-0859_t100_d.png"
-    },
-    {
-     "t": 150,
-     "ssim": 0.6242,
-     "mean_abs_change": 0.0466,
-     "original_cnn": 0.0,
-     "independent": [
-      0.024,
-      0.21,
-      0.173
-     ],
-     "b": "/sweep/MF-0859_t150_b.png",
-     "d": "/sweep/MF-0859_t150_d.png"
-    },
-    {
-     "t": 200,
-     "ssim": 0.5773,
-     "mean_abs_change": 0.0549,
-     "original_cnn": 0.001,
-     "independent": [
-      0.305,
-      0.526,
-      0.455
-     ],
-     "b": "/sweep/MF-0859_t200_b.png",
-     "d": "/sweep/MF-0859_t200_d.png"
-    },
-    {
-     "t": 300,
-     "ssim": 0.4627,
-     "mean_abs_change": 0.0751,
-     "original_cnn": 0.89,
-     "independent": [
-      0.997,
-      0.994,
-      0.704
-     ],
-     "b": "/sweep/MF-0859_t300_b.png",
-     "d": "/sweep/MF-0859_t300_d.png"
-    },
-    {
-     "t": 400,
-     "ssim": 0.3535,
-     "mean_abs_change": 0.1024,
-     "original_cnn": 1.0,
-     "independent": [
-      1.0,
-      1.0,
-      1.0
-     ],
-     "b": "/sweep/MF-0859_t400_b.png",
-     "d": "/sweep/MF-0859_t400_d.png"
-    },
-    {
-     "t": 500,
-     "ssim": 0.2786,
-     "mean_abs_change": 0.1301,
-     "original_cnn": 1.0,
-     "independent": [
-      0.999,
-      0.982,
-      0.971
-     ],
-     "b": "/sweep/MF-0859_t500_b.png",
-     "d": "/sweep/MF-0859_t500_d.png"
-    }
-   ]
-  }
- },
- "compute": "Modal T4 GPUs (modal/sweep_editor.py)"
 }

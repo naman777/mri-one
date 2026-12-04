@@ -1,18 +1,17 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowDown, ArrowRight, Database, FileArchive, ScanLine, ScanSearch, Terminal, Upload } from "lucide-react";
+import { ArrowRight, Database, FileArchive, ScanLine, ScanSearch, Terminal, Upload } from "lucide-react";
 import { Brand } from "@/components/brand";
 import { CompareSlider } from "@/components/compare-slider";
 import { Hero } from "@/components/landing/hero";
 import { LiveEdit } from "@/components/landing/live-edit";
 import { StrengthExplorer } from "@/components/landing/strength-explorer";
-import overview from "@/data/showcase-summary.json";
+import { Evidence } from "@/components/landing/evidence";
 import cases from "@/data/showcase-cases.json";
 
 export const metadata: Metadata = { title: { absolute: "MRI One | Scanner shift in breast MRI" } };
 
-const example = cases.find((c) => c.axis === "field_strength") ?? cases[0];
-const pct = (n: number) => `${Math.round(n * 100)}%`;
+const example = cases[0];
 
 const destinations = [
   { href: "/datasets", icon: Database, label: "Dataset lab", detail: "Import slices and plan a batch" },
@@ -22,7 +21,7 @@ const destinations = [
 
 const workflow = [
   { icon: Upload, heading: "Import and validate", body: "Add de-identified DICOM, PNG or NumPy slices with scanner metadata. Check for unsupported sequences, duplicates and patient split conflicts." },
-  { icon: ScanLine, heading: "Preview a scanner edit", body: "Choose a field strength or manufacturer. The editor partially noises the image and denoises it under the requested setting. Echo time stays at the source value." },
+  { icon: ScanLine, heading: "Preview a scanner edit", body: "Choose the requested field strength. The editor partially noises the image and denoises it under the requested setting. Echo time stays at the source value." },
   { icon: FileArchive, heading: "Run a batch and export", body: "Add copies to the training split or harmonise slices towards a single scanner setting. The ZIP links the originals and edits and records the model, plan and seeds." },
 ];
 
@@ -63,7 +62,7 @@ function Workflow() {
         <div>
           <h2>From slices to a reusable dataset</h2>
           <p id="problem" className="section-description">
-            Field strength and manufacturer can change contrast, noise and texture. When matched scans are scarce, a synthetic edit lets researchers test how a model responds to those changes on the same slice.
+            Field strength can change contrast, noise and texture. When matched scans are scarce, a synthetic edit lets researchers test how a model responds to those changes on the same slice.
           </p>
           <ol className="workflow-list">
             {workflow.map(({ icon: Icon, heading, body }) => (
@@ -87,45 +86,6 @@ function Workflow() {
   );
 }
 
-function Evidence() {
-  if (!overview.ready) return null;
-  const axes = [
-    { name: "Field strength", data: overview.axes.field_strength },
-    { name: "Manufacturer", data: overview.axes.manufacturer },
-  ];
-  return (
-    <section id="evidence" className="landing-section evidence-section">
-      <div className="landing-wrap">
-        <div className="section-heading">
-          <h2>How the readers scored the edits</h2>
-          <p className="section-description">The original predictor and three independent ResNet-18 judges scored edits from {overview.slices} slices across {overview.patients} Duke test patients. The intervals are 95% patient-clustered bootstrap intervals.</p>
-        </div>
-        <div className="evidence-grid">
-          {axes.map(({ name, data }) => (
-            <article key={name} className="evidence-panel">
-              <h3>{name}</h3>
-              <dl>
-                {[
-                  { label: "Original predictor sees the target", reading: data.original_cnn },
-                  { label: "Independent judges agree (2 of 3)", reading: data.independent_majority },
-                ].map(({ label, reading }) => (
-                  <div key={label}>
-                    <dt>{label}</dt>
-                    <dd><strong>{pct(reading.rate)}</strong><span>95% CI {pct(reading.ci_patient[0])}–{pct(reading.ci_patient[1])}</span></dd>
-                  </div>
-                ))}
-              </dl>
-              <p>Median SSIM to source <strong>{data.ssim_median.toFixed(2)}</strong></p>
-            </article>
-          ))}
-        </div>
-        <p className="section-description mt-6">The original predictor identified the requested setting more often than the independent judges on both axes. Manufacturer edits also had lower image similarity to their source slices.</p>
-        <a href="#strength" className="landing-text-link mt-4">Explore the effect of noise <ArrowDown size={16} aria-hidden /></a>
-      </div>
-    </section>
-  );
-}
-
 export default function Landing() {
   return (
     <div className="landing">
@@ -139,7 +99,7 @@ export default function Landing() {
           <div className="landing-wrap">
             <div className="section-heading">
               <h2>Watch a scanner edit run</h2>
-              <p className="section-description">Pick a Duke slice, follow the noising and denoising stages, then see how the original predictor and independent judges scored the result.</p>
+              <p className="section-description">Pick a Duke slice, follow the noising and denoising stages, then compare the original predictor’s field-strength scores.</p>
             </div>
             <LiveEdit />
           </div>
@@ -149,7 +109,7 @@ export default function Landing() {
           <div className="landing-wrap">
             <div className="section-heading">
               <h2>What changes as noise increases?</h2>
-              <p className="section-description">Move the noise control to inspect one edited slice and compare reader acceptance and image similarity across the test samples.</p>
+              <p className="section-description">Move the noise control to inspect one edited slice and compare the reported effects of noise and guidance.</p>
             </div>
             <StrengthExplorer />
           </div>
@@ -158,7 +118,7 @@ export default function Landing() {
           <div className="landing-wrap landing-callout">
             <div>
               <h2>Start with the saved Duke cohort</h2>
-              <p className="section-description">Preview a scan edit, inspect the reader scores and see what a batch export contains.</p>
+              <p className="section-description">Preview a scan edit, inspect the predictor scores and see what a batch export contains.</p>
             </div>
             <Link href="/datasets" className="landing-button btn-primary">Open the dataset lab <ArrowRight size={17} aria-hidden /></Link>
           </div>

@@ -1,35 +1,21 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ArrowUpRight, ChevronLeft, ChevronRight, Info, Play, X } from "lucide-react";
+import { ArrowUpRight, ChevronLeft, ChevronRight, Play, X } from "lucide-react";
 import Link from "next/link";
-import { Badge, Card, Frame, Modal, PageHeader, Tabs, cx } from "@/components/ui";
+import { Card, Frame, Modal, PageHeader, Tabs } from "@/components/ui";
 import { CompareSlider } from "@/components/compare-slider";
-import summaryData from "@/data/showcase-summary.json";
+import study from "@/data/field-strength-study.json";
 import casesData from "@/data/showcase-cases.json";
 
-type Reader = { id: string; name: string; independent: boolean; before: number; after: number };
-type Case = {
-  id: string; axis: string; direction: string; label: string; source: string; target: string; patient: string;
-  test_row: number; seed: number; preset_id: string; ssim: number; mean_abs_change: number; readers: Reader[];
-  images: { a: string; b: string; d: string; s?: string };
-};
-type Rate = { rate: number; k: number; n: number; ci_patient: number[] };
-type Summary = {
-  ready: boolean; slices?: number; patients?: number; model_version?: string; selection_rule?: string;
-  axes?: Record<string, { n: number; original_cnn: Rate; independent_majority: Rate; ssim_median: number }>;
-  directions?: Record<string, { n: number; passing_rule: number }>;
-};
-
-const summary = summaryData as unknown as Summary;
-const cases = casesData as unknown as Case[];
-const pct = (x: number) => `${(x * 100).toFixed(1)}%`;
+const cases = casesData;
+type Case = typeof cases[number];
 
 function Wipe({ c, mode }: { c: Case; mode: "wipe" | "side" }) {
   if (mode === "side")
     return (
       <div className="grid grid-cols-2 gap-2">
-        {[["a", `Source · ${c.source}`], ["b", `MRI-one edit · ${c.label}`]].map(([k, l]) => (
+        {[["a", `Source · ${c.source}`], ["b", `MRI-one edit · ${c.target}`]].map(([k, l]) => (
           <figure key={k} className="relative overflow-hidden rounded-xl bg-black ring-1 ring-white/10">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={c.images[k as "a" | "b"]} alt={l} className="aspect-square w-full" />
@@ -38,29 +24,20 @@ function Wipe({ c, mode }: { c: Case; mode: "wipe" | "side" }) {
         ))}
       </div>
     );
-  return <CompareSlider key={c.id} source={c.images.a} edit={c.images.b} diff={c.images.d} ssim={c.images.s} editLabel={`edit · ${c.label}`} />;
+  return <CompareSlider key={c.id} source={c.images.a} edit={c.images.b} diff={c.images.d} ssim={c.images.s} editLabel={`edit · ${c.target}`} />;
 }
 
-function ReaderBars({ readers }: { readers: Reader[] }) {
+function PredictorBars({ c }: { c: Case }) {
   return (
-    <div className="space-y-3">
-      {readers.map((r) => (
-        <div key={r.id}>
-          <div className="flex items-center justify-between text-sm">
-            <span className="font-medium">{r.name}</span>
-            <Badge tone={r.independent ? "ok" : "neutral"}>{r.independent ? "independent" : "tuned with editor"}</Badge>
-          </div>
-          <div className="mt-1.5 grid grid-cols-[52px_1fr_44px] items-center gap-2 font-mono text-[11px] text-muted">
-            <span>before</span>
-            <div className="h-1.5 overflow-hidden rounded-full bg-ink/[0.08]"><div className="h-full rounded-full bg-muted/60" style={{ width: `${r.before * 100}%` }} /></div>
-            <span className="text-right">{r.before.toFixed(2)}</span>
-            <span>after</span>
-            <div className="h-1.5 overflow-hidden rounded-full bg-ink/[0.08]"><div className="h-full rounded-full bg-bright " style={{ width: `${r.after * 100}%` }} /></div>
-            <span className="text-right text-accent">{r.after.toFixed(2)}</span>
-          </div>
+    <div className="space-y-2">
+      <h3 className="text-sm font-semibold">Original predictor · probability of {c.target}</h3>
+      {([["Source", c.predictor.before], ["Edited", c.predictor.after]] as const).map(([label, p]) => (
+        <div key={label} className="grid grid-cols-[52px_1fr_52px] items-center gap-2 text-xs text-muted">
+          <span>{label}</span>
+          <div className="h-1.5 overflow-hidden rounded-full bg-ink/10"><div className="h-full rounded-full bg-bright" style={{ width: `${p * 100}%` }} /></div>
+          <span className="text-right font-mono">{(p * 100).toFixed(1)}%</span>
         </div>
       ))}
-      <p className="text-xs leading-relaxed text-muted">Probability that the slice shows the requested setting, from each reader, on the source and on the edit.</p>
     </div>
   );
 }
@@ -74,7 +51,7 @@ function Detail({ c, onClose, onStep }: { c: Case; onClose: () => void; onStep: 
     }}>
         <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
           <div>
-            <div className="eyebrow text-accent">{c.axis === "field_strength" ? "Field strength" : "Manufacturer"} · {c.direction}</div>
+            <div className="eyebrow text-accent">{c.direction}</div>
             <h2 className="mt-1 text-2xl font-bold">Case {c.id}</h2>
           </div>
           <div className="flex items-center gap-2">
@@ -90,9 +67,9 @@ function Detail({ c, onClose, onStep }: { c: Case; onClose: () => void; onStep: 
             {mode === "wipe" && <p className="mt-2 text-xs text-muted">Drag across the image to move the divider; switch the right side to a map of what changed.</p>}
           </div>
           <div className="space-y-5">
-            <ReaderBars readers={c.readers} />
+            <PredictorBars c={c} />
             <Link href={`/?case=${c.id}#live`} className="btn-primary flex min-h-[42px] items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold">
-              <Play className="h-4 w-4" aria-hidden /> Run this edit live
+              <Play className="h-4 w-4" aria-hidden /> Run this slice live
             </Link>
             <dl className="grid grid-cols-2 gap-x-4 gap-y-3 rounded-xl border border-hair bg-field p-4 text-sm">
               <div><dt className="text-muted">Patient</dt><dd className="break-all font-mono">{c.patient}</dd></div>
@@ -116,62 +93,20 @@ export default function ShowcasePage() {
   return (
     <Frame crumbs={[{ label: "Saved edits" }]}>
       <PageHeader title="Saved edits"
-        subtitle="Selected cases from the Duke test split. The original predictor and all three independent judges read these edits as the requested scanner setting." />
-
-      {summary.ready && summary.axes ? (
-        <div className="mb-8 grid gap-4 md:grid-cols-2 2xl:grid-cols-[1fr_1fr_1.2fr]">
-          {(["field_strength", "manufacturer"] as const).filter((a) => summary.axes?.[a]).map((a) => {
-            const s = summary.axes![a];
-            return (
-              <Card key={a} dark>
-                <div className="eyebrow text-accent">{a === "field_strength" ? "Field strength" : "Manufacturer"} · all {s.n} test slices</div>
-                <div className="mt-4 grid grid-cols-2 gap-4">
-                  <div>
-                    <div className="text-3xl font-bold">{pct(s.original_cnn.rate)}</div>
-                    <div className="mt-1 text-xs text-muted">original predictor</div>
-                    <div className="font-mono text-[11px] text-muted/80">CI {pct(s.original_cnn.ci_patient[0])}–{pct(s.original_cnn.ci_patient[1])}</div>
-                  </div>
-                  <div>
-                    <div className="text-3xl font-bold text-accent">{pct(s.independent_majority.rate)}</div>
-                    <div className="mt-1 text-xs text-muted">independent judges, 2 of 3</div>
-                    <div className="font-mono text-[11px] text-muted/80">CI {pct(s.independent_majority.ci_patient[0])}–{pct(s.independent_majority.ci_patient[1])}</div>
-                  </div>
-                </div>
-              </Card>
-            );
-          })}
-          <Card className="md:col-span-2 2xl:col-span-1">
-            <div className="flex gap-3">
-              <Info className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden />
-              <div className="text-sm leading-relaxed">
-                <div className="font-semibold">How these were chosen</div>
-                <p className="mt-1 text-muted">{summary.selection_rule}</p>
-                <p className="mt-2 text-muted">
-                  {Object.entries(summary.directions ?? {}).map(([d, v]) => `${d}: ${v.passing_rule} of ${v.n} pass`).join(" · ")}.
-                  Intervals are 95% patient-clustered bootstrap intervals over {summary.patients} test patients.
-                </p>
-                {summary.axes.field_strength && summary.axes.manufacturer && (
-                  <p className="mt-2 text-muted">
-                    Median SSIM to the source is {summary.axes.field_strength.ssim_median.toFixed(2)} for field-strength edits and{" "}
-                    {summary.axes.manufacturer.ssim_median.toFixed(2)} for manufacturer edits: manufacturer edits change much more of the
-                    slice, and the original predictor accepts only {pct(summary.axes.manufacturer.original_cnn.rate)} of them. Treat them as weaker evidence.
-                  </p>
-                )}
-              </div>
-            </div>
-          </Card>
-        </div>
-      ) : null}
+        subtitle="Browse selected field-strength edits from the revised Duke study." />
+      <Card className="mb-6" title="How these cases were chosen">
+        <p className="text-sm leading-relaxed text-muted">These cases reached the requested field strength according to the original predictor and gained more than 0.5 in target probability. The gallery favours higher source similarity, with up to two slices per patient and a featured example.</p>
+        <p className="mt-2 text-sm text-muted">Full study: {study.hits} of {study.count} original-predictor hits (95% patient bootstrap CI {study.ci.map((v) => `${Math.round(v * 100)}%`).join("–")}), mean SSIM {study.ssim.toFixed(3)}. <Link href="/#evidence" className="font-semibold text-accent hover:underline">See the study results</Link></p>
+      </Card>
 
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <Tabs label="Filter by edit direction" value={filter} onChange={setFilter} options={[{ value: "all", label: `All (${cases.length})` }, ...directions.map((d) => ({ value: d, label: `${d} (${cases.filter((c) => c.direction === d).length})` }))]} />
-        <span className="text-xs text-muted">Open a case to compare images and reader scores.</span>
+        <span className="text-xs text-muted">Open a case to compare images and predictor scores.</span>
       </div>
 
       <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-4">
         {shown.map((c) => {
-          const idx = cases.indexOf(c);
-          const ind = c.readers.filter((r) => r.independent);
+          const idx = shown.indexOf(c);
           return (
             <button key={c.id} onClick={() => setOpen(idx)}
               className="group card relative min-w-0 overflow-hidden rounded-lg border border-hair p-1.5 text-left transition-colors hover:border-signal">
@@ -189,11 +124,6 @@ export default function ShowcasePage() {
                   <span className="truncate text-sm font-semibold">{c.direction}</span>
                   <span className="font-mono text-[11px] text-muted">SSIM {c.ssim.toFixed(2)}</span>
                 </div>
-                <div className="mt-2 flex gap-1" aria-label="Independent judges after the edit">
-                  {ind.map((r) => (
-                    <span key={r.id} className={cx("h-1.5 flex-1 rounded-full", r.after >= .5 ? "bg-bright" : "bg-ink/10")} />
-                  ))}
-                </div>
                 <div className="mt-1.5 font-mono text-[10px] text-muted">{c.patient} · seed {c.seed}</div>
               </div>
             </button>
@@ -202,7 +132,7 @@ export default function ShowcasePage() {
       </div>
 
       {open !== null && (
-        <Detail c={cases[open]} onClose={() => setOpen(null)} onStep={(d) => setOpen((o) => (o === null ? o : (o + d + cases.length) % cases.length))} />
+        <Detail c={shown[open]} onClose={() => setOpen(null)} onStep={(d) => setOpen((o) => (o === null ? o : (o + d + shown.length) % shown.length))} />
       )}
     </Frame>
   );

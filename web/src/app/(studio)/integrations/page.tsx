@@ -6,7 +6,7 @@ import { api, useLoad } from "@/lib/api";
 import { Badge, Button, Card, Frame, Notice, PageHeader, Tabs } from "@/components/ui";
 
 type Caps = {
-  api_version: string; model_version: string; preset_ids: string[]; input_formats: string[]; manufacturers: string[];
+  api_version: string; model_version: string; preset_ids: string[]; input_formats: string[];
   field_strengths_t: number[]; editable_axes: string[]; workspace: string; scope: string;
   limits: Record<string, number | boolean>;
 };
@@ -108,7 +108,7 @@ curl -s -X POST -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/
             <Card title="What this service supports">
               <dl className="grid grid-cols-[minmax(0,.8fr)_minmax(0,1fr)] gap-x-3 gap-y-1.5 text-sm [&_dd]:break-words">
                 <dt className="text-muted">Inputs</dt><dd>{caps.input_formats.join(", ")}</dd>
-                <dt className="text-muted">Scanners</dt><dd>{caps.manufacturers.join(", ")} · {caps.field_strengths_t.map((f) => `${f.toFixed(1)} T`).join(", ")}</dd>
+                <dt className="text-muted">Editable field strengths</dt><dd>{caps.field_strengths_t.map((f) => `${f.toFixed(1)} T`).join(", ")}</dd>
                 <dt className="text-muted">Edits</dt><dd>{caps.editable_axes.map((a) => (a === "field_strength_t" ? "field strength" : a)).join(", ")}</dd>
                 <dt className="text-muted">Presets</dt><dd>{caps.preset_ids.join(", ")}</dd>
                 <dt className="text-muted">Live edits / job</dt><dd>{String(caps.limits.max_live_edits_per_job)}{caps.limits.gpu_worker ? " (GPU worker on)" : " (server CPU)"}</dd>

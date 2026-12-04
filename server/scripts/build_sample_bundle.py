@@ -1,7 +1,7 @@
 """Build the saved Duke cohort bundle (run once on a machine with the full research data and a GPU).
 
 Picks patients from the patient-level Duke split (train/validation/test), five slices each, and
-precomputes the editor output for both axes (opposite field strength, opposite manufacturer) with
+precomputes the editor output for the opposite field strength with
 the seed rule the service uses (seed 42 + item sequence). The bundle is then copied to the server
 and loaded by seed_sample.py; jobs on these slices replay the saved outputs.
 
@@ -76,28 +76,19 @@ def main():
         w.writeheader()
         w.writerows(manifest)
 
-    # Precompute both axes for every slice. Keys match replay.key(); seed = 42 + seq.
     from mrione import replay
     config.REPLAY_DIR = out / "replay"
-    jobs = []
-    for m in manifest:
-        jobs.append((m, {"field_strength_t": 3.0 if m["field_strength_t"] == 1.5 else 1.5}, "fs_t100_w5"))
-        jobs.append((m, {"manufacturer": "Siemens" if m["manufacturer"] == "GE" else "GE"}, "mfg_t300_w5"))
-    for preset in ("fs_t100_w5", "mfg_t300_w5"):
-        todo = [j for j in jobs if j[2] == preset]
+    preset = engine.DEFAULT_PRESET
+    for field in engine.FIELD_STRENGTHS:
+        todo = [m for m in manifest if m["field_strength_t"] == field]
+        target = {"field_strength_t": 4.5 - field}
         for i in range(0, len(todo), args.batch):
             chunk = todo[i:i + args.batch]
-            # one target per call: group by target
-            by_target = {}
-            for m, t, _ in chunk:
-                by_target.setdefault(json.dumps(t, sort_keys=True), []).append(m)
-            for tj, ms in by_target.items():
-                t = json.loads(tj)
-                imgs = [np.load(out / "images" / m["file"]) for m in ms]
-                edited = engine.edit_batch(imgs, ms, t, preset, [42 + m["seq"] for m in ms])
-                for m, e in zip(ms, edited):
-                    replay.save(m["sha256"], t, preset, 42 + m["seq"], e)
-            print(preset, min(i + args.batch, len(todo)), "/", len(todo), flush=True)
+            imgs = [np.load(out / "images" / m["file"]) for m in chunk]
+            edited = engine.edit_batch(imgs, chunk, target, preset, [42 + m["seq"] for m in chunk])
+            for m, result in zip(chunk, edited):
+                replay.save(m["sha256"], target, preset, 42 + m["seq"], result)
+            print(field, min(i + args.batch, len(todo)), "/", len(todo), flush=True)
     (out / "bundle.json").write_text(json.dumps(dict(model_version=engine.model_version(), slices=len(manifest),
                                                      patients=len({m['patient_key'] for m in manifest}),
                                                      per_split=PER_SPLIT, slices_per_patient=SLICES,

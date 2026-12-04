@@ -17,8 +17,8 @@ export function Hero({ example }: { example: Example }) {
     <section className="landing-wrap landing-hero">
       <div className="hero-copy">
         <p className="hero-context"><ScanLine size={18} aria-hidden /> Breast MRI research</p>
-        <h1>Same patient.<br />Different scanner.</h1>
-        <p className="hero-description">Explore how scanner settings change breast MRI. Compare acquired slices with synthetic edits, check how independent models read them and build reproducible research datasets.</p>
+        <h1>Same patient.<br />1.5 T ↔ 3.0 T.</h1>
+        <p className="hero-description">Explore how field strength changes breast MRI. Compare acquired slices with synthetic edits, check the original predictor’s scores and build reproducible research datasets.</p>
         <div className="hero-actions">
           <Link href="/datasets" className="landing-button btn-primary">Open the lab <ArrowRight size={17} aria-hidden /></Link>
           <Link href="/showcase" className="landing-button landing-button-quiet">Browse saved edits</Link>

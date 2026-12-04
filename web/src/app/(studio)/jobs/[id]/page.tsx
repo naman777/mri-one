@@ -106,14 +106,14 @@ export default function JobPage() {
           ))}
         </div>
         <Table>
-          <thead><tr><Th>File</Th><Th>Source</Th><Th>Status</Th><Th>Readers agreeing</Th><Th>SSIM</Th><Th>Time</Th><Th>Reason</Th></tr></thead>
+          <thead><tr><Th>File</Th><Th>Source</Th><Th>Status</Th><Th>Predictor hit</Th><Th>SSIM</Th><Th>Time</Th><Th>Reason</Th></tr></thead>
           <tbody>
             {shown.slice(0, 300).map((i) => (
               <tr key={i.id}>
                 <Td className="max-w-[200px] truncate font-medium">{i.filename}</Td>
                 <Td>{fmtSource(i.source)}</Td>
                 <Td><span className="flex items-center gap-1"><StatusBadge status={i.status} />{i.replay && <Badge tone="pending">replay</Badge>}{i.status === "failed" && <XCircle className="h-4 w-4 text-danger" />}</span></Td>
-                <Td>{i.metrics ? `${i.metrics.independent_readers_agreeing}/${i.metrics.independent_readers_total}` : "—"}</Td>
+                <Td>{i.reader_verdicts.length ? (i.reader_verdicts[0].agrees ? "Yes" : "No") : "—"}</Td>
                 <Td>{i.metrics ? i.metrics.ssim.toFixed(3) : "—"}</Td>
                 <Td className="text-muted">{i.elapsed_s != null ? fmtDuration(i.elapsed_s) : ""}</Td>
                 <Td className="text-xs text-muted">{reasonText(i.reason)}</Td>

@@ -5,8 +5,7 @@ import { Cpu, Play, RotateCcw, Shuffle, Zap } from "lucide-react";
 import casesData from "@/data/showcase-cases.json";
 import { CompareSlider } from "@/components/compare-slider";
 
-type Case = { id: string; axis: string; direction: string; label: string; source: string; target: string; seed: number; images: { a: string; b: string } };
-type Verdict = { reader_id: string; reader_name: string; independent: boolean; source_score: number; edited_score: number; agrees: boolean };
+type Verdict = { reader_id: string; reader_name: string; source_score: number; edited_score: number; agrees: boolean };
 type Result = {
   case_id: string; seed: number; preset_id: string; timestep: number; guidance: number; backend: string; elapsed_s: number;
   ran_at: string; model_version: string; cached: boolean; metrics: { ssim: number; mean_abs_change: number }; readers: Verdict[];
@@ -15,7 +14,7 @@ type Result = {
 };
 type Frame = { img: string; x0?: string; t: number; phase: "source" | "noise" | "denoise" | "edit"; ms: number };
 
-const CASES = casesData as unknown as Case[];
+const CASES = casesData;
 const BACKEND: Record<string, string> = { modal_gpu: "Modal GPU (T4)", local_gpu: "local GPU", cpu: "CPU" };
 
 function frames(r: Result): Frame[] {
@@ -56,7 +55,7 @@ export function LiveEdit() {
   const c = CASES.find((x) => x.id === caseId) ?? CASES[0];
   const seq = useMemo(() => (result ? frames(result) : []), [result]);
 
-  // ?case=FS-0299#live preselects a case (link from the best-cases page)
+  // Links from saved edits preselect the original slice.
   useEffect(() => {
     const id = new URLSearchParams(window.location.search).get("case");
     const pick = CASES.find((x) => x.id === id);
@@ -100,7 +99,7 @@ export function LiveEdit() {
   }
 
   const f = seq[fi];
-  const target = c.label.replace(" requested", "");
+  const target = c.target;
   const progress = seq.length ? fi / (seq.length - 1) : 0;
   const choose = (id: string) => { window.clearTimeout(timer.current); setCaseId(id); setResult(null); setStatus("idle"); setError(""); };
 
@@ -193,18 +192,18 @@ export function LiveEdit() {
             </div>
             <p className="text-sm leading-relaxed text-muted">
               At each denoising step the diffusion model predicts what the finished slice looks like, conditioned on <span className="text-ink">{target}</span>.
-              The noisy image on the left is the actual state; this is its guess.
+              The viewer shows the sampled noisy state as it moves toward that estimate.
             </p>
           </div>
         </div>
 
         <div className="border-t border-hair pt-4">
-          <h3 className="mb-3 text-lg font-semibold">3. Do the readers see {target}?</h3>
+          <h3 className="mb-3 text-lg font-semibold">3. Original predictor · probability of {target}</h3>
           {result && status === "done" ? (
             <div className="space-y-2.5">
               {result.readers.map((r) => (
                 <div key={r.reader_id} className="grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1 text-sm">
-                  <span className="truncate">{r.reader_name}{!r.independent && <span className="text-muted"> · tuned with editor</span>}</span>
+                  <span className="truncate">Source → edited</span>
                   <span className={`font-mono text-xs ${r.agrees ? "text-accent" : "text-danger"}`}>{r.source_score.toFixed(2)} → {r.edited_score.toFixed(2)}</span>
                   <div className="col-span-2 h-1.5 overflow-hidden rounded-full bg-ink/[0.08]">
                     <div className={`h-full rounded-full ${r.agrees ? "bg-bright" : "bg-danger/70"}`} style={{ width: `${r.edited_score * 100}%` }} />
@@ -220,7 +219,7 @@ export function LiveEdit() {
               </div>
             </div>
           ) : (
-            <p className="text-sm text-muted">Scores from the original predictor and three independent ResNet-18 judges appear when the edit finishes.</p>
+            <p className="text-sm text-muted">Source and edited probabilities appear when the edit finishes.</p>
           )}
         </div>
       </div>

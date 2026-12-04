@@ -9,7 +9,7 @@ import demo from "@/data/detection-demo.json";
 type Reading = { image: string; heat: string; score: number; threshold: number; flagged: boolean };
 type Box = (typeof demo.cases)[number]["box"];
 type Stage = "original" | "editing" | "edited";
-type EditSetup = { timestep: number; guidance: number; seed: number; source: { manufacturer: string; echo_time_ms: number } };
+type EditSetup = { timestep: number; guidance: number; seed: number; source: { echo_time_ms: number } };
 type Completed = { type: "completed"; result: Reading; ssim: number; detector: string; editor: string };
 type RunEvent =
   | { type: "stage"; stage: "original" | "edited" }
@@ -259,7 +259,7 @@ export default function LiveDetectionPage() {
             </div>
           )}
           {setup && (
-            <p className="mt-4 text-xs text-muted">{setup.source.manufacturer} · echo time held at {setup.source.echo_time_ms} ms · t = {setup.timestep}, w = {setup.guidance} · seed {setup.seed}</p>
+            <p className="mt-4 text-xs text-muted">Echo time held at {setup.source.echo_time_ms} ms · t = {setup.timestep}, w = {setup.guidance} · seed {setup.seed}</p>
           )}
           {result && <p className="mt-1 break-words font-mono text-[11px] text-muted">{result.detector} · {result.editor}</p>}
         </Card>

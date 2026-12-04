@@ -8,7 +8,7 @@ import { Badge, Button, Card, Empty, ErrorNotice, Frame, LinkButton, Loading, Mo
 import examples from "@/data/showcase-cases.json";
 
 type Hero = { job: Job; item: JobItem };
-const example = examples.find((item) => item.axis === "field_strength") ?? examples[0];
+const example = examples[0];
 
 async function loadHero(datasets: Dataset[]): Promise<Hero | null> {
   const sample = datasets.find((d) => d.sample) ?? datasets[0];
@@ -137,7 +137,7 @@ export default function DatasetsPage() {
         <div>
           <p className="mb-2 flex items-center gap-2 text-sm font-semibold text-accent"><ScanLine size={17} aria-hidden /> {hero && !hero.job.replay ? "Completed workspace edit" : "Saved Duke example"}</p>
           <h2 className="text-3xl leading-tight font-semibold">Inspect a scanner edit</h2>
-          <p className="mt-2 max-w-[39ch] text-sm leading-relaxed text-muted">Compare the acquired slice and the synthetic image, then check what the scanner readers scored.</p>
+          <p className="mt-2 max-w-[39ch] text-sm leading-relaxed text-muted">Compare the acquired slice and the synthetic image, then check the original predictor’s field-strength scores.</p>
           <LinkButton href={hero ? `/jobs/${hero.job.id}/review` : "/showcase"} kind="tinted" className="mt-4" icon={<ArrowRight size={16} aria-hidden />}>Open saved {hero ? "run" : "edits"}</LinkButton>
         </div>
         <div className="grid grid-cols-2 gap-2 rounded-md border border-hair bg-deep p-2">
