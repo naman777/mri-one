@@ -5,7 +5,7 @@ import { ArrowUpRight, ChevronLeft, ChevronRight, Play, X } from "lucide-react";
 import Link from "next/link";
 import { Card, Frame, Modal, PageHeader, Tabs } from "@/components/ui";
 import { CompareSlider } from "@/components/compare-slider";
-import study from "@/data/field-strength-study.json";
+import { researchSources } from "@/data/revised-paper";
 import casesData from "@/data/paper-cases.json";
 
 const cases = casesData;
@@ -96,7 +96,10 @@ export default function ShowcasePage() {
         subtitle="Browse selected field-strength edits from the revised Duke study." />
       <Card className="mb-6" title="How these cases were chosen">
         <p className="text-sm leading-relaxed text-muted">These cases reached the requested field strength according to the original predictor and gained more than 0.5 in target probability. The gallery favours higher source similarity, with up to two slices per patient and a featured example.</p>
-        <p className="mt-2 text-sm text-muted">Full study: {study.hits} of {study.count} original-predictor hits (95% patient bootstrap CI {study.ci.map((v) => `${Math.round(v * 100)}%`).join("–")}), mean SSIM {study.ssim.toFixed(3)}. <Link href="/#evidence" className="font-semibold text-accent hover:underline">See the study results</Link></p>
+        <div className="mt-2 flex flex-wrap gap-x-5 text-sm font-semibold text-accent">
+          <Link href="/research#single-axis" className="inline-flex min-h-9 items-center hover:underline">See the study results</Link>
+          <a href={researchSources.fieldRecords} className="inline-flex min-h-9 items-center gap-1 hover:underline">Saved field-strength run on GitHub <ArrowUpRight size={14} aria-hidden /></a>
+        </div>
       </Card>
 
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">

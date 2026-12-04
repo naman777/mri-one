@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Database, FileArchive, ScanLine, ScanSearch, Terminal, Upload } from "lucide-react";
+import { ArrowRight, Database, FileArchive, FileChartColumn, ScanLine, ScanSearch, Terminal, Upload } from "lucide-react";
 import { Brand } from "@/components/brand";
 import { CompareSlider } from "@/components/compare-slider";
 import { Hero } from "@/components/landing/hero";
@@ -15,6 +15,7 @@ const example = cases[0];
 
 const destinations = [
   { href: "/datasets", icon: Database, label: "Dataset lab", detail: "Import slices and plan a batch" },
+  { href: "/research", icon: FileChartColumn, label: "Research results", detail: "Find the paper’s results, code and weights" },
   { href: "/showcase/detection", icon: ScanSearch, label: "Tumour detection", detail: "Compare a frozen detector’s scores" },
   { href: "/integrations", icon: Terminal, label: "Integrations", detail: "Connect with Python, CLI or 3D Slicer" },
 ];
@@ -128,7 +129,7 @@ export default function Landing() {
         <div className="landing-wrap footer-content">
           <Brand />
           <p>Thapar Institute capstone CPG-328. Naman Kundra, Kshitiz Jain, Vidyt Bhudolia, Kavya Aggarwal and Snehil Jhawar, mentored by Dr. Rahul Nijhawan. Based on Morão et al., MIDL 2025.</p>
-          <p>Synthetic research images from the Duke Breast Cancer MRI collection (TCIA). For research use only.</p>
+          <div><p>Synthetic research images from the Duke Breast Cancer MRI collection (TCIA). For research use only.</p><Link href="/research" className="mt-2 inline-block font-semibold text-accent hover:underline">Research results</Link></div>
         </div>
       </footer>
     </div>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import sweep from "@/data/strength-sweep.json";
 import { CompareSlider } from "@/components/compare-slider";
 
@@ -101,7 +102,7 @@ export function StrengthExplorer() {
               </table>
             </div>
           </details>
-          <p className="study-source">Source · revised manuscript, Table 5. The image illustrates the selected settings on one slice.</p>
+          <p className="study-source">Revised paper v2, Table 5. The image illustrates the settings on one slice. <Link href="/research#sweep" className="font-semibold text-accent hover:underline">Sweep evidence and runner</Link></p>
         </div>
       </div>
     </div>
