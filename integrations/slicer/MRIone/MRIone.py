@@ -29,7 +29,7 @@ class MRIone(ScriptedLoadableModule):
         parent.title = "MRI-one"
         parent.categories = ["MRI-one"]
         parent.contributors = ["MRI-one capstone team (Thapar Institute, CPG-328)"]
-        parent.helpText = ("Request a field-strength edit for one axial T1 breast MRI "
+        parent.helpText = ("Request a scanner-setting edit (field strength or manufacturer) for one axial T1 breast MRI "
                            "slice from an MRI-one service. Outputs are synthetic research images, not for diagnosis.")
         parent.acknowledgementText = "Uses the MRI-one research API."
 
@@ -136,7 +136,7 @@ class MRIoneWidget(ScriptedLoadableModuleWidget):
         box3.setLayout(f3)
         self.layout.addWidget(box3)
         self.target = qt.QComboBox()
-        self.target.addItems(["Field strength 3.0 T", "Field strength 1.5 T"])
+        self.target.addItems(["Field strength 3.0 T", "Field strength 1.5 T", "Manufacturer Siemens", "Manufacturer GE"])
         f3.addRow("Target", self.target)
         self.send = qt.QPushButton("Send preview job")
         f3.addRow(self.send)
@@ -191,7 +191,7 @@ class MRIoneWidget(ScriptedLoadableModuleWidget):
             self.status.text = "Choose a volume."
             return
         t = self.target.currentText
-        target = {"field_strength_t": float(t.split()[-2])}
+        target = {"field_strength_t": float(t.split()[-2])} if t.startswith("Field") else {"manufacturer": t.split()[-1]}
         meta = {"sequence": "ax t1", "manufacturer": self.mfg.currentText, "field_strength_t": float(self.fs.currentText),
                 "echo_time_ms": self.echo.value, "split": "unspecified"}
         if self.patient.text.strip():
@@ -228,8 +228,6 @@ class MRIoneWidget(ScriptedLoadableModuleWidget):
             pix = qt.QPixmap()
             pix.loadFromData(qt.QByteArray(data))
             label.setPixmap(pix.scaled(240, 240, qt.Qt.KeepAspectRatio))
-        scores = item["reader_verdicts"]
-        if scores:
-            probability = scores[0]["edited_score"]
-            self.status.text += f"\nOriginal predictor target probability: {probability:.1%}."
-        self.status.text += "\nPreview is a 128x128 synthetic research image."
+        agree = sum(v["agrees"] for v in item["reader_verdicts"] if v["independent"])
+        self.status.text += (f"\nIndependent readers seeing the target: {agree}/{sum(v['independent'] for v in item['reader_verdicts'])}. "
+                             "Previews are 128x128 research outputs; the native volume is unchanged.")

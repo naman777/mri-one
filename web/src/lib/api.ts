@@ -93,6 +93,12 @@ export type Job = {
   target_label: string | null;
 };
 
+export const ORIGINAL_PREDICTOR_ID = "original_cnn";
+
+export function isFieldStrengthJob(job: Job) {
+  return typeof job.configuration?.target?.field_strength_t === "number";
+}
+
 export type Verdict = {
   reader_id: string;
   reader_name: string;

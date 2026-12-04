@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useParams } from "next/navigation";
 import { ChevronLeft, ChevronRight, Download, FileArchive } from "lucide-react";
-import { api, allPages, type Export, type Job, type JobItem, type Plan, useLoad, fmtSource, fmtTarget, fmtBytes, fmtTime, reasonText, ACTIVE, newKey } from "@/lib/api";
+import { api, allPages, isFieldStrengthJob, ORIGINAL_PREDICTOR_ID, type Export, type Job, type JobItem, type Plan, useLoad, fmtSource, fmtTarget, fmtBytes, fmtTime, reasonText, ACTIVE, newKey } from "@/lib/api";
 import { Badge, Button, Card, ErrorNotice, Frame, Loading, Notice, PageHeader, StatusBadge, Table, Tabs, Td, Th } from "@/components/ui";
 import { ReaderTable } from "@/components/readers";
 import { CompareSlider } from "@/components/compare-slider";
@@ -115,6 +115,7 @@ export default function ReviewPage() {
   const [idx, setIdx] = useState(0);
   const { data, error, refresh } = useLoad(async () => {
     const job = await api<Job>(`/jobs/${id}`);
+    if (!isFieldStrengthJob(job)) throw new Error("This run is unavailable in the field-strength lab.");
     const [items, plan] = await Promise.all([allPages<JobItem>(`/jobs/${id}/items`), api<Plan>(`/plans/${job.plan_id}`)]);
     return { job, items, plan };
   }, [id], (d) => (d && ACTIVE.includes(d.job.status) ? 3000 : null));
@@ -124,8 +125,8 @@ export default function ReviewPage() {
   if (!data) return <Frame crumbs={[{ label: "Jobs", href: "/jobs" }, { label: "Review results" }]}><Loading /></Frame>;
   const { job, items, plan } = data;
   const item = edited[Math.min(idx, Math.max(0, edited.length - 1))];
-  const scored = edited.filter((i) => i.reader_verdicts.length > 0);
-  const hits = scored.filter((i) => i.reader_verdicts[0].agrees).length;
+  const scored = edited.flatMap((i) => i.reader_verdicts.filter((v) => v.reader_id === ORIGINAL_PREDICTOR_ID));
+  const hits = scored.filter((v) => v.agrees).length;
 
   return (
     <Frame crumbs={[{ label: "Jobs", href: "/jobs" }, { label: job.id, href: `/jobs/${job.id}` }, { label: "Review results" }]}>

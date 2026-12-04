@@ -16,6 +16,14 @@ def _print(x):
     print(json.dumps(x, indent=2, default=str))
 
 
+def _target(a):
+    if a.field_strength is not None:
+        return {"field_strength_t": a.field_strength}
+    if a.manufacturer:
+        return {"manufacturer": a.manufacturer}
+    raise SystemExit("Choose --field-strength 1.5|3.0 or --manufacturer GE|Siemens")
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="mrione", description="MRI-one research service client")
     p.add_argument("--url", help="service URL (default: $MRIONE_URL)")
@@ -38,7 +46,8 @@ def build_parser() -> argparse.ArgumentParser:
     pc = pl.add_parser("create")
     pc.add_argument("dataset"); pc.add_argument("--validation", required=True)
     pc.add_argument("--recipe", choices=["augment", "harmonise"], default="augment")
-    pc.add_argument("--field-strength", type=float, choices=[1.5, 3.0], required=True)
+    pc.add_argument("--field-strength", type=float, choices=[1.5, 3.0])
+    pc.add_argument("--manufacturer", choices=["GE", "Siemens"])
     pc.add_argument("--max-edits", type=int); pc.add_argument("--seed", type=int, default=42)
     ps = pl.add_parser("show"); ps.add_argument("plan")
     pi = pl.add_parser("items"); pi.add_argument("plan"); pi.add_argument("--action")
@@ -96,7 +105,7 @@ def main(argv=None) -> int:
                 _print({"deleted": a.dataset})
         elif a.cmd == "plan":
             if a.sub == "create":
-                _print(mr.plan(a.dataset, a.validation, a.recipe, {"field_strength_t": a.field_strength}, seed=a.seed, max_edits=a.max_edits))
+                _print(mr.plan(a.dataset, a.validation, a.recipe, _target(a), seed=a.seed, max_edits=a.max_edits))
             elif a.sub == "show":
                 _print(mr.get_plan(a.plan))
             elif a.sub == "items":

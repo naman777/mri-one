@@ -372,7 +372,7 @@ def list_job_exports(job_id: str, ws: str = Depends(workspace)):
     with db.connect() as con:
         services.get_job(con, ws, job_id)
         rows = db.all_(con, "SELECT * FROM exports WHERE job_id=? ORDER BY created_at DESC", job_id)
-    return dict(items=[exports.export_out(e) for e in rows if e["options"].get("format_version") == exports.FORMAT_VERSION])
+    return dict(items=[exports.export_out(e) for e in rows])
 
 
 @app.get("/v1/exports/{export_id}", tags=["exports"])

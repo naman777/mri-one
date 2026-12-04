@@ -13,7 +13,6 @@ from . import config, db, engine, imaging, services
 from .errors import ApiError
 
 log = logging.getLogger("mrione.exports")
-FORMAT_VERSION = 2
 
 README = """MRI-one export
 ==============
@@ -24,7 +23,7 @@ items.csv   One row per source file: stable output id, source id, patient code a
             requested scanner setting, real/synthetic flag, status, reason, seed and image checks.
 manifest.json  Dataset revision, job and plan ids, model and preprocessing versions, requested target,
             seed rule, real versus synthetic counts.
-reader_verdicts.json  Original field-strength predictor probabilities for every edited copy.
+reader_verdicts.json  Scanner-reader probabilities for every edited copy.
 
 Synthetic images are research outputs of a diffusion editor. They are not acquired scans and are not for
 diagnosis. Keep originals and their edited copies in the same patient split. Check any downstream claim
@@ -53,7 +52,7 @@ def create_export(ws: str, job_id: str, options: dict) -> dict:
                            f"The job ended as {j['status']}. Set allow_partial to export the {usable} usable outputs.",
                            dict(status=j["status"], usable=usable))
         e = dict(id=db.new_id("exp"), job_id=job_id, status="queued",
-                 options=db.dumps(dict(include_previews=include_previews, allow_partial=allow_partial, format_version=FORMAT_VERSION)),
+                 options=db.dumps(dict(include_previews=include_previews, allow_partial=allow_partial)),
                  byte_count=None, sha256=None, path=None, error=None, created_at=db.now(), finished_at=None)
         con.execute("INSERT INTO exports VALUES (:id,:job_id,:status,:options,:byte_count,:sha256,:path,:error,"
                     ":created_at,:finished_at)", e)
@@ -78,8 +77,6 @@ def export_file(ws: str, export_id: str):
         j = services.get_job(con, ws, e["job_id"])
     if e["status"] != "ready":
         raise ApiError(409, "not_ready", f"The export is {e['status']}. Poll its status and download when ready.")
-    if e["options"].get("format_version") != FORMAT_VERSION:
-        raise ApiError(409, "export_outdated", "Create a new ZIP to download the current export format.")
     return config.DATA_DIR / e["path"], f"mri-one_{j['dataset_id']}_{j['id']}.zip"
 
 
@@ -129,7 +126,7 @@ def _build(export_id: str) -> None:
                     z.writestr(f"previews/{oid}.png", imaging.to_png(src_img, 256))
                 records.append(dict(output_id=oid, **base, synthetic=False, status="original_kept" if r["status"] == "edited"
                                     else r["status"], reason=r["reason"] or "", seed="", ssim="", mean_abs_change="",
-                                    predictor_hit="", image_file=f"images/{oid}.npy"))
+                                    independent_readers_agreeing="", image_file=f"images/{oid}.npy"))
                 real += 1
             if r["status"] == "edited":
                 if src_img is None:
@@ -141,16 +138,15 @@ def _build(export_id: str) -> None:
                     z.writestr(f"previews/{oid}.png", imaging.to_png(edited, 256))
                     z.writestr(f"previews/{oid}_difference.png", imaging.diff_png(src_img, edited, 256))
                 mt = r["metrics"] or {}
-                scores = engine.original_verdicts(r["reader_verdicts"])
                 records.append(dict(output_id=oid, **base, synthetic=True, status="edited", reason="replay" if r["replay"] else "",
                                     seed=r["seed"], ssim=mt.get("ssim", ""), mean_abs_change=mt.get("mean_abs_change", ""),
-                                    predictor_hit=scores[0]["agrees"] if scores else "",
+                                    independent_readers_agreeing=f"{mt.get('independent_readers_agreeing', '')}/{mt.get('independent_readers_total', '')}",
                                     image_file=f"images/{oid}.npy"))
-                verdicts[oid] = scores
+                verdicts[oid] = r["reader_verdicts"]
                 synthetic += 1
             if r["status"] in ("skipped", "failed", "cancelled"):
                 records.append(dict(output_id="", **base, synthetic=False, status=r["status"], reason=r["reason"] or "",
-                                    seed=r["seed"] or "", ssim="", mean_abs_change="", predictor_hit="",
+                                    seed=r["seed"] or "", ssim="", mean_abs_change="", independent_readers_agreeing="",
                                     image_file=""))
         fields = list(records[0].keys()) if records else ["output_id"]
         sio = io.StringIO()
@@ -158,8 +154,8 @@ def _build(export_id: str) -> None:
         w.writeheader()
         w.writerows(records)
         z.writestr("items.csv", sio.getvalue())
-        z.writestr("reader_verdicts.json", json.dumps(dict(readers=[engine.PREDICTOR], verdicts=verdicts), indent=1))
-        preset = engine.PRESETS.get(cfg["preset_id"], engine.DETECTION_PRESET)
+        z.writestr("reader_verdicts.json", json.dumps(dict(readers=engine.READERS, verdicts=verdicts), indent=1))
+        preset = engine.PRESETS[cfg["preset_id"]]
         manifest = dict(
             product="MRI-one", api_version=config.API_VERSION, export_id=e["id"], created_at=db.now(),
             dataset=dict(id=d["id"], name=d["name"], revision=p["dataset_revision"]),
@@ -171,7 +167,7 @@ def _build(export_id: str) -> None:
             echo_time="kept at each source value", max_edits=cfg.get("max_edits"),
             replay=bool(j["replay"]), replay_items=sum(1 for r in rows if r["replay"]),
             counts=dict(real_images=real, synthetic_images=synthetic, job=counts),
-            readers=[engine.PREDICTOR["id"]],
+            readers=[r["id"] for r in engine.READERS],
             note="Synthetic images are research outputs, not acquired scans, and not for diagnosis.")
         z.writestr("manifest.json", json.dumps(manifest, indent=1))
         z.writestr("README.txt", README)

@@ -75,6 +75,8 @@ def _finish_item(job_id: str, ji: dict, status: str, *, edited=None, source=None
         artefacts = ["original_png", "edited_png", "difference_png", "original_npy", "edited_npy"]
         verdicts = engine.verdicts(source, edited, target)
         metrics = engine.metrics(source, edited)
+        metrics["independent_readers_agreeing"] = sum(v["agrees"] for v in verdicts if v["independent"])
+        metrics["independent_readers_total"] = sum(1 for v in verdicts if v["independent"])
     elif status == "passed_through":
         artefacts = ["original_png", "original_npy"]
     elapsed = round(time.time() - started, 2) if started else None
@@ -111,11 +113,6 @@ def run_job(job: dict) -> None:
                              "WHERE ji.job_id=? AND ji.status='queued' ORDER BY ji.seq", job_id)
     cfg = plan["configuration"]
     target, preset_id = cfg["target"], cfg["preset_id"]
-    if job["model_version"] != engine.model_version() or preset_id not in engine.PRESETS or set(target) != {"field_strength_t"}:
-        for item in items:
-            _finish_item(job_id, item, "failed", reason="retired_edit_recipe")
-        finalise(job_id, cancelled=False)
-        return
     log.info("job %s: %d queued items, backend %s", job_id, len(items), job["backend"])
     cancelled = False
     pending_gpu: list[dict] = []

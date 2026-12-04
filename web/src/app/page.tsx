@@ -7,7 +7,7 @@ import { Hero } from "@/components/landing/hero";
 import { LiveEdit } from "@/components/landing/live-edit";
 import { StrengthExplorer } from "@/components/landing/strength-explorer";
 import { Evidence } from "@/components/landing/evidence";
-import cases from "@/data/showcase-cases.json";
+import cases from "@/data/paper-cases.json";
 
 export const metadata: Metadata = { title: { absolute: "MRI One | Scanner shift in breast MRI" } };
 
@@ -99,7 +99,7 @@ export default function Landing() {
           <div className="landing-wrap">
             <div className="section-heading">
               <h2>Watch a scanner edit run</h2>
-              <p className="section-description">Pick a Duke slice, follow the noising and denoising stages, then compare the original predictor’s field-strength scores.</p>
+              <p className="section-description">Pick a Duke slice, follow the noising and denoising stages, then compare the original predictor’s scores. The live demo uses the platform’s existing edit preset.</p>
             </div>
             <LiveEdit />
           </div>

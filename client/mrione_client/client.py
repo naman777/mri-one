@@ -190,8 +190,6 @@ class Client:
 
     def plan(self, dataset_id: str, validation_id: str, recipe: str = "augment", target: dict | None = None,
              preset_id: str | None = None, seed: int = 42, max_edits: int | None = None) -> Obj:
-        if target is not None and set(target) != {"field_strength_t"}:
-            raise ValueError("Choose a field_strength_t target of 1.5 or 3.0.")
         body: dict[str, Any] = {"validation_id": validation_id, "recipe": recipe, "target": target or {"field_strength_t": 3.0},
                                 "seed": seed}
         if preset_id:

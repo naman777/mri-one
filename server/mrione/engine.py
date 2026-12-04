@@ -1,4 +1,14 @@
-"""Field-strength editing and scoring with the original acquisition predictor."""
+"""The MRI-one processing engine: frozen scanner editor and scanner readers.
+
+- Editor: epoch-110 EMA conditional diffusion model (Duke axial T1, 128x128), SDEdit-style
+  partial noising and classifier-free guidance at the paper operating points
+  (field strength t=100, w=5; manufacturer t=300, w=5). EchoTime stays at the source value.
+- Readers: the original scanner CNN and three held-out ResNet-18 judges.
+
+Model code and checkpoints come from the research repository (config.RESEARCH_ROOT) and
+are only read. Noise is drawn from a per-item CPU generator seeded with the item seed, so a
+batch gives the same noise as single-item runs, on CPU or GPU.
+"""
 from __future__ import annotations
 
 import hashlib
@@ -10,6 +20,8 @@ from functools import lru_cache
 
 import numpy as np
 import torch
+from torch import nn
+from torchvision.models import resnet18
 
 from . import config
 
@@ -21,65 +33,107 @@ LOCK = threading.Lock()
 
 MANUFACTURERS = ("GE", "Siemens")
 FIELD_STRENGTHS = (1.5, 3.0)
-DEFAULT_PRESET = "fs_t100_w3"
-PRESETS = {DEFAULT_PRESET: dict(axis="field_strength_t", timestep=100, guidance=3.0)}
-DETECTION_PRESET = dict(timestep=100, guidance=5.0)
+PRESETS = {
+    "fs_t100_w5": dict(axis="field_strength_t", timestep=100, guidance=5.0),
+    "mfg_t300_w5": dict(axis="manufacturer", timestep=300, guidance=5.0),
+}
+DEFAULT_PRESET = {"field_strength_t": "fs_t100_w5", "manufacturer": "mfg_t300_w5"}
 PREPROCESSING_VERSION = "duke-axt1-128-v1 (rescale, 1st-99th percentile clip, [0,1], 128x128)"
 
 
-@lru_cache(maxsize=2)
-def model_version(*, detection: bool = False) -> str:
+@lru_cache(maxsize=1)
+def model_version() -> str:
     """Stable model id with a short checkpoint hash, so exports can be traced to the weights."""
     h = hashlib.sha256()
     try:
-        with open(config.DETECTION_EDITOR_CKPT if detection else config.EDITOR_CKPT, "rb") as f:
+        with open(config.EDITOR_CKPT, "rb") as f:
             for chunk in iter(lambda: f.read(1 << 20), b""):
                 h.update(chunk)
         short = h.hexdigest()[:12]
     except OSError:
         short = "missing"
-    recipe = "ep110-ema" if detection else "ep10"
-    return f"mrione-duke-axt1-128-{recipe}@{short}"
+    return f"mrione-duke-axt1-128-ep110-ema@{short}"
 
 
-PREDICTOR = dict(id="original_cnn", name="Original predictor")
+READERS = [
+    dict(id="original_cnn", name="Original CNN", independent=False),
+    dict(id="heldout_resnet18_s0", name="Independent ResNet-18 (seed 0)", independent=True),
+    dict(id="heldout_resnet18_s1", name="Independent ResNet-18 (seed 1)", independent=True),
+    dict(id="heldout_resnet18_s2", name="Independent ResNet-18 (seed 2)", independent=True),
+]
 
 
-def original_verdicts(rows: list[dict]) -> list[dict]:
-    """Expose the original predictor from both current and archived run records."""
-    return [{k: row[k] for k in ("reader_id", "source_score", "edited_score", "agrees")}
-            | {"reader_name": PREDICTOR["name"]} for row in rows if row["reader_id"] == PREDICTOR["id"]]
+class HeldoutJudge(nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.backbone = resnet18(weights=None)
+        self.backbone.conv1 = nn.Conv2d(1, 64, 7, 2, 3, bias=False)
+        self.backbone.fc = nn.Identity()
+        self.drop = nn.Dropout(.3)
+        self.mfg = nn.Linear(512, 2)
+        self.fs = nn.Linear(512, 2)
+
+    def forward(self, x):
+        f = self.drop(self.backbone((x - .5) / .25))
+        return dict(mfg=self.mfg(f), fs=self.fs(f))
 
 
 @lru_cache(maxsize=1)
-def predictor():
+def readers():
     from src.explainability.validation import PredictorValidator
-    return PredictorValidator(checkpoint_path=str(config.PREDICTOR_CKPT), device="cpu").model.eval()
+    models = {"original_cnn": PredictorValidator(checkpoint_path=str(config.PREDICTOR_CKPT), device="cpu").model.eval()}
+    for seed in range(3):
+        path = config.JUDGE_DIR / f"orientation_robust_seed{seed}/judge_heldout_resnet18_seed{seed}.pt"
+        judge = HeldoutJudge()
+        judge.load_state_dict(torch.load(path, map_location="cpu", weights_only=True))
+        models[f"heldout_resnet18_s{seed}"] = judge.eval()
+    return models
 
 
 @torch.inference_mode()
-def field_probabilities(images: list[np.ndarray]) -> list[list[float]]:
+def read_scanner(images: list[np.ndarray]) -> dict[str, dict[str, list[float]]]:
+    """For each reader: P(Siemens) and P(3.0 T) for every image."""
     x = torch.from_numpy(np.stack(images).astype(np.float32)).unsqueeze(1)
+    out = {}
     with LOCK:
-        return predictor()(x)["field_strength_logits"].softmax(1).tolist()
+        for rid, model in readers().items():
+            p = model(x)
+            original = rid == "original_cnn"
+            out[rid] = dict(
+                p_siemens=p["manufacturer_logits" if original else "mfg"].softmax(1)[:, 1].tolist(),
+                p_3t=p["field_strength_logits" if original else "fs"].softmax(1)[:, 1].tolist())
+    return out
 
 
 def verdicts(source: np.ndarray, edited: np.ndarray, target: dict) -> list[dict]:
-    target_index = FIELD_STRENGTHS.index(float(target["field_strength_t"]))
-    before, after = field_probabilities([source, edited])
-    return [dict(reader_id=PREDICTOR["id"], reader_name=PREDICTOR["name"],
-                 source_score=round(before[target_index], 4), edited_score=round(after[target_index], 4),
-                 agrees=after.index(max(after)) == target_index)]
+    """Per reader: probability of the requested target setting before and after the edit."""
+    probs = read_scanner([source, edited])
+    if "manufacturer" in target:
+        key, positive = "p_siemens", target["manufacturer"] == "Siemens"
+    else:
+        key, positive = "p_3t", float(target["field_strength_t"]) == 3.0
+    rows = []
+    for r in READERS:
+        before, after = probs[r["id"]][key]
+        if not positive:
+            before, after = 1 - before, 1 - after
+        rows.append(dict(reader_id=r["id"], reader_name=r["name"], independent=r["independent"],
+                         source_score=round(before, 4), edited_score=round(after, 4), agrees=after >= .5))
+    return rows
 
 
 def classify_source(image: np.ndarray) -> list[dict]:
-    (probs,) = field_probabilities([image])
-    return [dict(reader_id=PREDICTOR["id"], reader_name=PREDICTOR["name"],
-                 field_strength_t=FIELD_STRENGTHS[probs.index(max(probs))], p_3t=round(probs[1], 4))]
+    """What each reader thinks the source scanner is (used on the inventory and review screens)."""
+    probs = read_scanner([image])
+    return [dict(reader_id=r["id"], reader_name=r["name"], independent=r["independent"],
+                 manufacturer="Siemens" if probs[r["id"]]["p_siemens"][0] >= .5 else "GE",
+                 field_strength_t=3.0 if probs[r["id"]]["p_3t"][0] >= .5 else 1.5,
+                 p_siemens=round(probs[r["id"]]["p_siemens"][0], 4), p_3t=round(probs[r["id"]]["p_3t"][0], 4))
+            for r in READERS]
 
 
-@lru_cache(maxsize=2)
-def editor(*, detection: bool = False):
+@lru_cache(maxsize=1)
+def editor():
     from src.inference.counterfactual_editor import CounterfactualEditor
 
     class EMAEditor(CounterfactualEditor):
@@ -92,9 +146,7 @@ def editor(*, detection: bool = False):
     device = config.EDIT_DEVICE
     if device == "auto":
         device = "cuda" if torch.cuda.is_available() else "cpu"
-    editor_class = EMAEditor if detection else CounterfactualEditor
-    checkpoint = config.DETECTION_EDITOR_CKPT if detection else config.EDITOR_CKPT
-    ed = editor_class(checkpoint_path=str(checkpoint), device=device)
+    ed = EMAEditor(checkpoint_path=str(config.EDITOR_CKPT), device=device)
     ed.unet.eval()
     ed.conditioner.eval()
     return ed
@@ -111,10 +163,8 @@ def echo_norm(echo_ms: float) -> float:
 
 
 def target_labels(source: dict, target: dict) -> tuple[int, int]:
-    if set(target) != {"field_strength_t"}:
-        raise ValueError("A field-strength target is required.")
-    m = MANUFACTURERS.index(source["manufacturer"])
-    f = FIELD_STRENGTHS.index(float(target["field_strength_t"]))
+    m = MANUFACTURERS.index(target.get("manufacturer", source["manufacturer"]))
+    f = FIELD_STRENGTHS.index(float(target.get("field_strength_t", source["field_strength_t"])))
     return m, f
 
 
@@ -173,13 +223,12 @@ def sample(model, images, mfg, fs, echo, timestep: int, guidance: float, seeds, 
 
 
 def edit_batch(images, sources: list[dict], target: dict, preset_id: str, seeds, *,
-               progress: Callable[[int, np.ndarray], None] | None = None,
-               detection: bool = False) -> list[np.ndarray]:
+               progress: Callable[[int, np.ndarray], None] | None = None) -> list[np.ndarray]:
     """Edit several slices towards one target. sources: ScanMetadata dicts (GE/Siemens, 1.5/3.0, echo)."""
-    preset = DETECTION_PRESET if detection else PRESETS[preset_id]
+    preset = PRESETS[preset_id]
     labels = [target_labels(s, target) for s in sources]
     with LOCK:
-        return sample(editor(detection=detection), images, [l[0] for l in labels], [l[1] for l in labels],
+        return sample(editor(), images, [l[0] for l in labels], [l[1] for l in labels],
                       [echo_norm(float(s["echo_time_ms"])) for s in sources],
                       preset["timestep"], preset["guidance"], seeds, progress=progress)
 

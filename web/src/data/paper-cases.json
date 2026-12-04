@@ -1,0 +1,354 @@
+[
+  {
+    "id": "FS-P093",
+    "source": "3.0 T",
+    "target": "1.5 T",
+    "test_row": 882,
+    "patient": "Breast_MRI_880",
+    "seed": 135,
+    "preset_id": "fs_t100_w3",
+    "ssim": 0.7914942702896332,
+    "mean_abs_change": 0.0287525784224271,
+    "predictor": {
+      "before": 6.895489068625693e-09,
+      "after": 0.9996716976165771
+    },
+    "direction": "3.0 T → 1.5 T",
+    "images": {
+      "a": "/showcase/FS-P093_a.png",
+      "b": "/showcase/FS-P093_b.png",
+      "d": "/showcase/FS-P093_d.png",
+      "s": "/showcase/FS-P093_s.png"
+    }
+  },
+  {
+    "id": "FS-P032",
+    "source": "1.5 T",
+    "target": "3.0 T",
+    "test_row": 39,
+    "patient": "Breast_MRI_061",
+    "seed": 74,
+    "preset_id": "fs_t100_w3",
+    "ssim": 0.8076882752463594,
+    "mean_abs_change": 0.0276477113366127,
+    "predictor": {
+      "before": 1.6761869119363837e-06,
+      "after": 0.9999996423721313
+    },
+    "direction": "1.5 T → 3.0 T",
+    "images": {
+      "a": "/showcase/FS-P032_a.png",
+      "b": "/showcase/FS-P032_b.png",
+      "d": "/showcase/FS-P032_d.png",
+      "s": "/showcase/FS-P032_s.png"
+    }
+  },
+  {
+    "id": "FS-P097",
+    "source": "1.5 T",
+    "target": "3.0 T",
+    "test_row": 870,
+    "patient": "Breast_MRI_831",
+    "seed": 139,
+    "preset_id": "fs_t100_w3",
+    "ssim": 0.804384152980275,
+    "mean_abs_change": 0.0277634523808956,
+    "predictor": {
+      "before": 2.909509203163907e-05,
+      "after": 0.9999947547912598
+    },
+    "direction": "1.5 T → 3.0 T",
+    "images": {
+      "a": "/showcase/FS-P097_a.png",
+      "b": "/showcase/FS-P097_b.png",
+      "d": "/showcase/FS-P097_d.png",
+      "s": "/showcase/FS-P097_s.png"
+    }
+  },
+  {
+    "id": "FS-P023",
+    "source": "1.5 T",
+    "target": "3.0 T",
+    "test_row": 30,
+    "patient": "Breast_MRI_061",
+    "seed": 65,
+    "preset_id": "fs_t100_w3",
+    "ssim": 0.8007030734112413,
+    "mean_abs_change": 0.0280608013272285,
+    "predictor": {
+      "before": 3.385732952665421e-06,
+      "after": 0.9999195337295532
+    },
+    "direction": "1.5 T → 3.0 T",
+    "images": {
+      "a": "/showcase/FS-P023_a.png",
+      "b": "/showcase/FS-P023_b.png",
+      "d": "/showcase/FS-P023_d.png",
+      "s": "/showcase/FS-P023_s.png"
+    }
+  },
+  {
+    "id": "FS-P065",
+    "source": "1.5 T",
+    "target": "3.0 T",
+    "test_row": 837,
+    "patient": "Breast_MRI_831",
+    "seed": 107,
+    "preset_id": "fs_t100_w3",
+    "ssim": 0.7839375993934297,
+    "mean_abs_change": 0.0289980098605155,
+    "predictor": {
+      "before": 1.5726429410278797e-05,
+      "after": 1.0
+    },
+    "direction": "1.5 T → 3.0 T",
+    "images": {
+      "a": "/showcase/FS-P065_a.png",
+      "b": "/showcase/FS-P065_b.png",
+      "d": "/showcase/FS-P065_d.png",
+      "s": "/showcase/FS-P065_s.png"
+    }
+  },
+  {
+    "id": "FS-P043",
+    "source": "1.5 T",
+    "target": "3.0 T",
+    "test_row": 558,
+    "patient": "Breast_MRI_431",
+    "seed": 85,
+    "preset_id": "fs_t100_w3",
+    "ssim": 0.7782553726994108,
+    "mean_abs_change": 0.022644879296422,
+    "predictor": {
+      "before": 6.102753104642034e-06,
+      "after": 0.9990549683570862
+    },
+    "direction": "1.5 T → 3.0 T",
+    "images": {
+      "a": "/showcase/FS-P043_a.png",
+      "b": "/showcase/FS-P043_b.png",
+      "d": "/showcase/FS-P043_d.png",
+      "s": "/showcase/FS-P043_s.png"
+    }
+  },
+  {
+    "id": "FS-P063",
+    "source": "1.5 T",
+    "target": "3.0 T",
+    "test_row": 770,
+    "patient": "Breast_MRI_761",
+    "seed": 105,
+    "preset_id": "fs_t100_w3",
+    "ssim": 0.7772921579148161,
+    "mean_abs_change": 0.026618305593729,
+    "predictor": {
+      "before": 3.4051205147989094e-05,
+      "after": 0.8742244839668274
+    },
+    "direction": "1.5 T → 3.0 T",
+    "images": {
+      "a": "/showcase/FS-P063_a.png",
+      "b": "/showcase/FS-P063_b.png",
+      "d": "/showcase/FS-P063_d.png",
+      "s": "/showcase/FS-P063_s.png"
+    }
+  },
+  {
+    "id": "FS-P037",
+    "source": "1.5 T",
+    "target": "3.0 T",
+    "test_row": 280,
+    "patient": "Breast_MRI_169",
+    "seed": 79,
+    "preset_id": "fs_t100_w3",
+    "ssim": 0.7705129733565202,
+    "mean_abs_change": 0.0266141295433044,
+    "predictor": {
+      "before": 0.008400202728807926,
+      "after": 0.9999988079071045
+    },
+    "direction": "1.5 T → 3.0 T",
+    "images": {
+      "a": "/showcase/FS-P037_a.png",
+      "b": "/showcase/FS-P037_b.png",
+      "d": "/showcase/FS-P037_d.png",
+      "s": "/showcase/FS-P037_s.png"
+    }
+  },
+  {
+    "id": "FS-P008",
+    "source": "1.5 T",
+    "target": "3.0 T",
+    "test_row": 531,
+    "patient": "Breast_MRI_431",
+    "seed": 50,
+    "preset_id": "fs_t100_w3",
+    "ssim": 0.7683112582715975,
+    "mean_abs_change": 0.0241365320980548,
+    "predictor": {
+      "before": 6.199099516379647e-06,
+      "after": 0.9987442493438721
+    },
+    "direction": "1.5 T → 3.0 T",
+    "images": {
+      "a": "/showcase/FS-P008_a.png",
+      "b": "/showcase/FS-P008_b.png",
+      "d": "/showcase/FS-P008_d.png",
+      "s": "/showcase/FS-P008_s.png"
+    }
+  },
+  {
+    "id": "FS-P080",
+    "source": "3.0 T",
+    "target": "1.5 T",
+    "test_row": 456,
+    "patient": "Breast_MRI_306",
+    "seed": 122,
+    "preset_id": "fs_t100_w3",
+    "ssim": 0.8124238988706186,
+    "mean_abs_change": 0.0257421731948852,
+    "predictor": {
+      "before": 3.9155867881390805e-08,
+      "after": 0.5481557846069336
+    },
+    "direction": "3.0 T → 1.5 T",
+    "images": {
+      "a": "/showcase/FS-P080_a.png",
+      "b": "/showcase/FS-P080_b.png",
+      "d": "/showcase/FS-P080_d.png",
+      "s": "/showcase/FS-P080_s.png"
+    }
+  },
+  {
+    "id": "FS-P031",
+    "source": "3.0 T",
+    "target": "1.5 T",
+    "test_row": 67,
+    "patient": "Breast_MRI_068",
+    "seed": 73,
+    "preset_id": "fs_t100_w3",
+    "ssim": 0.8081441167678504,
+    "mean_abs_change": 0.022116070613265,
+    "predictor": {
+      "before": 0.0025254434440284967,
+      "after": 0.6895620822906494
+    },
+    "direction": "3.0 T → 1.5 T",
+    "images": {
+      "a": "/showcase/FS-P031_a.png",
+      "b": "/showcase/FS-P031_b.png",
+      "d": "/showcase/FS-P031_d.png",
+      "s": "/showcase/FS-P031_s.png"
+    }
+  },
+  {
+    "id": "FS-P061",
+    "source": "3.0 T",
+    "target": "1.5 T",
+    "test_row": 680,
+    "patient": "Breast_MRI_732",
+    "seed": 103,
+    "preset_id": "fs_t100_w3",
+    "ssim": 0.8077937476992711,
+    "mean_abs_change": 0.0211879182606935,
+    "predictor": {
+      "before": 3.2455554901389405e-06,
+      "after": 0.5927504301071167
+    },
+    "direction": "3.0 T → 1.5 T",
+    "images": {
+      "a": "/showcase/FS-P061_a.png",
+      "b": "/showcase/FS-P061_b.png",
+      "d": "/showcase/FS-P061_d.png",
+      "s": "/showcase/FS-P061_s.png"
+    }
+  },
+  {
+    "id": "FS-P068",
+    "source": "3.0 T",
+    "target": "1.5 T",
+    "test_row": 708,
+    "patient": "Breast_MRI_732",
+    "seed": 110,
+    "preset_id": "fs_t100_w3",
+    "ssim": 0.797331267343132,
+    "mean_abs_change": 0.0258611962199211,
+    "predictor": {
+      "before": 1.344984184470377e-06,
+      "after": 0.9992747902870178
+    },
+    "direction": "3.0 T → 1.5 T",
+    "images": {
+      "a": "/showcase/FS-P068_a.png",
+      "b": "/showcase/FS-P068_b.png",
+      "d": "/showcase/FS-P068_d.png",
+      "s": "/showcase/FS-P068_s.png"
+    }
+  },
+  {
+    "id": "FS-P017",
+    "source": "3.0 T",
+    "target": "1.5 T",
+    "test_row": 883,
+    "patient": "Breast_MRI_880",
+    "seed": 59,
+    "preset_id": "fs_t100_w3",
+    "ssim": 0.7958505481045159,
+    "mean_abs_change": 0.0230636410415172,
+    "predictor": {
+      "before": 2.0008599676657468e-05,
+      "after": 0.8729661107063293
+    },
+    "direction": "3.0 T → 1.5 T",
+    "images": {
+      "a": "/showcase/FS-P017_a.png",
+      "b": "/showcase/FS-P017_b.png",
+      "d": "/showcase/FS-P017_d.png",
+      "s": "/showcase/FS-P017_s.png"
+    }
+  },
+  {
+    "id": "FS-P076",
+    "source": "3.0 T",
+    "target": "1.5 T",
+    "test_row": 355,
+    "patient": "Breast_MRI_260",
+    "seed": 118,
+    "preset_id": "fs_t100_w3",
+    "ssim": 0.7949975661374529,
+    "mean_abs_change": 0.0252566672861576,
+    "predictor": {
+      "before": 8.945971785578877e-07,
+      "after": 0.9999704360961914
+    },
+    "direction": "3.0 T → 1.5 T",
+    "images": {
+      "a": "/showcase/FS-P076_a.png",
+      "b": "/showcase/FS-P076_b.png",
+      "d": "/showcase/FS-P076_d.png",
+      "s": "/showcase/FS-P076_s.png"
+    }
+  },
+  {
+    "id": "FS-P028",
+    "source": "3.0 T",
+    "target": "1.5 T",
+    "test_row": 208,
+    "patient": "Breast_MRI_166",
+    "seed": 70,
+    "preset_id": "fs_t100_w3",
+    "ssim": 0.791132438834569,
+    "mean_abs_change": 0.02274458296597,
+    "predictor": {
+      "before": 1.1684374840115197e-05,
+      "after": 0.958149254322052
+    },
+    "direction": "3.0 T → 1.5 T",
+    "images": {
+      "a": "/showcase/FS-P028_a.png",
+      "b": "/showcase/FS-P028_b.png",
+      "d": "/showcase/FS-P028_d.png",
+      "s": "/showcase/FS-P028_s.png"
+    }
+  }
+]

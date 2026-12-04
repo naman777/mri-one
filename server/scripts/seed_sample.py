@@ -13,7 +13,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from mrione import config, db, engine, services, worker  # noqa: E402
+from mrione import config, db, services, worker  # noqa: E402
 
 NAME = "Duke breast MRI · saved cohort"
 
@@ -29,16 +29,14 @@ def seed(bundle: Path, ws: str) -> None:
         services.delete_dataset(ws, ds_id)
     rows = list(csv.DictReader(open(bundle / "cohort.csv")))
     info = json.loads((bundle / "bundle.json").read_text())
-    matching_model = info["model_version"] == engine.model_version()
     ds = services.create_dataset(ws, NAME, sample=False, description=(
         f"{info['patients']} patients, {info['slices']} axial T1 slices from the public Duke Breast Cancer MRI collection "
-        "(TCIA), with their patient-level research split."))
+        "(TCIA), with their patient-level research split. Edits on these slices replay saved outputs of the same model."))
     for r in sorted(rows, key=lambda r: int(r["seq"])):
         meta = {k: r[k] for k in ("sequence", "manufacturer", "field_strength_t", "echo_time_ms", "patient_key", "split")}
         services.add_item(ws, ds["id"], (bundle / "images" / r["file"]).read_bytes(), r["file"], meta)
     v = services.validate(ws, ds["id"])
-    plan = services.create_plan(ws, ds["id"], dict(validation_id=v["id"], recipe="augment",
-                                                   target={"field_strength_t": 3.0}, max_edits=None if matching_model else 1))
+    plan = services.create_plan(ws, ds["id"], dict(validation_id=v["id"], recipe="augment", target={"field_strength_t": 3.0}))
     job = services.create_job(ws, dict(plan_id=plan["id"], mode="batch"), source="seed")
     while True:
         claimed = worker.claim()

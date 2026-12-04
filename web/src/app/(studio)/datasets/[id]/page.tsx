@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { useParams } from "next/navigation";
 import { RefreshCw, SlidersHorizontal, Trash2, Upload, Eye } from "lucide-react";
-import { api, allPages, type Dataset, type Item, type Validation, useLoad, reasonText } from "@/lib/api";
+import { api, allPages, ORIGINAL_PREDICTOR_ID, type Dataset, type Item, type Validation, useLoad, reasonText } from "@/lib/api";
 import { Badge, Button, Card, ErrorNotice, Frame, LinkButton, Loading, Modal, Notice, PageHeader, Stat, StatRow, StatusBadge, Table, Tabs, Td, Th, cx } from "@/components/ui";
 
 const FILTERS = ["all", "eligible", "metadata_missing", "unsupported", "duplicate", "split_conflict", "unchecked"] as const;
@@ -201,9 +201,9 @@ function SlicePreview({ datasetId, item, onClose }: { datasetId: string; item: I
               <table className="w-full text-sm">
                 <thead><tr className="text-left text-xs text-muted"><th className="py-1">Predictor</th><th>Field strength</th><th>P(3 T)</th></tr></thead>
                 <tbody>
-                  {data?.readers.map((r) => (
+                  {data?.readers.filter((r) => r.reader_id === ORIGINAL_PREDICTOR_ID).map((r) => (
                     <tr key={r.reader_id} className="border-t border-hair/70">
-                      <td className="py-1.5">{r.reader_name}</td>
+                      <td className="py-1.5">Original predictor</td>
                       <td>{r.field_strength_t.toFixed(1)} T</td>
                       <td>{r.p_3t.toFixed(2)}</td>
                     </tr>

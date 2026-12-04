@@ -4,7 +4,7 @@ import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Activity } from "lucide-react";
 import Link from "next/link";
-import { api, allPages, type Dataset, type Job, useLoad, fmtTime, ACTIVE } from "@/lib/api";
+import { allPages, isFieldStrengthJob, type Dataset, type Job, useLoad, fmtTime, ACTIVE } from "@/lib/api";
 import { Badge, Card, Empty, ErrorNotice, Frame, LinkButton, Loading, PageHeader, Progress, StatusBadge, Table, Td, Th, inputCls } from "@/components/ui";
 
 const STATUSES = ["", "queued", "running", "cancelling", "succeeded", "partial", "failed", "cancelled"];
@@ -14,9 +14,9 @@ function JobsInner() {
   const [dataset, setDataset] = useState(params.get("dataset") ?? "");
   const [status, setStatus] = useState(params.get("status") ?? "");
   const { data, error, loading, refresh } = useLoad(async () => {
-    const q = new URLSearchParams({ limit: "200", ...(dataset ? { dataset_id: dataset } : {}), ...(status ? { status } : {}) });
-    const [jobs, datasets] = await Promise.all([api<{ items: Job[] }>(`/jobs?${q}`), allPages<Dataset>("/datasets")]);
-    return { jobs: jobs.items, datasets };
+    const q = new URLSearchParams({ ...(dataset ? { dataset_id: dataset } : {}), ...(status ? { status } : {}) });
+    const [jobs, datasets] = await Promise.all([allPages<Job>(`/jobs?${q}`), allPages<Dataset>("/datasets")]);
+    return { jobs: jobs.filter(isFieldStrengthJob), datasets };
   }, [dataset, status], (d) => (d?.jobs.some((j) => ACTIVE.includes(j.status)) ? 3000 : null));
 
   return (

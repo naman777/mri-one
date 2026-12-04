@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { ArrowLeft, CheckCircle2, Circle, ImageIcon, RotateCcw, Square, XCircle, Loader2 } from "lucide-react";
-import { api, allPages, type Job, type JobItem, useLoad, fmtSource, fmtTarget, fmtDuration, fmtTime, reasonText, ACTIVE, newKey } from "@/lib/api";
+import { api, allPages, isFieldStrengthJob, ORIGINAL_PREDICTOR_ID, type Job, type JobItem, useLoad, fmtSource, fmtTarget, fmtDuration, fmtTime, reasonText, ACTIVE, newKey } from "@/lib/api";
 import { Badge, Button, Card, ErrorNotice, Frame, LinkButton, Loading, PageHeader, Progress, StatusBadge, Table, Td, Th, cx } from "@/components/ui";
 
 const TITLE: Record<string, string> = {
@@ -19,6 +19,7 @@ export default function JobPage() {
   const [filter, setFilter] = useState("all");
   const { data, error, refresh } = useLoad(async () => {
     const job = await api<Job>(`/jobs/${id}`);
+    if (!isFieldStrengthJob(job)) throw new Error("This run is unavailable in the field-strength lab.");
     const items = await allPages<JobItem>(`/jobs/${id}/items`);
     return { job, items };
   }, [id], (d) => (d && ACTIVE.includes(d.job.status) ? 2000 : null));
@@ -113,7 +114,7 @@ export default function JobPage() {
                 <Td className="max-w-[200px] truncate font-medium">{i.filename}</Td>
                 <Td>{fmtSource(i.source)}</Td>
                 <Td><span className="flex items-center gap-1"><StatusBadge status={i.status} />{i.replay && <Badge tone="pending">replay</Badge>}{i.status === "failed" && <XCircle className="h-4 w-4 text-danger" />}</span></Td>
-                <Td>{i.reader_verdicts.length ? (i.reader_verdicts[0].agrees ? "Yes" : "No") : "—"}</Td>
+                <Td>{i.reader_verdicts.filter((v) => v.reader_id === ORIGINAL_PREDICTOR_ID).map((v) => v.agrees ? "Yes" : "No")[0] ?? "—"}</Td>
                 <Td>{i.metrics ? i.metrics.ssim.toFixed(3) : "—"}</Td>
                 <Td className="text-muted">{i.elapsed_s != null ? fmtDuration(i.elapsed_s) : ""}</Td>
                 <Td className="text-xs text-muted">{reasonText(i.reason)}</Td>

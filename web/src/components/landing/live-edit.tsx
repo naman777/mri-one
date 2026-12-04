@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Cpu, Play, RotateCcw, Shuffle, Zap } from "lucide-react";
 import casesData from "@/data/showcase-cases.json";
+import { ORIGINAL_PREDICTOR_ID } from "@/lib/api";
 import { CompareSlider } from "@/components/compare-slider";
 
 type Verdict = { reader_id: string; reader_name: string; source_score: number; edited_score: number; agrees: boolean };
@@ -55,7 +56,7 @@ export function LiveEdit() {
   const c = CASES.find((x) => x.id === caseId) ?? CASES[0];
   const seq = useMemo(() => (result ? frames(result) : []), [result]);
 
-  // Links from saved edits preselect the original slice.
+  // Existing links can preselect a live demo slice.
   useEffect(() => {
     const id = new URLSearchParams(window.location.search).get("case");
     const pick = CASES.find((x) => x.id === id);
@@ -201,7 +202,7 @@ export function LiveEdit() {
           <h3 className="mb-3 text-lg font-semibold">3. Original predictor · probability of {target}</h3>
           {result && status === "done" ? (
             <div className="space-y-2.5">
-              {result.readers.map((r) => (
+              {result.readers.filter((r) => r.reader_id === ORIGINAL_PREDICTOR_ID).map((r) => (
                 <div key={r.reader_id} className="grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1 text-sm">
                   <span className="truncate">Source → edited</span>
                   <span className={`font-mono text-xs ${r.agrees ? "text-accent" : "text-danger"}`}>{r.source_score.toFixed(2)} → {r.edited_score.toFixed(2)}</span>

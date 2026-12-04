@@ -125,7 +125,7 @@ export default function RecipePage() {
             <ul className="mt-5 space-y-2 text-sm">
               <li className="flex gap-2"><Check className="h-4 w-4 shrink-0 text-signal" /> Keep the original echo time.</li>
               <li className="flex gap-2"><Check className="h-4 w-4 shrink-0 text-signal" /> Keep each source and edited copy in the same patient split{recipe === "augment" ? "; validation and test scans are not edited" : ""}.</li>
-              <li className="flex gap-2"><Check className="h-4 w-4 shrink-0 text-signal" /> Field-strength preset · starting timestep 100, guidance 3.</li>
+              <li className="flex gap-2"><Check className="h-4 w-4 shrink-0 text-signal" /> The live preview uses the platform’s existing field-strength preset.</li>
             </ul>
             <div className="mt-5 flex flex-wrap items-center gap-3">
               <Button onClick={savePlan} loading={busy === "plan"} disabled={!d.validation_current} icon={<ClipboardList className="h-4 w-4" />}>{plan ? "Save updated plan" : "Review plan"}</Button>

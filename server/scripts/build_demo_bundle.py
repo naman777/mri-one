@@ -4,7 +4,7 @@ Writes server/demo_bundle/{cases.json, sources.npz}: each case's preprocessed so
 its scanner metadata (manufacturer, field strength, echo time from the split CSV), the requested target, the
 preset and the seed used for the best-cases gallery. The server needs only this bundle, not the research data.
 
-    python scripts/build_demo_bundle.py        # run after build_showcase.py
+    python scripts/build_demo_bundle.py        # run after select_showcase.py
 """
 import json
 import sys
@@ -31,8 +31,11 @@ def main():
         arrays[c["id"]] = np.load(config.RESEARCH_ROOT / r.image_path.replace("\\", "/")).astype(np.float32)
         source = dict(manufacturer="Siemens" if r.manufacturer_label == 1 else "GE",
                       field_strength_t=3.0 if r.field_strength_label == 1 else 1.5, echo_time_ms=float(r.echo_time))
-        target = {"field_strength_t": 4.5 - source["field_strength_t"]}
-        meta.append(dict(id=c["id"], axis="field_strength", direction=c["direction"], source=source, target=target,
+        if c["axis"] == "field_strength":
+            target = {"field_strength_t": 1.5 if source["field_strength_t"] == 3.0 else 3.0}
+        else:
+            target = {"manufacturer": "GE" if source["manufacturer"] == "Siemens" else "Siemens"}
+        meta.append(dict(id=c["id"], axis=c["axis"], direction=c["direction"], source=source, target=target,
                          preset_id=c["preset_id"], seed=int(c["seed"])))
     np.savez_compressed(OUT / "sources.npz", **arrays)
     (OUT / "cases.json").write_text(json.dumps(meta, indent=1), encoding="utf-8")

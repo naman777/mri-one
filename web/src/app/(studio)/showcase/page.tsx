@@ -6,7 +6,7 @@ import Link from "next/link";
 import { Card, Frame, Modal, PageHeader, Tabs } from "@/components/ui";
 import { CompareSlider } from "@/components/compare-slider";
 import study from "@/data/field-strength-study.json";
-import casesData from "@/data/showcase-cases.json";
+import casesData from "@/data/paper-cases.json";
 
 const cases = casesData;
 type Case = typeof cases[number];
@@ -68,8 +68,8 @@ function Detail({ c, onClose, onStep }: { c: Case; onClose: () => void; onStep: 
           </div>
           <div className="space-y-5">
             <PredictorBars c={c} />
-            <Link href={`/?case=${c.id}#live`} className="btn-primary flex min-h-[42px] items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold">
-              <Play className="h-4 w-4" aria-hidden /> Run this slice live
+            <Link href="/#live" className="btn-primary flex min-h-[42px] items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold">
+              <Play className="h-4 w-4" aria-hidden /> Try a live field-strength edit
             </Link>
             <dl className="grid grid-cols-2 gap-x-4 gap-y-3 rounded-xl border border-hair bg-field p-4 text-sm">
               <div><dt className="text-muted">Patient</dt><dd className="break-all font-mono">{c.patient}</dd></div>

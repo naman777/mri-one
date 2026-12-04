@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ArrowRight, Database, MoreHorizontal, Plus, Pencil, ScanLine, Trash2 } from "lucide-react";
 import { api, allPages, type Dataset, type Job, type JobItem, useLoad, fmtSource, fmtTarget, fmtTime } from "@/lib/api";
 import { Badge, Button, Card, Empty, ErrorNotice, Frame, LinkButton, Loading, Modal, MriImage, PageHeader, Table, Td, Th, inputCls } from "@/components/ui";
-import examples from "@/data/showcase-cases.json";
+import examples from "@/data/paper-cases.json";
 
 type Hero = { job: Job; item: JobItem };
 const example = examples[0];

@@ -1,111 +1,6 @@
 [
  {
-  "id": "FS-P093",
-  "axis": "field_strength",
-  "direction": "3.0 T \u2192 1.5 T",
-  "source": {
-   "manufacturer": "GE",
-   "field_strength_t": 3.0,
-   "echo_time_ms": 9.216
-  },
-  "target": {
-   "field_strength_t": 1.5
-  },
-  "preset_id": "fs_t100_w3",
-  "seed": 135
- },
- {
-  "id": "FS-P032",
-  "axis": "field_strength",
-  "direction": "1.5 T \u2192 3.0 T",
-  "source": {
-   "manufacturer": "GE",
-   "field_strength_t": 1.5,
-   "echo_time_ms": 10.98
-  },
-  "target": {
-   "field_strength_t": 3.0
-  },
-  "preset_id": "fs_t100_w3",
-  "seed": 74
- },
- {
-  "id": "FS-P097",
-  "axis": "field_strength",
-  "direction": "1.5 T \u2192 3.0 T",
-  "source": {
-   "manufacturer": "GE",
-   "field_strength_t": 1.5,
-   "echo_time_ms": 10.98
-  },
-  "target": {
-   "field_strength_t": 3.0
-  },
-  "preset_id": "fs_t100_w3",
-  "seed": 139
- },
- {
-  "id": "FS-P023",
-  "axis": "field_strength",
-  "direction": "1.5 T \u2192 3.0 T",
-  "source": {
-   "manufacturer": "GE",
-   "field_strength_t": 1.5,
-   "echo_time_ms": 10.98
-  },
-  "target": {
-   "field_strength_t": 3.0
-  },
-  "preset_id": "fs_t100_w3",
-  "seed": 65
- },
- {
-  "id": "FS-P065",
-  "axis": "field_strength",
-  "direction": "1.5 T \u2192 3.0 T",
-  "source": {
-   "manufacturer": "GE",
-   "field_strength_t": 1.5,
-   "echo_time_ms": 10.98
-  },
-  "target": {
-   "field_strength_t": 3.0
-  },
-  "preset_id": "fs_t100_w3",
-  "seed": 107
- },
- {
-  "id": "FS-P043",
-  "axis": "field_strength",
-  "direction": "1.5 T \u2192 3.0 T",
-  "source": {
-   "manufacturer": "Siemens",
-   "field_strength_t": 1.5,
-   "echo_time_ms": 9.6
-  },
-  "target": {
-   "field_strength_t": 3.0
-  },
-  "preset_id": "fs_t100_w3",
-  "seed": 85
- },
- {
-  "id": "FS-P063",
-  "axis": "field_strength",
-  "direction": "1.5 T \u2192 3.0 T",
-  "source": {
-   "manufacturer": "GE",
-   "field_strength_t": 1.5,
-   "echo_time_ms": 10.248
-  },
-  "target": {
-   "field_strength_t": 3.0
-  },
-  "preset_id": "fs_t100_w3",
-  "seed": 105
- },
- {
-  "id": "FS-P037",
+  "id": "FS-0299",
   "axis": "field_strength",
   "direction": "1.5 T \u2192 3.0 T",
   "source": {
@@ -116,11 +11,41 @@
   "target": {
    "field_strength_t": 3.0
   },
-  "preset_id": "fs_t100_w3",
-  "seed": 79
+  "preset_id": "fs_t100_w5",
+  "seed": 341
  },
  {
-  "id": "FS-P008",
+  "id": "FS-0321",
+  "axis": "field_strength",
+  "direction": "1.5 T \u2192 3.0 T",
+  "source": {
+   "manufacturer": "Siemens",
+   "field_strength_t": 1.5,
+   "echo_time_ms": 9.1
+  },
+  "target": {
+   "field_strength_t": 3.0
+  },
+  "preset_id": "fs_t100_w5",
+  "seed": 363
+ },
+ {
+  "id": "FS-0031",
+  "axis": "field_strength",
+  "direction": "1.5 T \u2192 3.0 T",
+  "source": {
+   "manufacturer": "GE",
+   "field_strength_t": 1.5,
+   "echo_time_ms": 10.98
+  },
+  "target": {
+   "field_strength_t": 3.0
+  },
+  "preset_id": "fs_t100_w5",
+  "seed": 73
+ },
+ {
+  "id": "FS-0560",
   "axis": "field_strength",
   "direction": "1.5 T \u2192 3.0 T",
   "source": {
@@ -131,11 +56,71 @@
   "target": {
    "field_strength_t": 3.0
   },
-  "preset_id": "fs_t100_w3",
-  "seed": 50
+  "preset_id": "fs_t100_w5",
+  "seed": 602
  },
  {
-  "id": "FS-P080",
+  "id": "FS-0003",
+  "axis": "field_strength",
+  "direction": "1.5 T \u2192 3.0 T",
+  "source": {
+   "manufacturer": "GE",
+   "field_strength_t": 1.5,
+   "echo_time_ms": 10.98
+  },
+  "target": {
+   "field_strength_t": 3.0
+  },
+  "preset_id": "fs_t100_w5",
+  "seed": 45
+ },
+ {
+  "id": "FS-0239",
+  "axis": "field_strength",
+  "direction": "1.5 T \u2192 3.0 T",
+  "source": {
+   "manufacturer": "Siemens",
+   "field_strength_t": 1.5,
+   "echo_time_ms": 9.1
+  },
+  "target": {
+   "field_strength_t": 3.0
+  },
+  "preset_id": "fs_t100_w5",
+  "seed": 281
+ },
+ {
+  "id": "FS-0296",
+  "axis": "field_strength",
+  "direction": "1.5 T \u2192 3.0 T",
+  "source": {
+   "manufacturer": "Siemens",
+   "field_strength_t": 1.5,
+   "echo_time_ms": 9.1
+  },
+  "target": {
+   "field_strength_t": 3.0
+  },
+  "preset_id": "fs_t100_w5",
+  "seed": 338
+ },
+ {
+  "id": "FS-0637",
+  "axis": "field_strength",
+  "direction": "1.5 T \u2192 3.0 T",
+  "source": {
+   "manufacturer": "Siemens",
+   "field_strength_t": 1.5,
+   "echo_time_ms": 9.0
+  },
+  "target": {
+   "field_strength_t": 3.0
+  },
+  "preset_id": "fs_t100_w5",
+  "seed": 679
+ },
+ {
+  "id": "FS-0876",
   "axis": "field_strength",
   "direction": "3.0 T \u2192 1.5 T",
   "source": {
@@ -146,56 +131,11 @@
   "target": {
    "field_strength_t": 1.5
   },
-  "preset_id": "fs_t100_w3",
-  "seed": 122
+  "preset_id": "fs_t100_w5",
+  "seed": 918
  },
  {
-  "id": "FS-P031",
-  "axis": "field_strength",
-  "direction": "3.0 T \u2192 1.5 T",
-  "source": {
-   "manufacturer": "GE",
-   "field_strength_t": 3.0,
-   "echo_time_ms": 9.252
-  },
-  "target": {
-   "field_strength_t": 1.5
-  },
-  "preset_id": "fs_t100_w3",
-  "seed": 73
- },
- {
-  "id": "FS-P061",
-  "axis": "field_strength",
-  "direction": "3.0 T \u2192 1.5 T",
-  "source": {
-   "manufacturer": "GE",
-   "field_strength_t": 3.0,
-   "echo_time_ms": 9.252
-  },
-  "target": {
-   "field_strength_t": 1.5
-  },
-  "preset_id": "fs_t100_w3",
-  "seed": 103
- },
- {
-  "id": "FS-P068",
-  "axis": "field_strength",
-  "direction": "3.0 T \u2192 1.5 T",
-  "source": {
-   "manufacturer": "GE",
-   "field_strength_t": 3.0,
-   "echo_time_ms": 9.252
-  },
-  "target": {
-   "field_strength_t": 1.5
-  },
-  "preset_id": "fs_t100_w3",
-  "seed": 110
- },
- {
-  "id": "FS-P017",
+  "id": "FS-0887",
   "axis": "field_strength",
   "direction": "3.0 T \u2192 1.5 T",
   "source": {
@@ -206,11 +146,11 @@
   "target": {
    "field_strength_t": 1.5
   },
-  "preset_id": "fs_t100_w3",
-  "seed": 59
+  "preset_id": "fs_t100_w5",
+  "seed": 929
  },
  {
-  "id": "FS-P076",
+  "id": "FS-0461",
   "axis": "field_strength",
   "direction": "3.0 T \u2192 1.5 T",
   "source": {
@@ -221,22 +161,277 @@
   "target": {
    "field_strength_t": 1.5
   },
-  "preset_id": "fs_t100_w3",
-  "seed": 118
+  "preset_id": "fs_t100_w5",
+  "seed": 503
  },
  {
-  "id": "FS-P028",
+  "id": "FS-0734",
   "axis": "field_strength",
   "direction": "3.0 T \u2192 1.5 T",
+  "source": {
+   "manufacturer": "GE",
+   "field_strength_t": 3.0,
+   "echo_time_ms": 9.252
+  },
+  "target": {
+   "field_strength_t": 1.5
+  },
+  "preset_id": "fs_t100_w5",
+  "seed": 776
+ },
+ {
+  "id": "FS-0456",
+  "axis": "field_strength",
+  "direction": "3.0 T \u2192 1.5 T",
+  "source": {
+   "manufacturer": "GE",
+   "field_strength_t": 3.0,
+   "echo_time_ms": 9.216
+  },
+  "target": {
+   "field_strength_t": 1.5
+  },
+  "preset_id": "fs_t100_w5",
+  "seed": 498
+ },
+ {
+  "id": "FS-0688",
+  "axis": "field_strength",
+  "direction": "3.0 T \u2192 1.5 T",
+  "source": {
+   "manufacturer": "GE",
+   "field_strength_t": 3.0,
+   "echo_time_ms": 9.252
+  },
+  "target": {
+   "field_strength_t": 1.5
+  },
+  "preset_id": "fs_t100_w5",
+  "seed": 730
+ },
+ {
+  "id": "FS-0356",
+  "axis": "field_strength",
+  "direction": "3.0 T \u2192 1.5 T",
+  "source": {
+   "manufacturer": "GE",
+   "field_strength_t": 3.0,
+   "echo_time_ms": 9.216
+  },
+  "target": {
+   "field_strength_t": 1.5
+  },
+  "preset_id": "fs_t100_w5",
+  "seed": 398
+ },
+ {
+  "id": "FS-0351",
+  "axis": "field_strength",
+  "direction": "3.0 T \u2192 1.5 T",
+  "source": {
+   "manufacturer": "GE",
+   "field_strength_t": 3.0,
+   "echo_time_ms": 9.216
+  },
+  "target": {
+   "field_strength_t": 1.5
+  },
+  "preset_id": "fs_t100_w5",
+  "seed": 393
+ },
+ {
+  "id": "MF-0859",
+  "axis": "manufacturer",
+  "direction": "GE \u2192 Siemens",
+  "source": {
+   "manufacturer": "GE",
+   "field_strength_t": 1.5,
+   "echo_time_ms": 10.98
+  },
+  "target": {
+   "manufacturer": "Siemens"
+  },
+  "preset_id": "mfg_t300_w5",
+  "seed": 901
+ },
+ {
+  "id": "MF-0101",
+  "axis": "manufacturer",
+  "direction": "GE \u2192 Siemens",
+  "source": {
+   "manufacturer": "GE",
+   "field_strength_t": 3.0,
+   "echo_time_ms": 9.252
+  },
+  "target": {
+   "manufacturer": "Siemens"
+  },
+  "preset_id": "mfg_t300_w5",
+  "seed": 143
+ },
+ {
+  "id": "MF-0860",
+  "axis": "manufacturer",
+  "direction": "GE \u2192 Siemens",
+  "source": {
+   "manufacturer": "GE",
+   "field_strength_t": 1.5,
+   "echo_time_ms": 10.98
+  },
+  "target": {
+   "manufacturer": "Siemens"
+  },
+  "preset_id": "mfg_t300_w5",
+  "seed": 902
+ },
+ {
+  "id": "MF-0738",
+  "axis": "manufacturer",
+  "direction": "GE \u2192 Siemens",
+  "source": {
+   "manufacturer": "GE",
+   "field_strength_t": 3.0,
+   "echo_time_ms": 9.252
+  },
+  "target": {
+   "manufacturer": "Siemens"
+  },
+  "preset_id": "mfg_t300_w5",
+  "seed": 780
+ },
+ {
+  "id": "MF-0100",
+  "axis": "manufacturer",
+  "direction": "GE \u2192 Siemens",
+  "source": {
+   "manufacturer": "GE",
+   "field_strength_t": 3.0,
+   "echo_time_ms": 9.252
+  },
+  "target": {
+   "manufacturer": "Siemens"
+  },
+  "preset_id": "mfg_t300_w5",
+  "seed": 142
+ },
+ {
+  "id": "MF-0437",
+  "axis": "manufacturer",
+  "direction": "GE \u2192 Siemens",
+  "source": {
+   "manufacturer": "GE",
+   "field_strength_t": 3.0,
+   "echo_time_ms": 9.308
+  },
+  "target": {
+   "manufacturer": "Siemens"
+  },
+  "preset_id": "mfg_t300_w5",
+  "seed": 479
+ },
+ {
+  "id": "MF-0428",
+  "axis": "manufacturer",
+  "direction": "GE \u2192 Siemens",
+  "source": {
+   "manufacturer": "GE",
+   "field_strength_t": 3.0,
+   "echo_time_ms": 9.308
+  },
+  "target": {
+   "manufacturer": "Siemens"
+  },
+  "preset_id": "mfg_t300_w5",
+  "seed": 470
+ },
+ {
+  "id": "MF-0892",
+  "axis": "manufacturer",
+  "direction": "GE \u2192 Siemens",
+  "source": {
+   "manufacturer": "GE",
+   "field_strength_t": 3.0,
+   "echo_time_ms": 9.216
+  },
+  "target": {
+   "manufacturer": "Siemens"
+  },
+  "preset_id": "mfg_t300_w5",
+  "seed": 934
+ },
+ {
+  "id": "MF-0223",
+  "axis": "manufacturer",
+  "direction": "Siemens \u2192 GE",
   "source": {
    "manufacturer": "Siemens",
    "field_strength_t": 3.0,
    "echo_time_ms": 8.4
   },
   "target": {
-   "field_strength_t": 1.5
+   "manufacturer": "GE"
   },
-  "preset_id": "fs_t100_w3",
-  "seed": 70
+  "preset_id": "mfg_t300_w5",
+  "seed": 265
+ },
+ {
+  "id": "MF-0182",
+  "axis": "manufacturer",
+  "direction": "Siemens \u2192 GE",
+  "source": {
+   "manufacturer": "Siemens",
+   "field_strength_t": 3.0,
+   "echo_time_ms": 8.4
+  },
+  "target": {
+   "manufacturer": "GE"
+  },
+  "preset_id": "mfg_t300_w5",
+  "seed": 224
+ },
+ {
+  "id": "MF-0161",
+  "axis": "manufacturer",
+  "direction": "Siemens \u2192 GE",
+  "source": {
+   "manufacturer": "Siemens",
+   "field_strength_t": 3.0,
+   "echo_time_ms": 8.4
+  },
+  "target": {
+   "manufacturer": "GE"
+  },
+  "preset_id": "mfg_t300_w5",
+  "seed": 203
+ },
+ {
+  "id": "MF-0198",
+  "axis": "manufacturer",
+  "direction": "Siemens \u2192 GE",
+  "source": {
+   "manufacturer": "Siemens",
+   "field_strength_t": 3.0,
+   "echo_time_ms": 8.4
+  },
+  "target": {
+   "manufacturer": "GE"
+  },
+  "preset_id": "mfg_t300_w5",
+  "seed": 240
+ },
+ {
+  "id": "MF-0558",
+  "axis": "manufacturer",
+  "direction": "Siemens \u2192 GE",
+  "source": {
+   "manufacturer": "Siemens",
+   "field_strength_t": 1.5,
+   "echo_time_ms": 9.6
+  },
+  "target": {
+   "manufacturer": "GE"
+  },
+  "preset_id": "mfg_t300_w5",
+  "seed": 600
  }
 ]
