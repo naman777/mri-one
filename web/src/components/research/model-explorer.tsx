@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { ArrowRight, AudioLines, Grid2X2, Pause, Play, RotateCcw } from "lucide-react";
+import { ArrowRight, Grid2X2, Pause, Play, RotateCcw } from "lucide-react";
 import { memo, useEffect, useRef, useState } from "react";
 import type { KeyboardEvent } from "react";
 import checkpoint from "@/data/epoch-110-ema.json";
@@ -78,34 +78,10 @@ const WeightMatrix = memo(function WeightMatrix({ layer, selected, onSelect, ext
   );
 });
 
-function Schedule({ step, noise }: { step: number; noise: number }) {
-  const x = 14 + 264 * step / lastStep;
-  const y = 104 - 87 * step / lastStep;
-  return (
-    <div className="model-schedule-panel">
-      <p className="model-panel-intro">The linear variance schedule sets how much noise each forward step adds.</p>
-      <svg viewBox="0 0 292 126" role="img" aria-label={`Linear beta schedule at timestep ${step}`}>
-        <path d="M14 16V105H278 M14 60H278" fill="none" stroke="#30475a" />
-        <path d="M14 104L278 17" fill="none" stroke="#76edff" strokeWidth="2" />
-        <line x1={x} x2={x} y1={y} y2="105" stroke="#9bbbd3" strokeDasharray="3 4" />
-        <circle cx={x} cy={y} r="5" fill="#eaf9ff" />
-        <g fill="#a1b9cd" fontSize="10" fontFamily="monospace"><text x="14" y="122">t = 0</text><text x="278" y="122" textAnchor="end">{lastStep}</text></g>
-      </svg>
-      <dl className="model-schedule-values">
-        <div><dt>β at step {step}</dt><dd>{betaAt(step).toFixed(6)}</dd></div>
-        <div><dt>Source coefficient</dt><dd>{Math.sqrt(alphaProducts[step]).toFixed(4)}</dd></div>
-        <div><dt>Noise coefficient</dt><dd>{noise.toFixed(4)}</dd></div>
-      </dl>
-      <p className="model-panel-intro">The sphere spreads as the forward noise coefficient increases. A reverse edit starts from the chosen timestep and works back to zero.</p>
-    </div>
-  );
-}
-
 export function ModelExplorer() {
   const [stageIndex, setStageIndex] = useState(1);
   const [selected, setSelected] = useState(0);
   const [step, setStep] = useState(defaultStep);
-  const [mode, setMode] = useState<"weights" | "schedule">("weights");
   const [moving, setMoving] = useState(true);
   const [replayFrom, setReplayFrom] = useState<number | null>(null);
   const stage = stages[stageIndex];
@@ -173,16 +149,13 @@ export function ModelExplorer() {
           </button>
         </div>
         <input id="diffusion-timestep" type="range" min={0} max={lastStep} value={step} onChange={(event) => changeStep(Number(event.target.value))} />
-        <div className="model-timeline-labels"><span>0 · reverse endpoint</span><span>{lastStep} · schedule limit</span></div>
+        <div className="model-timeline-labels"><span>0 · reverse endpoint</span><span>{lastStep} · final timestep</span></div>
         <p>Field-strength preview starts at <button type="button" onClick={() => changeStep(defaultStep)}>t = {defaultStep}</button> with guidance 5.</p>
       </div>
-      <div className="model-inspector">
-        <div className="model-modes" role="group" aria-label="Model view">
-          <button type="button" aria-pressed={mode === "weights"} onClick={() => setMode("weights")}><Grid2X2 size={15} aria-hidden /> Weights</button>
-          <button type="button" aria-pressed={mode === "schedule"} onClick={() => setMode("schedule")}><AudioLines size={16} aria-hidden /> β schedule</button>
-        </div>
-        {mode === "weights" ? <WeightMatrix layer={layer} selected={selected} onSelect={setSelected} extent={extent} /> : <Schedule step={step} noise={noise} />}
-      </div>
+      <section className="model-inspector" aria-labelledby="model-weights">
+        <h2 id="model-weights"><Grid2X2 size={15} aria-hidden /> Weights</h2>
+        <WeightMatrix layer={layer} selected={selected} onSelect={setSelected} extent={extent} />
+      </section>
     </section>
   );
 }

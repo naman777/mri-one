@@ -132,28 +132,16 @@
   border-inline-start: 1px solid var(--model-hair);
 }
 
-.model-modes {
+.model-inspector h2 {
   display: flex;
-  gap: .65rem;
-  border-bottom: 1px solid var(--model-hair);
-  margin-bottom: .85rem;
-}
-
-.model-modes button {
-  display: inline-flex;
   align-items: center;
   gap: .4rem;
-  min-height: 43px;
-  padding: 0 .35rem;
-  border-bottom: 2px solid transparent;
-  color: var(--model-muted);
+  padding-block: .65rem;
+  border-bottom: 1px solid var(--model-hair);
+  margin-bottom: .85rem;
+  color: var(--model-cyan);
   font-size: .85rem;
   font-weight: 650;
-}
-
-.model-modes button[aria-pressed="true"] {
-  border-color: var(--model-cyan);
-  color: var(--model-cyan);
 }
 
 .model-panel-intro {
@@ -201,11 +189,6 @@
 .model-colour-ramp { flex: 1; height: 4px; border-radius: 2px; background: linear-gradient(90deg, #f78f78, #294056 50%, #76edff); }
 .model-tensor-name { flex-wrap: wrap; margin-bottom: .3rem; overflow-wrap: anywhere; }
 .model-tensor-name span { color: var(--model-muted); }
-.model-schedule-panel svg { width: 100%; margin-block: .8rem; }
-.model-schedule-values { margin-bottom: .8rem; }
-.model-schedule-values > div { display: flex; justify-content: space-between; gap: .5rem; padding: .6rem 0; border-top: 1px solid var(--model-hair); }
-.model-schedule-values dt { font-size: .8rem; color: var(--model-muted); }
-.model-schedule-values dd { font: .8rem var(--font-mono); color: var(--model-cyan); }
 
 .model-architecture, .model-timeline { padding: clamp(1rem, 2.4vw, 1.6rem); border-top: 1px solid var(--model-hair); }
 .model-architecture { grid-area: architecture; }

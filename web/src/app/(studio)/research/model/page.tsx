@@ -7,7 +7,7 @@ import checkpoint from "@/data/epoch-110-ema.json";
 
 export const metadata: Metadata = {
   title: "Model explorer",
-  description: "Explore the epoch-110 EMA diffusion editor, its checkpoint weights and the DDPM noise schedule used in MRI One.",
+  description: "Explore the epoch-110 EMA diffusion editor and inspect the checkpoint weights used in MRI One.",
 };
 
 const research = "https://github.com/naman777/counterfactual-mri-generation/blob/3e961527d34e41e9d7e96f7ba32a81db72869c4d";
@@ -15,7 +15,6 @@ const protocol = `${research}/reports/v22_duke_replication/replication_20261118_
 const sources = [
   ["MRI One serving code", "https://github.com/naman777/mri-one/blob/399845258c684c26d71f9f6de8e82cbe7391e24e/server/mrione/engine.py"],
   ["U-Net architecture", `${research}/src/models/diffusion_unet.py`],
-  ["Variance configuration", `${research}/configs/diffusion.yaml`],
   ["Recorded checkpoint checksum", `${protocol}/protocol.json`],
   ["Saved run receipt", `${protocol}/epoch110_field_strength/complete.json`],
 ];
@@ -25,7 +24,7 @@ export default function ModelPage() {
     <Frame crumbs={[{ label: "Research results", href: "/research" }, { label: "Model explorer" }]}>
       <div className="mx-auto max-w-6xl">
         <PageHeader title="Inside the diffusion editor"
-          subtitle="Follow the U-Net, inspect weights from the serving checkpoint and move through the noise schedule."
+          subtitle="Follow the U-Net and inspect weights from the serving checkpoint."
           actions={<Link href="/#live" className="landing-button landing-button-quiet bg-surface">Try a live edit <ArrowRight size={16} aria-hidden /></Link>} />
 
         <dl className="mb-4 flex flex-wrap items-baseline gap-x-6 gap-y-2 text-sm">
