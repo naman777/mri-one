@@ -31,10 +31,11 @@ function SiteHeader() {
     <header className="site-header">
       <div className="landing-wrap site-navigation">
         <Brand />
-        <nav aria-label="On this page">
+        <nav aria-label="Main navigation">
           <a href="#how">Workflow</a>
           <a href="#live">Live edit</a>
           <a href="#evidence">Evidence</a>
+          <Link href="/research/journey">Research journey</Link>
         </nav>
         <Link href="/datasets" className="landing-button landing-button-quiet">Open the lab <ArrowRight size={16} aria-hidden /></Link>
       </div>
@@ -129,7 +130,7 @@ export default function Landing() {
         <div className="landing-wrap footer-content">
           <Brand />
           <p>Thapar Institute capstone CPG-328. Naman Kundra, Kshitiz Jain, Vidyt Bhudolia, Kavya Aggarwal and Snehil Jhawar, mentored by Dr. Rahul Nijhawan. Based on Morão et al., MIDL 2025.</p>
-          <div><p>Synthetic research images from the Duke Breast Cancer MRI collection (TCIA). For research use only.</p><Link href="/research" className="mt-2 inline-block font-semibold text-accent hover:underline">Research results</Link></div>
+          <div><p>Synthetic research images from the Duke Breast Cancer MRI collection (TCIA). For research use only.</p><div className="mt-2 flex flex-wrap gap-x-4 gap-y-2 font-semibold text-accent"><Link href="/research" className="hover:underline">Research results</Link><Link href="/research/journey" className="hover:underline">Research journey</Link></div></div>
         </div>
       </footer>
     </div>

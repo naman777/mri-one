@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { ArrowUpRight, Github, Orbit } from "lucide-react";
+import { ArrowUpRight, Github, Orbit, Route } from "lucide-react";
 import Link from "next/link";
 import { Frame, PageHeader } from "@/components/ui";
 import { baselineGroups, citedRevision, cqsRows, researchRepository, researchSources as sources, savedSweepOnGithub, singleAxisRows } from "@/data/revised-paper";
@@ -73,6 +73,7 @@ export default function ResearchPage() {
           subtitle="Revised paper v2 results from the original acquisition predictor on held-out Duke breast MRI slices."
           actions={<>
             <Link href="/research/model" className="landing-button btn-primary"><Orbit size={17} aria-hidden /> Explore the model</Link>
+            <Link href="/research/journey" className="landing-button landing-button-quiet bg-surface"><Route size={17} aria-hidden /> Research journey</Link>
             <a href={researchRepository} className="landing-button landing-button-quiet bg-surface"><Github size={17} aria-hidden /> Research code on GitHub</a>
           </>} />
 
