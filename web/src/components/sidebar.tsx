@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
-import { Activity, Database, FileChartColumn, Images, KeyRound, LogOut, Menu, Orbit, Route, ScanLine, ScanSearch, Terminal, X } from "lucide-react";
+import { Activity, Database, FileChartColumn, Images, KeyRound, LogOut, Menu, Orbit, ScanLine, ScanSearch, Terminal, X } from "lucide-react";
 import { Brand } from "./brand";
 import { Button, cx, inputCls } from "./ui";
 
@@ -15,7 +15,6 @@ const GROUPS = [
   ] },
   { title: "Explore", links: [
     { href: "/research", label: "Research results", icon: FileChartColumn },
-    { href: "/research/journey", label: "Research journey", icon: Route },
     { href: "/research/model", label: "Model explorer", icon: Orbit },
     { href: "/showcase", label: "Saved edits", icon: Images },
     { href: "/showcase/detection", label: "Detection demo", icon: ScanSearch },
